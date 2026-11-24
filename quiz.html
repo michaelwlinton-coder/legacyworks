@@ -68,12 +68,12 @@
   <section class="section">
     <div class="container">
       <div class="quiz-wrap">
-        <div class="quiz-progress"><div class="quiz-progress-bar" id="progressBar"></div></div>
+        <div class="quiz-progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="quiz-progress-bar" id="progressBar"></div></div>
 
         <!-- Q1 -->
         <div class="quiz-step active" data-step="1">
           <div class="quiz-q-num">Question 1 of 4</div>
-          <div class="quiz-q">How hands-on do you want to be?</div>
+          <div class="quiz-q" tabindex="-1">How hands-on do you want to be?</div>
           <div class="quiz-options">
             <button class="quiz-opt" data-points="starter"><span class="quiz-opt-icon">🎬</span> I&rsquo;d like to do it myself, with good guidance</button>
             <button class="quiz-opt" data-points="keeper"><span class="quiz-opt-icon">🤝</span> I want someone to handle it for us</button>
@@ -84,41 +84,43 @@
         <!-- Q2 -->
         <div class="quiz-step" data-step="2">
           <div class="quiz-q-num">Question 2 of 4</div>
-          <div class="quiz-q">What&rsquo;s your timeline?</div>
+          <div class="quiz-q" tabindex="-1">What&rsquo;s your timeline?</div>
           <div class="quiz-options">
             <button class="quiz-opt" data-points="starter"><span class="quiz-opt-icon">🌱</span> No rush, we can take our time</button>
             <button class="quiz-opt" data-points="keeper"><span class="quiz-opt-icon">📅</span> Within the next couple of months</button>
             <button class="quiz-opt" data-points="keeper"><span class="quiz-opt-icon">⏳</span> Soon, time feels important right now</button>
           </div>
+          <button class="quiz-back" type="button" onclick="goBack()">← Back</button>
         </div>
 
         <!-- Q3 -->
         <div class="quiz-step" data-step="3">
           <div class="quiz-q-num">Question 3 of 4</div>
-          <div class="quiz-q">What matters most to you?</div>
+          <div class="quiz-q" tabindex="-1">What matters most to you?</div>
           <div class="quiz-options">
             <button class="quiz-opt" data-points="starter"><span class="quiz-opt-icon">💬</span> Just capturing their stories, simply</button>
             <button class="quiz-opt" data-points="keeper"><span class="quiz-opt-icon">📖</span> A polished film and book, done properly</button>
             <button class="quiz-opt" data-points="legacy"><span class="quiz-opt-icon">🎞️</span> An heirloom-quality cinematic documentary</button>
           </div>
+          <button class="quiz-back" type="button" onclick="goBack()">← Back</button>
         </div>
 
         <!-- Q4 -->
         <div class="quiz-step" data-step="4">
           <div class="quiz-q-num">Question 4 of 4</div>
-          <div class="quiz-q">What budget feels right?</div>
+          <div class="quiz-q" tabindex="-1">What budget feels right?</div>
           <div class="quiz-options">
             <button class="quiz-opt" data-points="starter"><span class="quiz-opt-icon">💫</span> Under $1,000</button>
             <button class="quiz-opt" data-points="keeper"><span class="quiz-opt-icon">💛</span> A few thousand for something special</button>
             <button class="quiz-opt" data-points="legacy"><span class="quiz-opt-icon">👑</span> This is a once-in-a-lifetime investment</button>
           </div>
-          <button class="quiz-back" onclick="goBack()">← Back</button>
+          <button class="quiz-back" type="button" onclick="goBack()">← Back</button>
         </div>
 
         <!-- RESULT -->
         <div class="quiz-result" id="quizResult">
           <div class="result-badge">Our recommendation</div>
-          <div class="result-name" id="resultName"></div>
+          <div class="result-name" id="resultName" tabindex="-1"></div>
           <div class="result-price" id="resultPrice"></div>
           <p class="result-desc" id="resultDesc"></p>
           <div class="result-cta">
@@ -126,7 +128,8 @@
             <a href="contact.html" class="btn btn-dark">Book a free call</a>
           </div>
           <div class="result-restart">
-            <button class="quiz-back" onclick="restartQuiz()">↺ Start over</button>
+            <button class="quiz-back" type="button" onclick="goBack()">← Review your answers</button>
+            <button class="quiz-back" type="button" onclick="restartQuiz()">↺ Start over</button>
           </div>
         </div>
 
@@ -214,6 +217,12 @@
     function updateProgress() {
       var pct = ((currentStep - 1) / totalSteps) * 100;
       document.getElementById('progressBar').style.width = pct + '%';
+      document.querySelector('.quiz-progress').setAttribute('aria-valuenow', currentStep - 1);
+    }
+
+    function focusCurrentQuestion() {
+      var question = document.querySelector('.quiz-step.active .quiz-q');
+      if (question) question.focus();
     }
 
     document.querySelectorAll('.quiz-opt').forEach(function(btn){
@@ -233,15 +242,22 @@
       if (currentStep > totalSteps) {
         showResult();
         document.getElementById('progressBar').style.width = '100%';
+        document.querySelector('.quiz-progress').setAttribute('aria-valuenow', totalSteps);
+        document.getElementById('resultName').focus();
         return;
       }
       var next = document.querySelector('.quiz-step[data-step="'+currentStep+'"]');
       if (next) next.classList.add('active');
       updateProgress();
+      focusCurrentQuestion();
     }
 
     function goBack() {
       if (currentStep <= 1) return;
+      if (currentStep > totalSteps) {
+        document.getElementById('quizResult').classList.remove('active');
+        currentStep = totalSteps + 1;
+      }
       var cur = document.querySelector('.quiz-step[data-step="'+currentStep+'"]');
       if (cur) cur.classList.remove('active');
       answers.pop();
@@ -249,6 +265,7 @@
       var prev = document.querySelector('.quiz-step[data-step="'+currentStep+'"]');
       if (prev) prev.classList.add('active');
       updateProgress();
+      focusCurrentQuestion();
     }
 
     function showResult() {
@@ -256,9 +273,9 @@
       var counts = { starter: 0, keeper: 0, legacy: 0 };
       answers.forEach(function(a){ counts[a] = (counts[a]||0) + 1; });
       var winner = 'keeper';
-      var max = -1;
-      // priority order on tie: legacy > keeper > starter only if clearly chosen; default keeper
-      ['starter','keeper','legacy'].forEach(function(k){
+      var max = 0;
+      // Tie priority: legacy > keeper > starter; an empty answer set defaults to keeper.
+      ['legacy','keeper','starter'].forEach(function(k){
         if (counts[k] > max) { max = counts[k]; winner = k; }
       });
 
@@ -297,6 +314,7 @@
       document.getElementById('quizResult').classList.remove('active');
       document.querySelector('.quiz-step[data-step="1"]').classList.add('active');
       updateProgress();
+      focusCurrentQuestion();
     }
 
     updateProgress();
