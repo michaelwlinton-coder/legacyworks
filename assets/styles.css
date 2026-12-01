@@ -164,7 +164,7 @@ body.nav-open { overflow: hidden; }
 }
 .nav-cta:hover { background: var(--gold); color: var(--charcoal); opacity: 1; }
 
-.nav-toggle { display: none; color: var(--cream); padding: 0.5rem; }
+.nav-toggle { display: none; background: none; border: 0; color: var(--cream); padding: 0.5rem; font-size: 1.6rem; line-height: 1; cursor: pointer; -webkit-appearance: none; appearance: none; }
 
 /* Hero */
 .hero {
@@ -701,7 +701,7 @@ body.nav-open { overflow: hidden; }
   .nav-links.open { display: flex; }
   .nav-links .nav-link { font-size: 1.2rem; font-family: var(--font-display); letter-spacing: 0.05em; text-transform: none; }
   .nav-links .mobile-home-link { display: inline-flex; align-items: center; justify-content: center; min-width: 9rem; min-height: 44px; padding: 0.55rem 1.2rem; border: 1px solid var(--gold); color: var(--gold); }
-  .nav-toggle { display: block; z-index: 101; }
+  .nav-toggle { display: block; position: relative; z-index: 101; }
   .tier-grid { grid-template-columns: 1fr; gap: 2rem; }
   .split { grid-template-columns: 1fr; gap: 2.5rem; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
