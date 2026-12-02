@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 92" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 92" role="img" aria-labelledby="title">
   <title id="title">LegacyWorks</title>
   <g fill="none" stroke="#C9A45C" stroke-width="3.5">
     <circle cx="43" cy="46" r="28"/>
     <circle cx="68" cy="46" r="28"/>
   </g>
-  <text x="111" y="57" fill="#C9A45C" font-family="Georgia,serif" font-size="34" font-weight="600" letter-spacing="2">LEGACYWORKS</text>
+  <text x="111" y="57" fill="#C9A45C" font-family="Georgia,serif" font-size="34" font-weight="600" letter-spacing="2" textLength="312" lengthAdjust="spacingAndGlyphs">LEGACYWORKS</text>
 </svg>
