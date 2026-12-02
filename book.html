@@ -28,7 +28,7 @@
       padding: 0.85rem 1.25rem;
       display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     }
-    .bk-logo { height: 32px; width: auto; display: block; }
+    .bk-logo { height: 44px; width: auto; display: block; }
     .bk-back {
       color: var(--cream); font-family: var(--font-body);
       font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase;
@@ -59,7 +59,7 @@
     .bk-hero h1 em { color: var(--gold-soft); font-style: italic; }
     .bk-lede {
       font-size: clamp(1.02rem, 3.6vw, 1.2rem); line-height: 1.6;
-      color: rgba(242,238,230,0.86); margin: 1.4rem auto 0; max-width: 560px;
+      color: rgba(242,238,230,0.86); margin: 1.1rem auto 0; max-width: 560px;
     }
 
     /* "What the call is about" points */
@@ -148,6 +148,10 @@
     .bk-footer a { color: var(--gold); text-decoration: none; }
     .bk-footer a:hover { text-decoration: underline; }
     .bk-footer .sep { opacity: 0.4; margin: 0 0.5rem; }
+    .bk-hero-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 1.5rem; padding: 0.85rem 1.6rem; border-radius: 4px; background: var(--gold); color: var(--charcoal); font-weight: 700; letter-spacing: 0.04em; text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,0.2); transition: background 0.2s var(--ease), transform 0.2s var(--ease); }
+    .bk-hero-cta:hover { background: var(--gold-soft); transform: translateY(-1px); }
+    .bk-hero-cta:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+    .bk-hero-note { margin: 0.65rem 0 0; color: rgba(242,238,230,0.68); font-size: 0.82rem; }
   </style>
 </head>
 <body>
@@ -169,8 +173,9 @@
       <h1>A 20-minute call with <em>Liliane.</em></h1>
       <p class="bk-lede">
         Spend twenty unhurried minutes with Liliane Anderson. Tell her about your family and
-        what matters most, and discover how LegacyWorks can help you preserve their story.
-      </p>
+        what matters most, and discover a thoughtful way to preserve their story.</p>
+      <a class="bk-hero-cta" href="#bk-booking-area">Choose a time for your free call <span aria-hidden="true">&nbsp;?</span></a>
+      <p class="bk-hero-note">Free 20-minute conversation · No pressure to begin</p>
 
       <ul class="bk-points">
         <li class="bk-point">

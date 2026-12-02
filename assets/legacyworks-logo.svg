@@ -4,5 +4,5 @@
     <circle cx="43" cy="46" r="28"/>
     <circle cx="68" cy="46" r="28"/>
   </g>
-  <text x="111" y="57" fill="#C9A45C" font-family="Georgia,serif" font-size="30" letter-spacing="3">LEGACYWORKS</text>
+  <text x="111" y="57" fill="#C9A45C" font-family="Georgia,serif" font-size="34" font-weight="600" letter-spacing="2">LEGACYWORKS</text>
 </svg>
