@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A LegacyWorks Christmas</title>
+  <meta name="description" content="The LegacyWorks Christmas session — $50 for one 30-minute filmed conversation, watercolor animation included." />
+  <meta name="theme-color" content="#1b2838" />
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="christmas.css" />
+  <link rel="icon" type="image/svg+xml" href="../assets/legacyworks-icon.svg" />
+</head>
+<body class="x-root">
+  <!--
+    AD ROUTER
+    This page is the single ad destination. The campaign links are:
+        /christmas/?ad=1   The Voice at the Table
+        /christmas/?ad=2   The Question You Haven't Asked
+        /christmas/?ad=3   A Gift That Outlasts Christmas
+        /christmas/?ad=4   Carry Their Story into the New Year
+        /christmas/?ad=5   A Story, Kept Like a Painting
+        /christmas/?ad=1a  requested "ad A" — mapping UNRESOLVED (see christmas.js AD_ALIASES)
+    christmas.js reads ?ad and redirects to the matching page, preserving the
+    param. If the mapping is unknown it does NOT guess — it shows the notice below.
+  -->
+  <main class="x-route" data-x-router>
+    <div class="x-route-card">
+      <!-- Shown only while a valid ad is redirecting; replaced instantly in practice. -->
+      <p class="eyebrow" style="color:var(--gold)">A LegacyWorks Christmas</p>
+
+      <div data-route-msg hidden>
+        <!-- ?ad=1a and other declared-but-unmapped aliases -->
+        <div data-route-unresolved hidden>
+          <h1 style="color:var(--cream);font-size:clamp(2rem,5vw,3.25rem);margin:1rem 0">This ad isn&rsquo;t mapped yet</h1>
+          <p style="color:rgba(242,238,230,0.72);max-width:48ch;margin:0 auto">The link <code>?ad=1a</code> doesn&rsquo;t yet point to one of the five experiences. We left it unset on purpose rather than guess. Set <code>AD_ALIASES["1a"]</code> in <code>christmas.js</code> to the correct page and this link will route there.</p>
+        </div>
+        <!-- no ad / unknown ad: a plain overview (also handy for QA) -->
+        <div data-route-default hidden>
+          <h1 style="color:var(--cream);font-size:clamp(2rem,5vw,3.25rem);margin:1rem 0">The Christmas session</h1>
+          <p style="color:rgba(242,238,230,0.72);max-width:46ch;margin:0 auto">$50, normally $200, for one 30-minute filmed conversation &mdash; watercolor animation included. Five ways to tell it:</p>
+          <ul class="x-route-list">
+            <li><a href="voice-at-the-table.html?ad=1">1 &middot; The Voice at the Table</a></li>
+            <li><a href="the-question.html?ad=2">2 &middot; The Question You Haven&rsquo;t Asked</a></li>
+            <li><a href="a-gift-that-outlasts.html?ad=3">3 &middot; A Gift That Outlasts Christmas</a></li>
+            <li><a href="carry-their-story.html?ad=4">4 &middot; Carry Their Story into the New Year</a></li>
+            <li><a href="kept-like-a-painting.html?ad=5">5 &middot; A Story, Kept Like a Painting</a></li>
+          </ul>
+          <p style="margin-top:2rem"><a href="../index.html" style="color:var(--gold-soft);border-bottom:1px solid rgba(223,199,157,0.4);padding-bottom:2px">&larr; LegacyWorks home</a></p>
+        </div>
+      </div>
+
+      <noscript>
+        <p style="color:rgba(242,238,230,0.8);margin-top:1rem">Choose an experience:
+          <a href="voice-at-the-table.html?ad=1" style="color:var(--gold)">1</a> ·
+          <a href="the-question.html?ad=2" style="color:var(--gold)">2</a> ·
+          <a href="a-gift-that-outlasts.html?ad=3" style="color:var(--gold)">3</a> ·
+          <a href="carry-their-story.html?ad=4" style="color:var(--gold)">4</a> ·
+          <a href="kept-like-a-painting.html?ad=5" style="color:var(--gold)">5</a>
+        </p>
+      </noscript>
+    </div>
+  </main>
+
+  <script src="christmas.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+/* ============================================================
+   LegacyWorks — Christmas ad landing experiences
+   Page-scoped styles. Adds to (never overrides) assets/styles.css.
+   Loaded only by the five /christmas/ pages, so nothing here
+   can alter any other page on the site.
+   ============================================================ */
+
+/* Christmas accent — a deep evergreen that sits quietly beside the
+   existing charcoal/cream/gold brand palette. Scoped to .x-root. */
+.x-root {
+  --evergreen: #24433b;
+  --evergreen-deep: #1a322c;
+  --holly: #6d2e46;         /* reuse of brand burgundy, renamed in context */
+  --paper: #faf8f3;
+  --rule: rgba(27, 40, 56, 0.14);
+}
+
+/* ---- Slim landing nav (focused; fewer exits than the full site nav) ---- */
+.xbar {
+  position: fixed; inset: 0 0 auto 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem clamp(1.25rem, 4vw, 2.5rem);
+  transition: background-color 0.4s var(--ease), padding 0.4s var(--ease);
+}
+.xbar.scrolled { background: rgba(27, 40, 56, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 0.6rem clamp(1.25rem, 4vw, 2.5rem); }
+.xbar-brand img { height: 30px; width: auto; display: block; }
+.xbar-tag {
+  font-family: var(--font-body); font-size: 0.72rem; font-weight: 500;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-soft);
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.xbar-tag a { color: var(--gold); border-bottom: 1px solid transparent; padding-bottom: 2px; }
+.xbar-tag a:hover { border-bottom-color: var(--gold); }
+@media (max-width: 640px) { .xbar-tag .xbar-tag-label { display: none; } }
+
+/* ---- Offer treatment (the $50 Christmas deal) ---- */
+.offer {
+  display: inline-flex; flex-direction: column; gap: 0.35rem;
+  padding: 1.6rem 2rem; border: 1px solid var(--rule);
+  background: var(--cream-soft);
+}
+.dark .offer { background: rgba(255, 255, 255, 0.04); border-color: rgba(223, 199, 157, 0.3); }
+.offer-price { display: flex; align-items: baseline; gap: 0.7rem; }
+.offer-now { font-family: var(--font-display); font-size: clamp(2.75rem, 6vw, 4rem); font-weight: 500; line-height: 1; color: var(--gold-deep); }
+.dark .offer-now { color: var(--gold); }
+.offer-was { font-size: 1.1rem; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.offer-unit { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.offer-terms { font-size: 0.9rem; color: var(--muted); line-height: 1.6; max-width: 46ch; margin: 0; }
+.dark .offer-terms { color: rgba(242, 238, 230, 0.72); }
+
+/* A small, factual tag stating the animation is Christmas-only. */
+.offer-flag {
+  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  font-weight: 600; color: var(--evergreen); display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.dark .offer-flag { color: var(--gold-soft); }
+.offer-flag::before { content: ""; width: 1.4rem; height: 1px; background: currentColor; display: inline-block; }
+
+/* ---- "Watch the film" slot (holds real supplied footage; never a stand-in) ---- */
+.filmslot { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--charcoal); overflow: hidden; }
+.filmslot-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 1.5rem; }
+.filmslot-frame { border: 1px solid rgba(223, 199, 157, 0.35); }
+.filmslot-play {
+  width: 74px; height: 74px; border-radius: 50%; border: 1px solid var(--gold-soft);
+  display: flex; align-items: center; justify-content: center; color: var(--gold);
+  background: rgba(27, 40, 56, 0.4); transition: all 0.25s var(--ease);
+}
+.filmslot-play:hover, .filmslot-play:focus-visible { background: var(--gold); color: var(--charcoal); outline: none; transform: scale(1.04); }
+.filmslot-play svg { width: 24px; height: 24px; margin-left: 4px; }
+.filmslot-label { font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cream); }
+.filmslot-note { font-size: 0.8rem; color: rgba(242, 238, 230, 0.55); max-width: 36ch; line-height: 1.5; }
+.filmslot[data-state="missing"] .filmslot-play { opacity: 0.4; pointer-events: none; }
+.filmslot iframe, .filmslot video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* ---- Free 15-minute consult (hidden until a verified URL is configured) ---- */
+.call15 { display: inline-flex; align-items: center; gap: 0.6rem; }
+.call15[hidden] { display: none; }
+.call15-note { font-size: 0.82rem; color: var(--muted); }
+
+/* ---- Reservation form ---- */
+.reserve { background: var(--cream-soft); border: 1px solid var(--rule); padding: clamp(1.75rem, 4vw, 2.75rem); }
+.dark .reserve { background: rgba(255, 255, 255, 0.03); border-color: rgba(223, 199, 157, 0.25); }
+.reserve-head { margin-bottom: 1.5rem; }
+.reserve-form { display: grid; gap: 1.1rem; }
+.rf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+@media (max-width: 560px) { .rf-grid { grid-template-columns: 1fr; } }
+.rf-field { display: flex; flex-direction: column; gap: 0.4rem; }
+.rf-field label { font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.rf-field input, .rf-field textarea {
+  font-family: var(--font-body); font-size: 1rem; color: var(--charcoal);
+  padding: 0.8rem 0.9rem; border: 1px solid var(--rule); background: #fff; border-radius: 0;
+}
+.dark .rf-field input, .dark .rf-field textarea { background: rgba(255,255,255,0.06); color: var(--cream); border-color: rgba(223,199,157,0.25); }
+.rf-field input:focus, .rf-field textarea:focus { outline: 2px solid var(--gold-deep); outline-offset: 1px; border-color: transparent; }
+.rf-field input[aria-invalid="true"], .rf-field textarea[aria-invalid="true"] { border-color: var(--holly); }
+.rf-field textarea { resize: vertical; min-height: 92px; }
+/* honeypot — visually hidden, off-screen, not display:none (bots skip those) */
+.rf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.rf-note { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin: 0; }
+.rf-status { font-size: 0.92rem; line-height: 1.55; min-height: 1.2em; }
+.rf-status[data-kind="ok"] { color: var(--evergreen); font-weight: 500; }
+.rf-status[data-kind="error"] { color: var(--holly); }
+.dark .rf-status[data-kind="ok"] { color: var(--gold-soft); }
+.dark .rf-status[data-kind="error"] { color: #e8a9b8; }
+
+/* ---- Shared rhythm helpers ---- */
+.x-rule { height: 1px; background: var(--rule); border: 0; margin: 0; }
+.x-small-caps { font-variant: small-caps; letter-spacing: 0.04em; }
+.x-measure { max-width: 60ch; }
+.x-center { text-align: center; }
+.x-gold { color: var(--gold-deep); }
+.dark .x-gold { color: var(--gold); }
+
+/* Respect reduced-motion for all reveal/transition work on these pages */
+@media (prefers-reduced-motion: reduce) {
+  .x-root * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Router / holding screen (christmas/index.html) */
+.x-route { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem; background: var(--charcoal); color: var(--cream); }
+.x-route-card { max-width: 56ch; }
+.x-route-list { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 0.6rem; text-align: left; }
+.x-route-list a { color: var(--gold); border-bottom: 1px solid rgba(196,160,103,0.4); padding-bottom: 2px; }
+.x-route-list a:hover { border-bottom-color: var(--gold); }
