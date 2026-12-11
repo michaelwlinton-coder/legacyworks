@@ -72,7 +72,7 @@
 .filmslot[data-state="missing"] .filmslot-play { opacity: 0.4; pointer-events: none; }
 .filmslot iframe, .filmslot video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-/* ---- Free 15-minute consult (hidden until a verified URL is configured) ---- */
+/* ---- Free consultation link ---- */
 .call15 { display: inline-flex; align-items: center; gap: 0.6rem; }
 .call15[hidden] { display: none; }
 .call15-note { font-size: 0.82rem; color: var(--muted); }

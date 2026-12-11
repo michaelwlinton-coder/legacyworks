@@ -163,15 +163,11 @@ I did **not** change the existing homepage form.
 
 ---
 
-## 9. Free 15-minute consultation — needs a verified URL
+## 9. Free consultation booking link
 
-The pages reference a **free 15-minute call** as something **separate from the paid $50 session**,
-but the control is **hidden until a real 15-minute booking URL exists.** The current site booking is
-a **30-minute** Calendly event (`calendly.com/hello-legacyworks/30min`), which must **not** be
-labelled as 15 minutes — so I left it unconfigured rather than mislabel it.
-
-➡️ Set `BOOKING_15MIN_URL` in `christmas.js` to the verified 15-minute Calendly URL. The
-"Book a free 15-minute call" link then appears automatically on all five pages. Until then it stays hidden.
+The free consultation CTA on all five pages opens the same Calendly page used on `contact.html`:
+`https://calendly.com/hello-legacyworks`. It is configured in `BOOKING_URL` in
+`christmas/christmas.js`. The CTA is described as a free consultation without stating a duration.
 
 ---
 
@@ -209,9 +205,7 @@ The draft stays `noindex` on every Christmas page until these are settled and yo
 - [ ] **Five matching video URLs** — supply one real ad video per experience and paste into
       `VIDEO_MAP` (`ad=1`→`"1"`, … `ad=5`→`"5"`) in `christmas/christmas.js`. Verify each ad plays
       **its own** clip. (The separate **Sherry footage** ad is still not built — awaiting files.)
-- [ ] **Verified 15-minute booking URL** — set `BOOKING_15MIN_URL` in `christmas/christmas.js` to a
-      confirmed **15-minute** event. Do **not** use the existing 30-minute Calendly event. Until set,
-      the free-call CTA stays hidden.
+- [x] **Free consultation Calendly link** — uses the same calendar linked on `contact.html`.
 - [ ] **`?ad=1a` mapping** — confirm the intended experience and set `AD_ALIASES["1a"]` in
       `christmas/christmas.js`. Until then `/christmas/?ad=1a` correctly shows "not mapped yet".
 - [ ] **Email provider + domain + API key** — create the Resend account, **verify `legacyworks.us`**
@@ -243,7 +237,7 @@ The draft stays `noindex` on every Christmas page until these are settled and yo
 
 **Remaining launch blockers (all owner/config inputs — nothing more to build without them):**
 1. Five ad video URLs (+ the separate **Sherry** ad files, if that version is wanted).
-2. Verified **15-minute** booking URL.
+2. The free consultation CTA uses the contact page Calendly link.
 3. `?ad=1a` mapping confirmation.
 4. **Resend** account + `legacyworks.us` domain verification + `RESEND_API_KEY` secret, then a
    verified test delivery to **both** recipients. **Required before launch.**
@@ -251,6 +245,6 @@ The draft stays `noindex` on every Christmas page until these are settled and yo
 6. Owner-approved $500 in-person wording + travel terms.
 7. Conversion tracking: confirmed **Meta Pixel ID** (+ consent approach) if conversion tracking is wanted.
 
-**No integration is live or verified.** Email delivery, video playback, the 15-minute CTA, rate
+**No integration is live or verified.** Email delivery, video playback, the consultation booking CTA, rate
 limiting, and conversion tracking are all implemented-but-inactive (or intentionally absent, for the
 Pixel) pending the inputs above.

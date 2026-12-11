@@ -9,13 +9,9 @@
    ============================================================ */
 
 window.LW_CHRISTMAS = {
-  /* -------- 1. Free 15-minute consultation ------------------------------
-     Leave BLANK until a *verified 15-minute* booking URL exists.
-     The site's current Calendly event is 30 minutes
-     (https://calendly.com/hello-legacyworks/30min) and must NOT be
-     labelled as 15 minutes. While this is blank, every
-     "Book a free 15-minute call" control stays hidden automatically. */
-  BOOKING_15MIN_URL: "",
+  /* -------- 1. Free consultation -----------------------------------------
+     Uses the same Calendly page embedded on contact.html. */
+  BOOKING_URL: "https://calendly.com/hello-legacyworks",
 
   /* -------- 2. Ad → page mapping (?ad=N selects an experience) ---------- */
   AD_MAP: {
@@ -107,15 +103,15 @@ window.LW_CHRISTMAS = {
     });
   })();
 
-  /* --- free 15-minute consult: reveal ONLY when a URL is configured --- */
-  (function call15() {
-    var url = (CFG.BOOKING_15MIN_URL || "").trim();
+  /* --- free consultation: reveal only when a URL is configured --- */
+  (function callBooking() {
+    var url = (CFG.BOOKING_URL || "").trim();
     qsa("[data-cta='book-15']").forEach(function (el) {
       if (url) {
         if (el.tagName === "A") { el.setAttribute("href", url); el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); }
         el.hidden = false;
       } else {
-        el.hidden = true; // stays hidden until a verified 15-min URL exists
+        el.hidden = true;
       }
     });
   })();
