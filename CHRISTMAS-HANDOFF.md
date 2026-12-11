@@ -35,6 +35,8 @@ The form is configured but has not been verified with a real submission. Check t
 
 The free consultation link uses the contact page's Calendly URL: `https://calendly.com/hello-legacyworks`.
 
+Mobile refinements in `christmas/christmas-mobile.css` tighten the hero and form layout, enlarge tap targets, add clear keyboard focus, account for phone safe areas, and show a fixed $50 reservation button while scrolling. It hides while the form is on screen. The Calendly consultation buttons remain in the header and hero.
+
 ## Launch checklist
 
 - [ ] Submit test forms for variants 1–5 and confirm the details and campaign attribution appear in Formspree; confirm notifications reach the intended people.

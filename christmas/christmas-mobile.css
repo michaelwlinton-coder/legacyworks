@@ -1,0 +1,87 @@
+/* Refined mobile layout and conversion helpers for the Christmas page. */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+img { max-width: 100%; }
+a, button, input, textarea, summary { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid #B8914A;
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  #landing-page > header { padding: 12px 16px !important; gap: 10px !important; }
+  #landing-page > header > a:first-child { min-height: 44px; }
+  #landing-page > header svg { flex: 0 0 40px; width: 40px; }
+  #landing-page > header > a:first-child span { font-size: 16px !important; letter-spacing: 1.5px !important; }
+
+  #landing-page > section { padding: 46px 16px !important; gap: 28px !important; }
+  #landing-page > section:nth-of-type(1) { padding: 18px 18px 42px !important; gap: 28px !important; }
+  #landing-page > section:nth-of-type(1) > div:first-child { gap: 16px !important; }
+  #landing-page h1 { font-size: clamp(2.35rem, 10.5vw, 3.25rem) !important; line-height: 1.04 !important; letter-spacing: -0.04em !important; }
+  #landing-page h2 { font-size: clamp(1.8rem, 8vw, 2.45rem) !important; line-height: 1.12 !important; }
+  #landing-page h3 { font-size: 1.2rem !important; line-height: 1.25 !important; }
+  #landing-page p { line-height: 1.6; }
+  #landing-page figure { width: 100%; max-width: 430px; }
+  #landing-page figure > div { border-radius: 16px !important; }
+  #landing-page figure figcaption { font-size: 1.05rem !important; }
+
+  #landing-page .cta-book {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 52px; padding: 14px 18px !important;
+    background: #D9B66E !important; color: #1b2838 !important;
+    text-align: center; font-size: 16px !important; line-height: 1.25;
+    box-shadow: 0 8px 20px rgba(27,40,56,0.14);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  #landing-page .cta-book:active { transform: translateY(1px); box-shadow: 0 4px 12px rgba(27,40,56,0.15); }
+  #landing-page > header > .cta-book { flex: 1 0 100%; }
+  #landing-page > section:nth-of-type(1) > div:first-child > div:last-of-type { gap: 10px !important; }
+  #landing-page > section:nth-of-type(1) > div:first-child > div:last-of-type a:first-child { flex: 1 0 100%; }
+  #landing-page > section:nth-of-type(1) > div:first-child > div:last-of-type a:nth-child(2) { align-self: center; min-height: 44px; padding: 10px 8px !important; }
+
+  #landing-page > section:nth-of-type(2) > div > div { flex: 1 1 100% !important; max-width: 500px; margin-left: auto; margin-right: auto; }
+  #landing-page > section:nth-of-type(2) img { height: 220px !important; }
+  #landing-page #film > div:first-child { max-width: 340px; }
+  #landing-page #reserve { scroll-margin-top: 16px; }
+  #reserve-form { width: 100%; max-width: 520px; flex: 1 1 100% !important; padding: clamp(18px, 5vw, 26px) !important; gap: 14px !important; }
+  #reserve-form input:not([type="radio"]):not([type="checkbox"]), #reserve-form textarea { width: 100%; min-width: 0; font-size: 16px !important; }
+  #reserve-form fieldset label { padding: 10px 13px !important; font-size: 15px !important; }
+  #reserve-form button[type="submit"] { width: 100%; min-height: 54px; background: #1b2838; box-shadow: 0 8px 18px rgba(27,40,56,0.16); }
+  #reserve-form [data-form-status] { font-size: 15px; }
+  #landing-page details { padding: 15px 16px !important; }
+  #landing-page details summary { min-height: 44px; align-items: center; font-size: 17px !important; line-height: 1.35; }
+  #landing-page details p { font-size: 16px; }
+  #landing-page footer { padding: 22px 16px 30px !important; font-size: 14px !important; }
+
+  .mobile-sticky-cta {
+    position: fixed; z-index: 1000; left: 12px; right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; justify-content: center;
+    min-height: 62px; padding: 9px 16px; border-radius: 16px;
+    background: #D9B66E; color: #1b2838; text-align: center;
+    text-decoration: none; box-shadow: 0 8px 28px rgba(27,40,56,0.24);
+    border: 1px solid rgba(27,40,56,0.12);
+  }
+  .mobile-sticky-cta span { display: flex; flex-direction: column; gap: 1px; }
+  .mobile-sticky-cta strong { font-size: 15px; line-height: 1.2; }
+  .mobile-sticky-cta small { font-size: 12px; line-height: 1.2; font-weight: 600; }
+  .mobile-sticky-cta[hidden] { display: none !important; }
+}
+
+@media (max-width: 360px) {
+  #landing-page > section { padding-left: 14px !important; padding-right: 14px !important; }
+  #landing-page > section:nth-of-type(1) { padding-left: 16px !important; padding-right: 16px !important; }
+  #landing-page > header > a:first-child span { font-size: 14px !important; }
+  #landing-page > header > a:first-child svg { width: 34px; flex-basis: 34px; }
+}
+
+@media (min-width: 701px) {
+  .mobile-sticky-cta { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

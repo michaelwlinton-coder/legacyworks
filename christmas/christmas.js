@@ -48,6 +48,28 @@ window.LW_CHRISTMAS = {
   image.alt = v.alt;
   image.style.objectPosition = v.pos;
 
+  var stickyCta = document.createElement("a");
+  stickyCta.className = "mobile-sticky-cta";
+  stickyCta.href = "#reserve";
+  stickyCta.setAttribute("aria-label", "Reserve your story for $50");
+  stickyCta.innerHTML = "<span><strong>Reserve your story · $50</strong><small>One conversation and a film to keep</small></span>";
+  document.body.appendChild(stickyCta);
+  var reserveForm = document.getElementById("reserve-form");
+  if (reserveForm && "IntersectionObserver" in window) {
+    var reserveObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { stickyCta.hidden = entry.isIntersecting; });
+    }, { threshold: 0.08 });
+    reserveObserver.observe(reserveForm);
+  } else if (reserveForm) {
+    var updateSticky = function () {
+      var rect = reserveForm.getBoundingClientRect();
+      stickyCta.hidden = rect.top < window.innerHeight && rect.bottom > 0;
+    };
+    window.addEventListener("scroll", updateSticky, { passive: true });
+    window.addEventListener("resize", updateSticky);
+    updateSticky();
+  }
+
   function attributionFields() {
     var out = {};
     params.forEach(function (value, key) {
