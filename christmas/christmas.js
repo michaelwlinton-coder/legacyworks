@@ -29,10 +29,9 @@ window.LW_CHRISTMAS = {
   });
 
   if (ad === "1b") {
-    var landing = document.getElementById("landing-page");
-    var unavailable = document.getElementById("ad-unavailable");
-    if (landing) landing.hidden = true;
-    if (unavailable) unavailable.style.display = "flex";
+    /* Ad B (Sherry real footage) has its own page. Keep the ad and UTM parameters. */
+    var base = window.location.pathname.indexOf("/christmas/") !== -1 ? window.location.pathname.replace(/\/christmas\/.*$/, "/christmas/") : "/christmas/";
+    window.location.replace(base + "sherry/" + window.location.search);
     return;
   }
 
