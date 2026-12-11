@@ -14,7 +14,15 @@ window.LW_CHRISTMAS = {
     "5": { h1: "One conversation. A film your family keeps forever.", sub: "They talk. We listen, pick the best story and bring it to life in watercolor, in their own voice.", img: "images/couch.jpg", pos: "50% 45%", alt: "Watercolor of an older couple on their living room couch", quote: "That was the last ATV ride we had." }
   };
   var params = new URLSearchParams(window.location.search);
-  var ad = (params.get("ad") || "1").trim().toLowerCase();
+  var pageSlug = window.location.pathname.split("/").filter(Boolean).pop() || "";
+  var slugVariants = {
+    "voice-at-the-table": "1",
+    "the-question": "2",
+    "a-gift-that-outlasts": "3",
+    "carry-their-story": "4",
+    "kept-like-a-painting": "5"
+  };
+  var ad = (params.get("ad") || slugVariants[pageSlug] || "1").trim().toLowerCase();
   var variant = ad === "1a" ? "1" : (V[ad] ? ad : "1");
   document.querySelectorAll("[data-booking-url]").forEach(function (link) {
     link.href = window.LW_CHRISTMAS.BOOKING_URL;
@@ -29,6 +37,9 @@ window.LW_CHRISTMAS = {
   }
 
   var v = V[variant];
+  document.title = v.h1 + " | LegacyWorks Christmas";
+  var description = document.querySelector('meta[name="description"]');
+  if (description) description.content = v.sub;
   document.querySelector('[data-v="h1"]').textContent = v.h1;
   document.querySelector('[data-v="sub"]').textContent = v.sub;
   document.querySelector('[data-v="quote"]').textContent = "\u201c" + v.quote + "\u201d";

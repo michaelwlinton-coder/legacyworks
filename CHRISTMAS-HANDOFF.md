@@ -17,6 +17,14 @@ The design supplied in `Downloads/Legacy Works Christmas landing page (1)` is no
 | `/christmas/?ad=1a` | Ad A alias; displays creative 1 and records `ad=1a` |
 | `/christmas/?ad=1b` | Holding message; Sherry footage assets/page are still pending |
 
+The same page is also available through the five requested clean URLs. Each slug selects its matching variant by default, and an `?ad=1–5` query can override it:
+
+- `/christmas/voice-at-the-table?ad=1`
+- `/christmas/the-question?ad=2`
+- `/christmas/a-gift-that-outlasts?ad=3`
+- `/christmas/carry-their-story?ad=4`
+- `/christmas/kept-like-a-painting?ad=5`
+
 Campaign query values such as `utm_*`, `fbclid`, and `gclid` stay on the page and are included with the form submission. “See how it works” points to the explanation section; no ad video URLs have been supplied or wired yet.
 
 ## Forms and booking
