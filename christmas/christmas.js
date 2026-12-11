@@ -46,10 +46,8 @@ window.LW_CHRISTMAS = {
   },
 
   /* -------- 5. Reservation endpoint ---------------------------------------
-     Points at the Cloudflare Pages Function in /functions/api/reserve.js,
-     which emails hello@legacyworks.us and thomaszc4@gmail.com server-side.
-     The browser never holds any email credential. */
-  RESERVE_ENDPOINT: "/api/reserve"
+     Uses the same Formspree collection as the homepage quote form. */
+  RESERVE_ENDPOINT: "https://formspree.io/f/xrpqqbvq"
 };
 
 (function () {
@@ -181,16 +179,13 @@ window.LW_CHRISTMAS = {
         var hp = qs(".rf-hp input", form);
         if (hp && hp.value.trim()) { say("Thank you — your request was received.", "ok"); form.reset(); return; }
 
-        var payload = {
-          name: (qs("[name='name']", form) || {}).value || "",
-          email: (qs("[name='email']", form) || {}).value || "",
-          phone: (qs("[name='phone']", form) || {}).value || "",
-          message: (qs("[name='message']", form) || {}).value || "",
-          ad: ad,
-          concept: concept,
-          attribution: collectAttribution(),
-          page: window.location.pathname + window.location.search
-        };
+        var formData = new FormData(form);
+        formData.set("ad", ad);
+        formData.set("concept", concept);
+        formData.set("page", window.location.pathname + window.location.search);
+        formData.set("_subject", "Christmas ad request — " + (concept || ad || "landing page"));
+        var attribution = collectAttribution();
+        Object.keys(attribution).forEach(function (key) { formData.set(key, attribution[key]); });
 
         var label = submitBtn ? submitBtn.textContent : "";
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Sending…"; }
@@ -198,12 +193,12 @@ window.LW_CHRISTMAS = {
 
         fetch(CFG.RESERVE_ENDPOINT, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload)
+          headers: { "Accept": "application/json" },
+          body: formData
         }).then(function (res) {
           return res.json().catch(function () { return { ok: false }; }).then(function (data) {
-            // Success is shown ONLY when the backend confirms delivery (data.ok === true).
-            if (res.ok && data && data.ok === true) {
+            // Match the homepage form: show success only when Formspree accepts the submission.
+            if (res.ok) {
               form.reset();
               say("Thank you — your request has been received. LegacyWorks will follow up by email to confirm availability and arrange payment. This didn’t book a time or take any payment.", "ok");
             } else if (res.status === 503 || (data && data.error === "email_not_configured")) {

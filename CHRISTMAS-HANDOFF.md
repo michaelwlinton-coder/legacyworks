@@ -1,10 +1,10 @@
 # LegacyWorks — Christmas Ad Landing Pages (DRAFT)
 
-**Status:** local draft only. Nothing deployed, published, or committed.
+**Status:** Christmas pages remain `noindex`; deployment and form collection have not been verified.
 **Built:** 2026-12-11.
 
 Five art-directed Christmas ad experiences for the $50 session offer, plus a
-query-param router, a server-side reservation email handler, and this handoff.
+query-param router, Christmas reservation forms that share the homepage Formspree collection, and this handoff.
 All work is **new files** — no existing page or shared stylesheet was modified.
 
 ---
@@ -20,8 +20,8 @@ All work is **new files** — no existing page or shared stylesheet was modified
 | `christmas/carry-their-story.html` | Concept 4 experience (`?ad=4`). |
 | `christmas/kept-like-a-painting.html` | Concept 5 experience (`?ad=5`). |
 | `christmas/christmas.css` | Page-scoped styles (loaded only by these pages). |
-| `christmas/christmas.js` | **All operator config** + behavior (routing, video, reserve form, 15-min gating). |
-| `functions/api/reserve.js` | Cloudflare Pages Function: emails reservations to both recipients. |
+| `christmas/christmas.js` | **All operator config** + behavior (routing, video, reservation form, and consultation CTA). |
+| `functions/api/reserve.js` | Legacy Cloudflare Pages Function; not used by the Christmas forms. |
 | `CHRISTMAS-HANDOFF.md` | This document. |
 
 **Not touched:** `assets/styles.css`, `assets/main.js`, and every existing `.html`.
@@ -75,8 +75,7 @@ Note: `legacyworks.us` is used only for email addresses and the verified email s
 | `?ad=1a` | **UNRESOLVED — not mapped** | — |
 
 - **All** query parameters are preserved through the redirect — `ad`, `fbclid`, `utm_*`, `gclid` —
-  so refreshes and direct links stay in-variant and **campaign attribution is captured and included
-  in the reservation email** (the function adds any present `utm_*` / `fbclid` / `gclid` as email rows).
+  so refreshes and direct links stay in-variant. Campaign attribution is captured as fields in the shared Formspree submission.
 - All mappings live in one place: the `LW_CHRISTMAS` object at the top of `christmas/christmas.js`.
 
 ---
@@ -116,50 +115,15 @@ Per the brief, I used only existing LegacyWorks assets and left labelled slots f
 
 ---
 
-## 8. Reservation email — what works and what you must configure
+## 8. Form submission and lead collection
 
-**Requirement:** each reservation must reach **hello@legacyworks.us** and **thomaszc4@gmail.com**,
-with no email credentials in browser code, and no false "sent" confirmation.
+All five Christmas reservation forms submit to the same Formspree endpoint as the homepage quote form: `https://formspree.io/f/xrpqqbvq`. Each submission includes the visitor's name, email, phone, message, ad ID, page concept, page URL, and any available `utm_*`, `fbclid`, or `gclid` campaign values.
 
-**What's implemented (`functions/api/reserve.js`):** a Cloudflare Pages Function at `POST /api/reserve`
-that emails **both** recipients server-side via **Resend**. The two recipient addresses are hard-coded
-in the function (addresses aren't secrets) and are **not caller-controllable**; the API key is read
-from an environment secret and never exposed to the browser.
+The pages show the inline thank-you message only after Formspree accepts the submission. Failed requests show an error and do not claim the information was collected. The `_gotcha` field provides a honeypot for basic bot filtering.
 
-**Request hardening (in place):**
-- Rejects oversized requests: first by the `Content-Length` header, then by a **bounded stream read**
-  that caps **actual bytes** at 16 KB (an oversized body is never fully buffered) → HTTP 413.
-- Requires the JSON body to be a plain object (rejects `null`, arrays, and primitives) → HTTP 400.
-- Blocks bot submissions with a honeypot field.
-- Best-effort per-IP hourly throttle **if** a KV namespace is bound as `RATE_LIMIT` (no-op otherwise).
+Submissions are collected in the existing homepage Formspree account. Configure notification recipients in that Formspree form's dashboard. The old `/api/reserve` function remains in the repository but these pages do not call it; no Resend API key is required for the Christmas forms.
 
-**Throttle before paid traffic (ACTION REQUIRED):** add a **Cloudflare Rate Limiting (WAF) rule** on
-the `/api/reserve` path in the dashboard (e.g. N requests per IP per minute) as the primary throttle.
-Optionally also bind a KV namespace named `RATE_LIMIT` to the Pages project for the in-function second
-layer, and/or add a Turnstile challenge. The in-function throttle alone is best-effort and not a
-substitute for the WAF rule.
-
-**Honest success state:** the page shows "request received" **only** when the function returns
-`{ ok: true }` after the provider accepts the send. If email isn't configured yet, the function returns
-HTTP 503 and the page says requests *"aren't switched on yet, so nothing was sent"* and points to
-`hello@legacyworks.us` / the phone number. It never claims an email went out when it didn't.
-
-> **Not live yet.** No email provider, domain verification, API key, or rate-limiting rule is
-> configured or verified. Until §12 is complete, treat all integrations as **not live**.
-
-**Setup still required (you / whoever owns the Cloudflare account):**
-1. Create a **Resend** account (resend.com) and **verify the `legacyworks.us` domain** (DNS records).
-2. In the **Cloudflare Pages project** for the main site → Settings → Environment variables:
-   - add secret **`RESEND_API_KEY`** = your Resend API key;
-   - optionally add **`RESEND_FROM`** = `LegacyWorks <christmas@legacyworks.us>` (must be on the verified domain).
-3. Pages Functions activate automatically because a `/functions` directory now exists — deploying
-   the site publishes `/api/reserve`. (No `wrangler.toml` needed for the Pages site.)
-
-**Alternative if you'd rather not run a provider:** point the reservation form at a **Formspree**
-form (the homepage already uses Formspree → `hello@legacyworks.us`) and add `thomaszc4@gmail.com`
-as a second recipient in the Formspree dashboard — note that **multiple recipients require a paid
-Formspree plan.** To switch, set `RESERVE_ENDPOINT` in `christmas.js` to the Formspree form URL.
-I did **not** change the existing homepage form.
+Before paid traffic, submit a real test from each ad page and confirm entries appear in Formspree with the ad and attribution fields.
 
 ---
 
@@ -188,13 +152,9 @@ From the repo root, serve statically and open the router:
 npx serve .      # or: python -m http.server 8080
 ```
 
-Then visit `/christmas/?ad=1` … `?ad=5`, `/christmas/?ad=1a` (shows the unmapped notice),
-and `/christmas/` (overview). The reservation form will show the "not switched on yet" message
-until `RESEND_API_KEY` is set — that's expected and correct.
+Then visit `/christmas/?ad=1` through `/christmas/?ad=5`, `/christmas/?ad=1a` (unmapped), and `/christmas/` (overview). Reservation forms post to the homepage Formspree collection. A local preview needs network access for Formspree submissions.
 
-> Note: `/api/reserve` runs only under Cloudflare Pages (`npx wrangler pages dev .`), not a plain
-> static server. Under a plain static server the form will report it couldn't send — by design.
-
+> The legacy `/api/reserve` function is not used by the Christmas forms.
 ---
 
 ## 12. Launch checklist
@@ -208,43 +168,26 @@ The draft stays `noindex` on every Christmas page until these are settled and yo
 - [x] **Free consultation Calendly link** — uses the same calendar linked on `contact.html`.
 - [ ] **`?ad=1a` mapping** — confirm the intended experience and set `AD_ALIASES["1a"]` in
       `christmas/christmas.js`. Until then `/christmas/?ad=1a` correctly shows "not mapped yet".
-- [ ] **Email provider + domain + API key** — create the Resend account, **verify `legacyworks.us`**
-      (DNS), set the **`RESEND_API_KEY`** secret (and optional `RESEND_FROM`) in the Pages project.
-      Send a real test and confirm it arrives at **both** hello@legacyworks.us and thomaszc4@gmail.com.
-- [ ] **Abuse throttle** — add the Cloudflare Rate Limiting (WAF) rule on `/api/reserve`
-      (optionally bind `RATE_LIMIT` KV / add Turnstile) before any paid ad traffic.
+- [ ] **Formspree collection and notifications** — submit a real test from each ad page and confirm each entry includes the visitor details, ad ID, concept, page URL, and campaign values. Check recipient notifications in the Formspree dashboard.
+- [ ] **Spam filtering for ad traffic** — confirm Formspree spam controls are enabled before paid traffic.
 - [ ] **Conversion tracking** — none is installed. Do **not** add a Meta Pixel (or any analytics/ads
       tag) until a **confirmed Pixel ID** and a consent/privacy approach are provided. `fbclid`/`utm_*`
-      are captured for email attribution only — there is no pixel, no Conversions API, no analytics.
+      are captured in Formspree fields — there is no pixel, no Conversions API, no analytics.
 - [ ] **$500 in-person option** — owner-approved wording + travel terms before it is added anywhere.
 - [ ] **Remove `noindex`** — only when the above are green and you've decided to launch. The
       `<meta name="robots" content="noindex">` tag is on all six Christmas pages.
 
 ---
 
-## 13. Changes in this revision & remaining blockers
+## 13. Current status and remaining launch items
 
-**Changed in the latest revision (local draft only — no deploy, commit, or edits to existing site pages):**
-- `christmas/christmas.js` — the router now preserves **all** query parameters through the redirect
-  (`ad`, `fbclid`, `utm_*`, `gclid`), not just `ad`; the reservation payload now carries a
-  `collectAttribution()` object so campaign attribution reaches the email.
-- `functions/api/reserve.js` — body-size limit is now enforced on **actual bytes** via a **bounded
-  stream read** (`readBounded`) that stops before fully buffering an oversized body; the email now
-  includes any `utm_*` / `fbclid` / `gclid` rows. Recipient list still fixed; credentials server-side.
-- `CHRISTMAS-HANDOFF.md` — documented full-param preservation + email attribution, the bounded
-  actual-byte cap, a conversion-tracking gate (Meta Pixel **not** added), and this summary.
-- `?ad=1a` left **unmapped** (unchanged) — still awaiting your confirmation; no guess.
+The Christmas reservation forms now post the visitor's name, email, phone, optional message, ad ID, page concept, page URL, and campaign values to the same Formspree endpoint as the homepage. Successful submissions show an inline thank-you message, matching the homepage form. The destination and Formspree response have not been verified with a live submission from this environment.
 
-**Remaining launch blockers (all owner/config inputs — nothing more to build without them):**
-1. Five ad video URLs (+ the separate **Sherry** ad files, if that version is wanted).
-2. The free consultation CTA uses the contact page Calendly link.
-3. `?ad=1a` mapping confirmation.
-4. **Resend** account + `legacyworks.us` domain verification + `RESEND_API_KEY` secret, then a
-   verified test delivery to **both** recipients. **Required before launch.**
-5. **Cloudflare Rate Limiting rule** on `/api/reserve`. **Required before paid traffic/launch.**
-6. Owner-approved $500 in-person wording + travel terms.
-7. Conversion tracking: confirmed **Meta Pixel ID** (+ consent approach) if conversion tracking is wanted.
-
-**No integration is live or verified.** Email delivery, video playback, the consultation booking CTA, rate
-limiting, and conversion tracking are all implemented-but-inactive (or intentionally absent, for the
-Pixel) pending the inputs above.
+**Remaining items before ads launch:**
+1. Supply and connect the real video URLs; the separate Sherry footage ad still needs its files and page.
+2. Confirm the intended route for `?ad=1a`; `?ad=1b` is not built yet.
+3. Submit test entries from each ad page and confirm the information appears in Formspree and expected notifications arrive.
+4. Confirm spam filtering in Formspree before paid traffic.
+5. Provide the confirmed Meta Pixel ID and consent approach if tracking is wanted.
+6. Decide on the $500 in-person option and travel terms before adding that offer.
+7. Remove `noindex` only when the pages are ready to launch.
