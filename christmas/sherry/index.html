@@ -5,7 +5,18 @@
 <title>Legacy Works: Sherry's story, $50 this December</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<!-- Meta pixel base code goes here -->
+<!-- Meta pixel (Legacy Works Website dataset) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2079287272693830');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2079287272693830&ev=PageView&noscript=1"/></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 body{margin:0;background:#F4EFE6}
@@ -157,7 +168,7 @@ details[open] .faq-plus{transform:rotate(45deg)}
 <div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; align-items: center">
 <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(32px, 5vw, 50px); line-height: 1.1">Save one of their stories this Christmas.</h2>
 <a href="#reserve" style="background: #D9B66E; color: #1b2838; text-decoration: none; font-weight: 700; font-size: 20px; padding: 18px 30px; border-radius: 999px">Reserve your story, $50</a>
-<p style="margin: 0; font-size: 17px">Questions first? <a href="https://calendly.com/hello-legacyworks" style="color: #F7F2E8; font-weight: 700">Book a free 15-minute call</a> or call <a href="tel:+12089156171" style="color: #F7F2E8; font-weight: 700">(208) 915-6171</a></p>
+<p style="margin: 0; font-size: 17px">Questions first? <a href="https://calendly.com/hello-legacyworks" onclick="if(window.fbq)fbq('track','Contact',{content_name:'book-free-call'})" style="color: #F7F2E8; font-weight: 700">Book a free 15-minute call</a> or call <a href="tel:+12089156171" style="color: #F7F2E8; font-weight: 700">(208) 915-6171</a></p>
 </div>
 </section>
 
@@ -186,7 +197,7 @@ details[open] .faq-plus{transform:rotate(45deg)}
         if (!res.ok) throw new Error("bad status");
         form.reset();
         if (thanks) thanks.hidden = false;
-        /* When the Meta pixel is added: if (window.fbq) fbq("track", "Lead"); */
+        if (window.fbq) fbq("track", "Lead", { content_name: "sherry-real-footage" });
       })
       .catch(function () {
         if (thanks) { thanks.hidden = false; thanks.textContent = "Sorry, that didn't send. Please email hello@legacyworks.us or call (208) 915-6171."; }

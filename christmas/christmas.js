@@ -26,6 +26,7 @@ window.LW_CHRISTMAS = {
   var variant = ad === "1a" ? "1" : (V[ad] ? ad : "1");
   document.querySelectorAll("[data-booking-url]").forEach(function (link) {
     link.href = window.LW_CHRISTMAS.BOOKING_URL;
+    link.addEventListener("click", function () { if (window.fbq) fbq("track", "Contact", { content_name: "book-free-call" }); });
   });
 
   if (ad === "1b") {
@@ -117,6 +118,7 @@ window.LW_CHRISTMAS = {
     }).then(function (response) {
       if (!response.ok) throw new Error("The form service rejected the submission.");
       form.reset();
+      if (window.fbq) fbq("track", "Lead", { content_name: "christmas-ad-" + (ad || "1") });
       say("Thank you. Your request was received. We’ll reach out within one business day to arrange your call. This request does not book a time or take payment.");
     }).catch(function () {
       say("Sorry, your request couldn’t be sent. Please try again or call (208) 915-6171.", true);
