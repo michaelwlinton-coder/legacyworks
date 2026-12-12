@@ -1,6 +1,6 @@
 /* Christmas landing page: five ad variants, shared lead collection, one A-page alias. */
 window.LW_CHRISTMAS = {
-  BOOKING_URL: "https://calendly.com/hello-legacyworks",
+  BOOKING_URL: "https://calendly.com/hello-legacyworks/30min",
   RESERVE_ENDPOINT: "https://formspree.io/f/xrpqqbvq"
 };
 
