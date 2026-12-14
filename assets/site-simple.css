@@ -106,11 +106,11 @@ figcaption{margin-top:12px;font-size:18px;color:var(--soft);line-height:1.45}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:36px 28px}
 
 /* Journey */
-.journey{list-style:none;margin:0 0 44px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.journey{list-style:none;margin:0 0 44px;padding:0;display:grid;grid-template-columns:1fr;gap:16px;max-width:860px}
 .journey li{background:var(--white);border-radius:8px;padding:28px 28px 30px;display:flex;flex-direction:column;gap:10px}
 .journey .step{font-size:18px;color:var(--gold);font-weight:600}
 .journey h3{font-size:26px}
-.journey .heart{grid-column:1/-1;background:var(--ink);color:#F1ECE2;padding:40px 36px}
+.journey .heart{background:var(--ink);color:#F1ECE2;padding:40px 36px;margin:8px 0}
 .journey .heart .step{color:#D9BD86}
 .journey .heart h3{font-size:clamp(28px,3vw,36px)}
 .journey .heart p:last-child{font-size:22px;max-width:760px}
@@ -133,7 +133,6 @@ figcaption{margin-top:12px;font-size:18px;color:var(--soft);line-height:1.45}
   .top-in{justify-content:center}
   .menu{justify-content:center;width:100%;order:3;gap:4px 20px;font-size:18px}
   .pkg{padding:30px 22px}
-  .journey{grid-template-columns:1fr}
   .journey .heart{padding:30px 24px}
   .btn{width:100%;text-align:center}
   .btn.small{width:auto}
