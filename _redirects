@@ -1,0 +1,11 @@
+# Retired tier pages (Dec 2026): the site now shows four packages on the homepage.
+/story-starter        /#diy        301
+/story-starter.html   /#diy        301
+/story-keeper         /#historian  301
+/story-keeper.html    /#historian  301
+/story-legacy         /#packages   301
+/story-legacy.html    /#packages   301
+/quiz                 /#packages   301
+/quiz.html            /#packages   301
+/book                 /contact     301
+/book.html            /contact     301
