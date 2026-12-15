@@ -454,6 +454,10 @@ em, .italic { font-style: italic; font-family: var(--font-display); }
 }
 .image-frame.landscape { aspect-ratio: 4 / 3; }
 .image-frame.square { aspect-ratio: 1 / 1; }
+.image-frame.has-photo .frame-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.image-frame.has-photo::before { background: linear-gradient(180deg, rgba(22,19,15,0.02) 42%, rgba(22,19,15,0.62) 100%); z-index: 1; }
+.image-frame.has-photo::after { z-index: 1; }
+.image-frame.has-photo .frame-icon { display: none; }
 .image-frame::before {
   content: "";
   position: absolute; inset: 0;
@@ -885,7 +889,8 @@ em, .italic { font-style: italic; font-family: var(--font-display); }
           <a href="#tiers" class="btn btn-dark btn-arrow" style="margin-top: 2rem;">Explore the tiers</a>
         </div>
         <div class="reveal">
-          <div class="image-frame landscape">
+          <div class="image-frame landscape has-photo">
+            <img class="frame-image" src="assets/family-film-night.jpg" alt="A family watching a recording of a loved one's story together at home" loading="lazy" />
             <span class="frame-icon">L</span>
             <div class="frame-caption">&ldquo;Don&rsquo;t let their story end with them.&rdquo;</div>
           </div>
@@ -967,7 +972,8 @@ em, .italic { font-style: italic; font-family: var(--font-display); }
           <a href="about.html" class="btn btn-dark btn-arrow" style="margin-top: 1.5rem;">Read our story</a>
         </div>
         <div class="reveal">
-          <div class="image-frame">
+          <div class="image-frame has-photo">
+            <img class="frame-image" src="assets/family-memory-book.jpg" alt="Three generations sharing a family memory book" loading="lazy" />
             <span class="frame-icon">&rsquo;46</span>
             <div class="frame-caption">Every life. Every family. Every story.</div>
           </div>

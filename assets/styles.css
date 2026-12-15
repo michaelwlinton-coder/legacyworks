@@ -447,6 +447,20 @@ body.nav-open { overflow: hidden; }
 }
 .image-frame.landscape { aspect-ratio: 4 / 3; }
 .image-frame.square { aspect-ratio: 1 / 1; }
+.image-frame.has-photo .frame-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.image-frame.has-photo::before {
+  background: linear-gradient(180deg, rgba(22,19,15,0.02) 42%, rgba(22,19,15,0.62) 100%);
+  z-index: 1;
+}
+.image-frame.has-photo::after { z-index: 1; }
+.image-frame.has-photo .frame-icon { display: none; }
 .image-frame::before {
   content: "";
   position: absolute; inset: 0;
