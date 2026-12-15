@@ -1,6 +1,6 @@
 /* Christmas landing page: five ad variants, shared lead collection, one A-page alias. */
 window.LW_CHRISTMAS = {
-  BOOKING_URL: "https://calendly.com/hello-legacyworks",
+  BOOKING_URL: "https://calendly.com/hello-legacyworks/30min",
   RESERVE_ENDPOINT: "https://formspree.io/f/xrpqqbvq"
 };
 
@@ -26,13 +26,13 @@ window.LW_CHRISTMAS = {
   var variant = ad === "1a" ? "1" : (V[ad] ? ad : "1");
   document.querySelectorAll("[data-booking-url]").forEach(function (link) {
     link.href = window.LW_CHRISTMAS.BOOKING_URL;
+    link.addEventListener("click", function () { if (window.fbq) fbq("track", "Contact", { content_name: "book-free-call" }); });
   });
 
   if (ad === "1b") {
-    var landing = document.getElementById("landing-page");
-    var unavailable = document.getElementById("ad-unavailable");
-    if (landing) landing.hidden = true;
-    if (unavailable) unavailable.style.display = "flex";
+    /* Ad B (Sherry real footage) has its own page. Keep the ad and UTM parameters. */
+    var base = window.location.pathname.indexOf("/christmas/") !== -1 ? window.location.pathname.replace(/\/christmas\/.*$/, "/christmas/") : "/christmas/";
+    window.location.replace(base + "sherry/" + window.location.search);
     return;
   }
 
@@ -118,6 +118,7 @@ window.LW_CHRISTMAS = {
     }).then(function (response) {
       if (!response.ok) throw new Error("The form service rejected the submission.");
       form.reset();
+      if (window.fbq) fbq("track", "Lead", { content_name: "christmas-ad-" + (ad || "1") });
       say("Thank you. Your request was received. We’ll reach out within one business day to arrange your call. This request does not book a time or take payment.");
     }).catch(function () {
       say("Sorry, your request couldn’t be sent. Please try again or call (208) 915-6171.", true);
