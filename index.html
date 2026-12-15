@@ -41,9 +41,12 @@ fbq('track', 'PageView');
 }
 </script>
 </head>
-<body>
+<body class="has-callbar">
 
 <a class="skip" href="#main">Skip to the main page</a>
+
+<!-- Christmas gift ribbon: remove after Dec 25 -->
+<p class="ribbon">Giving this for Christmas? <a href="gift.html">Give it as a gift today</a>, and we'll schedule the interview in the new year!</p>
 
 <header class="top">
   <div class="wrap top-in">
@@ -69,8 +72,9 @@ fbq('track', 'PageView');
     <div class="hero-text">
       <h1>Let's save your family's favorite stories!</h1>
       <p class="big">We sit down with the people you love, record their stories, and turn them into short films your whole family can watch and share.</p>
-      <p class="actions"><a class="btn" href="#packages">See our packages</a></p>
-      <p class="quiet"><a href="#stories">Or watch a story first</a></p>
+      <p class="actions"><a class="btn js-consult" href="https://calendly.com/hello-legacyworks/30min" target="_blank" rel="noopener">Book a free 20-minute call</a></p>
+      <p class="trust">You'll talk with Lili, our founder. No pressure, just a friendly chat about your family.</p>
+      <p class="quiet"><a href="#packages">See our packages</a> or <a href="#stories">watch a story first</a></p>
     </div>
     <figure class="hero-photo">
       <div class="photo tall"><img src="christmas/sherry/images/hero-sherry.jpg" alt="Sherry smiling as she tells a story from her childhood" style="object-position:50% 30%"><p class="sub">“All of a sudden he was twenty years younger, with his big professional voice.”</p></div>
@@ -241,6 +245,13 @@ fbq('track', 'PageView');
   </div>
 </section>
 
+<!-- Voice question (from Lili's website review) -->
+<section class="paper2">
+  <div class="wrap center">
+    <p class="voice">When was the last time you heard your grandmother's voice?</p>
+  </div>
+</section>
+
 <!-- 4. More stories -->
 <section id="stories" class="ink">
   <div class="wrap">
@@ -289,6 +300,20 @@ fbq('track', 'PageView');
   </div>
 </section>
 
+<!-- Questions families ask -->
+<section id="questions">
+  <div class="wrap">
+    <div class="head"><h2>Questions families ask</h2></div>
+    <div class="faq">
+      <details><summary>How much of their time does it take?</summary><p>A Mini Story Session is 30 minutes. For the Personal Historian package, we schedule the interviews around them: once a week, all in one week, or whatever works. We handle all the scheduling.</p></details>
+      <details><summary>Can we start small?</summary><p>Yes! A Mini Story Session is $99. It's one 30-minute interview plus 3 animated mini stories, and it's the easiest way to try us.</p></details>
+      <details><summary>Is it in person or online?</summary><p>Mini Story Sessions happen on a video call, so they can record from anywhere. In-person sessions are available too. Just ask!</p></details>
+      <details><summary>Can I give it as a gift?</summary><p>Yes! <a href="gift.html">Give it as a gift</a> today, and we'll schedule the interview in the new year.</p></details>
+      <details><summary>What if we're not happy with it?</summary><p>The Personal Historian package comes with two promises. If a chapter doesn't feel right, we'll record it again. And if you're not happy with the final product, we'll give you a full refund within 14 days of delivery.</p></details>
+    </div>
+  </div>
+</section>
+
 <!-- 5. Last step -->
 <section class="last">
   <div class="wrap narrow center">
@@ -324,10 +349,17 @@ fbq('track', 'PageView');
   <p class="wrap fine copy">&copy; 2026 Legacy Works</p>
 </footer>
 
+<div class="callbar"><a class="btn js-consult" href="https://calendly.com/hello-legacyworks/30min" target="_blank" rel="noopener">Book a free 20-minute call</a></div>
+
+<link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
+<script src="https://assets.calendly.com/assets/external/widget.js" async></script>
 <script src="assets/site-simple.js"></script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+// Keep the chat as a small round button (no pop-up greeting over the buttons), raised above the phone booking bar.
+Tawk_API.customStyle={visibility:{mobile:{position:'br',xOffset:12,yOffset:96},desktop:{position:'br',xOffset:20,yOffset:20}}};
+Tawk_API.onLoad=function(){try{Tawk_API.minimize();}catch(e){}};
 (function(){
 var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
 s1.async=true;

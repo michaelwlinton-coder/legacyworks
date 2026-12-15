@@ -25,7 +25,13 @@
   // Meta pixel events for the two kinds of buttons.
   function track(name, data) { if (window.fbq) window.fbq('track', name, data || {}); }
   document.querySelectorAll('.js-consult').forEach(function (a) {
-    a.addEventListener('click', function () { track('Contact'); });
+    a.addEventListener('click', function (e) {
+      track('Contact');
+      if (a.tagName === 'A' && window.Calendly && window.Calendly.initPopupWidget) {
+        e.preventDefault();
+        window.Calendly.initPopupWidget({ url: a.href });
+      }
+    });
   });
   document.querySelectorAll('.js-buy').forEach(function (a) {
     a.addEventListener('click', function () { track('InitiateCheckout', { content_name: a.dataset.pkg }); });
