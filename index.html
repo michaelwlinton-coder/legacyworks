@@ -458,6 +458,12 @@ em, .italic { font-style: italic; font-family: var(--font-display); }
 .image-frame.has-photo::before { background: linear-gradient(180deg, rgba(22,19,15,0.02) 42%, rgba(22,19,15,0.62) 100%); z-index: 1; }
 .image-frame.has-photo::after { z-index: 1; }
 .image-frame.has-photo .frame-icon { display: none; }
+.how-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.75rem; max-width: 960px; margin: 0 auto; }
+.how-step { text-align: center; }
+.how-step-num { font-family: var(--font-display); font-size: 2.75rem; color: var(--gold-deep); line-height: 1; margin-bottom: 0.75rem; }
+.how-step h3 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+.how-step p { color: var(--muted); max-width: 32ch; margin: 0 auto; }
+@media (max-width: 760px) { .how-steps { grid-template-columns: 1fr; gap: 2.5rem; } }
 .image-frame::before {
   content: "";
   position: absolute; inset: 0;
@@ -713,7 +719,7 @@ em, .italic { font-style: italic; font-family: var(--font-display); }
   .scroll-cue { display: none; }
 }
 @media (max-width: 560px) {
-  body { font-size: 16px; }
+  body { font-size: 17px; }
   .footer-grid { grid-template-columns: 1fr; }
   .feature-list { grid-template-columns: 1fr; }
   .tier-card { padding: 2.5rem 1.75rem; }
@@ -749,13 +755,11 @@ em, .italic { font-style: italic; font-family: var(--font-display); }
     <div class="container hero-inner hero-quote">
       <div class="hero-copy">
         <span class="eyebrow hero-eyebrow">Capture · Preserve · Remember</span>
-        <h1>Every life deserves to be <strong>remembered.</strong></h1>
-        <p>We turn the voices and stories of the people you love into films and books your family will treasure for generations.</p>
+        <h1>Your family&rsquo;s stories deserve to be <strong>remembered.</strong></h1>
+        <p>We help families record the stories, memories and experiences they want future generations to know.</p>
         <div class="hero-actions">
-          <a href="#tiers" class="btn btn-primary btn-arrow">See the three tiers</a>
-          <a href="contact.html" class="btn btn-ghost">Book a discovery call</a>
+          <a href="contact.html" class="btn btn-primary btn-arrow">Book a Call</a>
         </div>
-        <a href="#see-a-story" class="hero-watch">&#9654;&ensp;Watch four sample highlights</a>
       </div>
 
       <!-- Optional quote request. Submissions post to the Formspree form below, which
@@ -853,28 +857,30 @@ em, .italic { font-style: italic; font-family: var(--font-display); }
     </div>
   </section>
 
-  <!-- Stat / scale -->
-  <section class="section dark">
+  <!-- How it works -->
+  <section class="section">
     <div class="container">
-      <div style="text-align:center; max-width: 720px; margin: 0 auto 4rem;">
-        <span class="eyebrow reveal">The problem</span>
-        <h2 class="reveal" style="margin-top: 1rem;">Stories are disappearing. <em>Every single day.</em></h2>
+      <div style="text-align:center; max-width: 620px; margin: 0 auto 3.5rem;">
+        <span class="eyebrow reveal">How it works</span>
+        <h2 class="reveal" style="margin-top: 1rem;">Three simple steps.</h2>
       </div>
-      <div class="stat-row">
-        <div class="stat reveal">
-          <span class="stat-number">99M</span>
-          <span class="stat-label">Americans aged 55 and older</span>
+      <div class="how-steps reveal">
+        <div class="how-step">
+          <div class="how-step-num">1</div>
+          <h3>We talk about your story</h3>
+          <p>We start with a conversation about the person and the memories you want to keep.</p>
         </div>
-        <div class="stat reveal">
-          <span class="stat-number">$4B+</span>
-          <span class="stat-label">Personal history &amp; legacy market</span>
+        <div class="how-step">
+          <div class="how-step-num">2</div>
+          <h3>We record your memories</h3>
+          <p>We ask the questions and record the answers, at home or on a call.</p>
         </div>
-        <div class="stat reveal">
-          <span class="stat-number">Almost none</span>
-          <span class="stat-label">Of families ever capture these stories on film</span>
+        <div class="how-step">
+          <div class="how-step-num">3</div>
+          <h3>We create something to keep</h3>
+          <p>We turn the recordings into a film and a book your family can keep.</p>
         </div>
       </div>
-      <p class="lede reveal" style="text-align:center; margin: 4rem auto 0; max-width: 50ch; color: rgba(242,238,230,0.7);">Tapes rot. Photos fade. Memories die with the people who hold them. The tools exist. The time never comes. And then it&rsquo;s too late.</p>
     </div>
   </section>
 
@@ -903,9 +909,9 @@ em, .italic { font-style: italic; font-family: var(--font-display); }
   <section class="tiers" id="tiers">
     <div class="container">
       <div class="tiers-header reveal">
-        <span class="eyebrow">Three tiers · One brand</span>
-        <h2 style="margin: 1rem 0 1rem;">Three ways to capture a legacy.</h2>
-        <p class="lede" style="margin: 0 auto; color: rgba(242,238,230,0.75);">From a $179 guided program to a feature-length life documentary, there&rsquo;s a path for every family and every budget.</p>
+        <span class="eyebrow">Our services</span>
+        <h2 style="margin: 1rem 0 1rem;">Three ways to capture a story.</h2>
+        <p class="lede" style="margin: 0 auto; color: rgba(242,238,230,0.75);">From a $179 guided program to a feature-length life film, there&rsquo;s a path for every family and every budget.</p>
         <p style="margin-top: 1.25rem; font-size: 0.9rem;"><a href="quiz.html" style="color: var(--gold);">Not sure? Take the quiz &rarr;</a></p>
       </div>
 
@@ -966,9 +972,9 @@ em, .italic { font-style: italic; font-family: var(--font-display); }
     <div class="container">
       <div class="split reverse">
         <div class="reveal">
-          <span class="eyebrow">Why this matters now</span>
-          <h2 style="margin: 1rem 0 1.5rem;">The most universal human need is to be remembered.</h2>
-          <p>Every life holds stories worth telling and wisdom that was hard-earned. Most of those stories never get recorded. Life gets busy, and the right moment keeps getting pushed back until it's gone. Everyone deserves to be remembered, so whether it's your own story or a loved one's, we'll help you capture it.</p>
+          <span class="eyebrow">Why this matters</span>
+          <h2 style="margin: 1rem 0 1.5rem;">Most of these stories are never recorded.</h2>
+          <p>Every life holds stories worth keeping. Life gets busy, and the right moment to record them keeps getting pushed back until it is gone. Whether it is your own story or a loved one's, we will help you capture it while there is still time.</p>
           <a href="about.html" class="btn btn-dark btn-arrow" style="margin-top: 1.5rem;">Read our story</a>
         </div>
         <div class="reveal">
@@ -986,10 +992,9 @@ em, .italic { font-style: italic; font-family: var(--font-display); }
   <section class="cta-banner">
     <div class="container">
       <span class="eyebrow" style="color: var(--gold);">Begin</span>
-      <h2 style="margin: 1rem 0 1rem;">Don&rsquo;t let their story <em>end with them.</em></h2>
-          <p>A free 20-minute call. No pressure. We'll help you find the right fit.</p>
-      <a href="contact.html" class="btn btn-primary btn-arrow">Book a discovery call</a>
-      <p style="margin-top:1.75rem;font-size:0.95rem;"><a href="https://legacyworks-capture.pages.dev/survey.html" class="link" style="color:var(--gold);">Prefer to start on your own? Begin their story with our free ten-minute survey &rarr;</a></p>
+      <h2 style="margin: 1rem 0 1rem;">Let&rsquo;s talk about your family&rsquo;s story.</h2>
+          <p>Tell us what you have in mind. It&rsquo;s a free call, with no pressure, and we&rsquo;ll help you decide where to start.</p>
+      <a href="contact.html" class="btn btn-primary btn-arrow">Book a Call</a>
     </div>
   </section>
 
