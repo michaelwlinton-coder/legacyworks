@@ -63,4 +63,5 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
 @media(max-width:860px){.three,.offers,.steps,.steps.five{grid-template-columns:minmax(0,1fr)}.formgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}.top .btn{padding:8px 14px;min-height:44px;font-size:15px}}
 @media(prefers-reduced-motion:no-preference){.art .bloom{animation:bloom 1.6s ease-out both}@keyframes bloom{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}.art .bloom{transform-origin:50% 55%}}
-.storylist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}.storylist a{font-size:18px;font-weight:600}
+
+.vid{position:relative;aspect-ratio:16/9;max-width:860px;border-radius:6px;overflow:hidden;background:#0f1824;margin-top:12px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
