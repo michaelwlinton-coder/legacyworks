@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>[Internal] LegacyWorks — Homepage concepts for review</title>
+  <meta name="description" content="Internal preview area — homepage directions for client review. Not for public launch." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1b2838" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="icon" type="image/svg+xml" href="../assets/legacyworks-icon.svg" />
+  <style>
+    body { background: var(--charcoal); color: var(--cream); min-height: 100vh; }
+    .pv-wrap { max-width: 1040px; margin: 0 auto; padding: clamp(3rem, 8vw, 6rem) 1.5rem; }
+    .pv-head { text-align: center; max-width: 640px; margin: 0 auto 3.5rem; }
+    .pv-head h1 { color: var(--cream); font-style: italic; font-weight: 400; margin: 1rem 0; }
+    .pv-head p { color: rgba(242,238,230,0.75); }
+    .pv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    @media (max-width: 820px) { .pv-grid { grid-template-columns: 1fr; } }
+    .pv-card { background: var(--charcoal-soft); border: 1px solid var(--charcoal-line); padding: 2rem 1.75rem; display: flex; flex-direction: column; }
+    .pv-card.rec { border-color: var(--gold); }
+    .pv-tag { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 0.75rem; }
+    .pv-card h2 { color: var(--cream); font-size: 1.6rem; margin-bottom: 0.5rem; }
+    .pv-card p { color: rgba(242,238,230,0.78); font-size: 0.95rem; flex-grow: 1; margin-bottom: 1.5rem; }
+    .pv-card a.btn { align-self: flex-start; }
+    .pv-note { margin-top: 3rem; text-align: center; font-size: 0.9rem; color: rgba(242,238,230,0.6); }
+    .pv-note code { color: var(--gold-soft); }
+  </style>
+</head>
+<body>
+  <div class="pv-wrap">
+    <div class="pv-head">
+      <span class="eyebrow" style="color: var(--gold);">Internal &middot; For client review</span>
+      <h1>Homepage directions</h1>
+      <p>Three takes on the new 30-minute session offer, all using the existing palette and the same booking flow. Open each in a new tab to compare.</p>
+    </div>
+
+    <div class="pv-grid">
+      <div class="pv-card rec">
+        <span class="pv-tag">Recommended &middot; Live direction</span>
+        <h2>The full homepage</h2>
+        <p>The strongest premium version: outcome-led hero, a visual &ldquo;what you receive&rdquo; section, the add-on and bundle offer, the sample videos, the private-channel explainer and a final booking CTA.</p>
+        <a href="../index.html" class="btn btn-primary btn-arrow">Open homepage</a>
+      </div>
+      <div class="pv-card">
+        <span class="pv-tag">Concept A</span>
+        <h2>Stories worth keeping</h2>
+        <p>Leads with the stories themselves &mdash; the ones every family would hate to lose &mdash; then the offer and a sample.</p>
+        <a href="stories-worth-keeping.html" class="btn btn-ghost">Open concept A</a>
+      </div>
+      <div class="pv-card">
+        <span class="pv-tag">Concept B</span>
+        <h2>The family film night</h2>
+        <p>Leads with the shared moment: gathering everyone round to watch, on the nights that matter.</p>
+        <a href="family-film-night.html" class="btn btn-ghost">Open concept B</a>
+      </div>
+    </div>
+
+    <p class="pv-note">All pages are <code>noindex</code> and not linked from the public site. The base session price reads &ldquo;Ask us about session pricing&rdquo; until a figure is confirmed &mdash; search <code>Ask us about session pricing</code> to place it.</p>
+  </div>
+</body>
+</html>

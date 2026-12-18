@@ -1,0 +1,15 @@
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Cloudflare Wrangler local state / cache
+.wrangler/
+
+# Dependencies
+node_modules/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
