@@ -117,22 +117,6 @@
   /* Three sample clips in one row (the empty fourth slot was removed) */
   .hero-samples-grid.rs-samples{grid-template-columns:repeat(3,1fr)}
   @media (max-width:720px){.hero-samples-grid.rs-samples{grid-template-columns:1fr}}
-  /* ---- TESTIMONIALS (placeholder) ---- */
-  .proof{background:var(--cream-soft)}
-  .proof-grid{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
-  .quote-card{background:#fff;border:1px solid rgba(0,0,0,.06);padding:2.25rem;position:relative}
-  .quote-card::before{content:"\201C";position:absolute;top:.5rem;left:1.25rem;font-family:var(--display);
-    font-size:4.5rem;color:rgba(196,160,103,.25);line-height:1}
-  .quote-text{position:relative;font-family:var(--display);font-size:1.25rem;font-style:italic;line-height:1.5;
-    color:var(--ink);margin:1.5rem 0 1.75rem}
-  .quote-attr{display:flex;align-items:center;gap:.85rem}
-  .quote-avatar{width:44px;height:44px;border-radius:50%;background:var(--cream-deep);border:1px solid rgba(196,160,103,.3);
-    display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.1rem;color:var(--gold-deep);
-    flex-shrink:0}
-  .quote-name{font-weight:600;font-size:.9rem;color:var(--ink)}
-  .quote-role{font-size:.8rem;color:var(--muted)}
-  .proof-disclaimer{max-width:1080px;margin:2rem auto 0;text-align:center;font-size:.75rem;color:var(--muted);
-    font-style:italic}
 
   /* ---- pricing ---- */
   .pricing{background:var(--charcoal);color:var(--cream)}
@@ -449,17 +433,12 @@
 
   <!-- THE TURN -->
   <section class="turn">
-    <div class="turn-inner">
+    <div class="turn-inner" style="grid-template-columns:1fr;max-width:760px">
       <div>
         <span class="turn-eyebrow">Why families wait, and then it's too late</span>
         <h2>You've meant to do this <em>for years.</em></h2>
         <p>Everyone intends to capture their parent's story. Almost no one does. The camera feels awkward. The right questions don't come. Life gets busy. And then one day the chance is simply gone, and what's left is a handful of photos and the ache of everything you didn't ask.</p>
         <p>No one ever made it easy. That's why we started Story Keeper.</p>
-      </div>
-      <div class="turn-card">
-        <div class="q">"We didn't realize how much we didn't know about Mom, until we finally sat down and asked."</div>
-        <div class="quote-attribution">— A daughter, after her mother's interviews</div>
-        <div class="a">By week three, nearly every family tells us the same thing: they're hearing stories they'd never heard in a lifetime of Sunday dinners. That's what happens when someone who knows how to ask is the one asking.</div>
       </div>
     </div>
   </section>
