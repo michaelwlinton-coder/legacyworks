@@ -47,25 +47,37 @@
   .act.g{background:var(--gold);color:#1b140d}
   body.timeline .act.g{background:var(--gold2);color:#fff}
   /* shared tiles */
-  .thumb{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 80% 15%,rgba(255,255,255,.28),rgba(255,255,255,0) 45%),radial-gradient(circle at 10% 100%,rgba(0,0,0,.25),rgba(0,0,0,0) 55%),linear-gradient(135deg,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;padding:30px 16px 18px}
+  .thumb{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 80% 15%,rgba(255,255,255,.28),rgba(255,255,255,0) 45%),radial-gradient(circle at 10% 100%,rgba(0,0,0,.25),rgba(0,0,0,0) 55%),linear-gradient(135deg,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;padding:30px 16px 18px}
   .thumb .ft{color:#fff;font:500 clamp(19px,2.2vw,24px)/1.15 "Cormorant Garamond",serif;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.35)}
   .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .thumb .cap{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0));color:#fff;font:600 15px/1.25 Inter}
   .thumb .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
   .thumb.img{align-items:flex-end;justify-content:flex-start}
   .thumb.img:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0) 55%);z-index:1;pointer-events:none}
-  .thumb.img .ft{text-align:left;z-index:2;font-size:clamp(17px,1.45vw,21px);line-height:1.15}
-  .thumb.img{padding:30px 12px 10px}
+  .thumb.img .ft{text-align:left;z-index:2;font-size:clamp(20px,1.9vw,27px);line-height:1.15}
+  .thumb.img{padding:30px 16px 14px}
   .thumb .who,.thumb .len{z-index:2}
-  .thumb .len{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;font:600 12px Inter;padding:3px 7px;border-radius:6px}
-  .thumb .who{position:absolute;top:8px;left:8px;background:rgba(255,253,248,.92);color:#2b2219;font:600 12px Inter;padding:3px 8px;border-radius:999px}
+  .thumb .ph{z-index:0!important}.thumb .lw-pv{z-index:1!important}
+  .thumb .len{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font:600 14px Inter;padding:3px 7px;border-radius:6px}
+  .thumb .who{position:absolute;top:10px;left:10px;background:rgba(255,253,248,.92);color:#2b2219;font:600 14px Inter;padding:3px 8px;border-radius:999px}
   /* theater */
   .hero{position:relative;min-height:min(70vh,620px);display:flex;align-items:flex-end;overflow:hidden;background:#241c15}
   .hero .bg{position:absolute;inset:0;background:radial-gradient(circle at 75% 30%,#c9a46b 0,#7a5a3a 35%,#241c15 75%)}
   .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,18,13,.95) 0,rgba(23,18,13,.5) 50%,rgba(23,18,13,.1)),linear-gradient(0deg,#17120d 0,rgba(23,18,13,0) 40%)}
   .hero .bg .layer{position:absolute;inset:0;background:#241c15 center/cover no-repeat;opacity:0;transition:opacity .9s ease}
   .hero .bg .layer.on{opacity:1}
-  .hero .bg .layer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero .bg .layer .win{position:absolute;inset:0;overflow:hidden}
+  .hero .bg .layer .win img,.hero .bg .layer .win video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero .bg .layer .blur{display:none}
+  .hero .snd{display:none}
+  @media (min-width:980px){
+    .hero{min-height:min(72vh,640px)}
+    .hero .bg .layer .blur{display:block;position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(28px) brightness(.5) saturate(1.1)}
+    .hero .bg .layer .win{inset:auto;right:4vw;top:50%;transform:translateY(-50%);width:min(50vw,820px);aspect-ratio:16/9;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:3}
+    .hero:after{background:linear-gradient(90deg,rgba(23,18,13,.92) 0,rgba(23,18,13,.55) 42%,rgba(23,18,13,0) 62%),linear-gradient(0deg,#17120d 0,rgba(23,18,13,0) 30%)}
+    .hero .in{max-width:min(600px,40vw)}
+    .hero .snd{display:block;position:absolute;left:14px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font:600 13px Inter;padding:4px 10px;border-radius:999px}
+  }
   .reel{display:flex;gap:6px;margin-top:22px}
   .reel button{width:34px;height:22px;border:0;padding:0;cursor:pointer;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) center/100% 4px no-repeat}
   .reel button[aria-current="true"]{background:linear-gradient(#d9b877,#d9b877) center/100% 4px no-repeat}
@@ -81,14 +93,14 @@
   .playb{display:inline-flex;gap:10px;align-items:center;background:#fff;color:#111;border:0;border-radius:10px;padding:15px 26px;font-weight:700;font-size:18px}
   .ghost{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:15px 22px;font-weight:600;font-size:17px;margin-left:8px}
   .rows{padding:24px 0 30px}
-  .row{margin:0 0 30px}
-  .row h2{font:600 20px Inter;margin:0 4vw 10px;display:flex;gap:10px;align-items:baseline}
+  .row{margin:0 0 42px}
+  .row h2{font:600 24px Inter;margin:0 4vw 10px;display:flex;gap:10px;align-items:baseline}
   .row h2 small{font-weight:500;color:#a8977f;font-size:14px}
-  .rail{display:flex;gap:14px;overflow-x:auto;padding:4px 4vw 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .rail{display:flex;gap:20px;scroll-behavior:smooth;overflow-x:auto;padding:4px 4vw 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
   .rail::-webkit-scrollbar{display:none}
-  .tile{flex:0 0 clamp(230px,24vw,320px);scroll-snap-align:start;border:0;background:none;color:inherit;text-align:left;padding:0}
-  .tile .thumb{transition:transform .2s,box-shadow .2s}
-  .tile:hover .thumb,.tile:focus-visible .thumb{transform:scale(1.04);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .tile{flex:0 0 clamp(280px,36vw,520px);scroll-snap-align:start;border:0;background:none;color:inherit;text-align:left;padding:0}
+  .tile .thumb{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+  .tile:hover .thumb,.tile:focus-visible .thumb{transform:scale(1.03);box-shadow:0 12px 30px rgba(0,0,0,.5)}
   /* timeline */
   .tl{max-width:1100px;margin:0 auto;padding:30px 20px 40px;position:relative}
   .tlhead{text-align:center;padding:30px 10px 10px}
@@ -98,13 +110,14 @@
   .stage:before{content:"";position:absolute;left:19px;top:44px;bottom:-34px;width:2px;background:linear-gradient(#e2d4bb,#9c7a45,#e2d4bb)}
   .stage:last-child:before{display:none}
   .dot{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--gold2);color:#fff;display:grid;place-items:center;font:600 15px Inter;box-shadow:0 0 0 5px #f6efe2}
-  .stage h2{font:500 32px/1.1 "Cormorant Garamond",serif;margin:2px 0 2px}
-  .stage .meta{color:#6e5f4e;font-size:15px;margin-bottom:14px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-  .card{border:0;padding:0;background:#fffdf8;border-radius:14px;overflow:hidden;text-align:left;color:inherit;box-shadow:0 4px 18px rgba(80,50,20,.08);transition:transform .15s,box-shadow .15s}
-  .card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(80,50,20,.16)}
+  .stage h2{font:500 38px/1.1 "Cormorant Garamond",serif;margin:2px 0 2px}
+  .stage .meta{color:#6e5f4e;font-size:17px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:22px}
+  .card{border:0;padding:0;background:#fffdf8;border-radius:16px;overflow:hidden;text-align:left;color:inherit;box-shadow:0 4px 18px rgba(80,50,20,.08);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+  .card:hover,.card:focus-visible{transform:translateY(-4px);box-shadow:0 10px 26px rgba(80,50,20,.16)}
   .card .thumb{border-radius:0}
-  .card .t{display:block;padding:9px 12px 11px;font:500 13px/1.3 Inter;color:#6e5f4e}
+  .tile:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+  .card .t{display:block;padding:12px 16px 14px;font:500 16px/1.3 Inter;color:#6e5f4e}
   .card .s{display:block;font-weight:500;color:#6e5f4e;font-size:13px;margin-top:3px}
   /* panel */
   .panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:10px 4vw 40px}
@@ -132,10 +145,12 @@
     .panel{grid-template-columns:1fr}
     .hero{min-height:64vh}.hero:after{background:linear-gradient(0deg,#17120d 18%,rgba(23,18,13,.35) 70%)}
     .ghost{margin:10px 0 0}
-    .stage{padding-left:48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.thumb .ft{font-size:17px}.thumb{padding:26px 10px 12px}
+    .stage{padding-left:48px}.grid{grid-template-columns:1fr;gap:16px}.tile{flex-basis:84vw}.thumb.img .ft{font-size:21px}
     .pl .nav button,.pl .nav a{padding:12px 16px;font-size:15px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  .hero .in{padding-top:64px}
+  @media (min-width:980px){.hero .in{max-width:min(600px,40vw)}}
 </style>
 </head>
 <body class="theater">
@@ -261,9 +276,13 @@ function showReel(i) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   Promise.all([media(s.m, "jpg"), still ? null : media(s.m, "mp4").catch(() => null)]).then(([img, vid]) => {
     if (reelCur !== s) return;
-    const L = document.createElement("div"); L.className = "layer"; L.style.backgroundImage = "url(" + img + ")";
+    const L = document.createElement("div"); L.className = "layer";
+    const B = document.createElement("div"); B.className = "blur"; B.style.backgroundImage = "url(" + img + ")"; L.appendChild(B);
+    const W = document.createElement("div"); W.className = "win"; const I = new Image(); I.alt = ""; I.src = img; W.appendChild(I);
     if (vid) { const v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
-      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.src = vid; L.appendChild(v); v.play().catch(() => {}); }
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.src = vid; W.appendChild(v); v.play().catch(() => {});
+      const n = document.createElement("span"); n.className = "snd"; n.textContent = "Preview, sound off"; W.appendChild(n); }
+    L.appendChild(W);
     const bg = $("heroBg"); bg.appendChild(L);
     requestAnimationFrame(() => requestAnimationFrame(() => L.classList.add("on")));
     setTimeout(() => { [...bg.querySelectorAll(".layer")].filter(x => x !== L).forEach(x => x.remove()); }, 1100);

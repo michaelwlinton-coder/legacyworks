@@ -262,7 +262,9 @@ window.LW = (function () {
     trigger._lwPvStop = stop;
     var hover = window.matchMedia && matchMedia("(hover: hover)").matches;
     if (hover) {
-      trigger.addEventListener("mouseenter", start); trigger.addEventListener("mouseleave", stop);
+      var hv = null;
+      trigger.addEventListener("mouseenter", function () { clearTimeout(hv); hv = setTimeout(start, 350); });
+      trigger.addEventListener("mouseleave", function () { clearTimeout(hv); stop(); });
       trigger.addEventListener("focusin", start); trigger.addEventListener("focusout", stop);
       trigger.addEventListener("click", stop);
     } else if ("IntersectionObserver" in window) {
