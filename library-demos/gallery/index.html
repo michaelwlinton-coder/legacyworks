@@ -114,8 +114,8 @@
 LW.demoBar();
 var S = LW.stories.filter(function(s){return s.type==="file";});
 var C = LW.clips;
-var all = S.map(function(s){return {t:s.title,src:s.src,poster:s.poster,len:s.mins,v:false};})
-  .concat(C.map(function(c){return {t:c.title,src:c.src,poster:c.poster,v:true};}));
+var all = S.map(function(s){return {t:s.title,src:s.src,poster:s.poster,preview:s.preview,len:s.mins,v:false};})
+  .concat(C.map(function(c){return {t:c.title,src:c.src,poster:c.poster,preview:c.preview,v:true};}));
 document.getElementById("cover").style.backgroundImage = "url(" + S[0].poster + ")";
 
 // days left: gallery opens today for 90 days in this demo
@@ -129,6 +129,7 @@ function card(item, i, isClip){
   d.innerHTML = '<div class="thumb" style="background-image:url(' + item.poster + ')"><span class="play"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#222"/></svg></span>' + (item.len ? '<span class="len">' + item.len + '</span>' : '') + '</div>' +
     '<h3>' + item.t + '</h3><div class="acts"><button class="pill">Download</button><button class="pill">Share</button></div>';
   d.querySelector(".thumb").onclick = function(){ open(i); };
+  LW.preview(d.querySelector(".thumb"), item, d.querySelector(".thumb"));
   d.querySelector("h3").onclick = function(){ open(i); };
   var b = d.querySelectorAll(".acts .pill");
   b[0].onclick = function(e){ e.stopPropagation(); LW.downloadFile(item.src, item.t + ".mp4"); LW.toast("Downloading " + item.t); };

@@ -161,12 +161,13 @@ function tile(item, list, idx, tall, progress){
   var t = document.createElement("div"); t.className = "tile" + (tall ? " tall" : "");
   t.innerHTML = '<div class="pic" style="background-image:url(' + item.poster + ')">' + (progress ? '<div class="bar" style="width:' + progress + '%"></div>' : '') + '</div><h3>' + item.title + '</h3><span>' + (item.teller || "Short clip") + (item.mins ? " · " + item.mins : "") + '</span>';
   t.onclick = function(){ if (tall) LW.shareVideo(item.src, item.title); else playList(list, idx); };
+  LW.preview(t.querySelector(".pic"), item, t);
   return t;
 }
 var r0 = document.getElementById("r0"); [S[0], S[2]].forEach(function(s,i){ r0.appendChild(tile(s, [S[0], S[2]], i, false, i ? 30 : 65)); });
 var kids = S.filter(function(s){return s.chapter==="Childhood";}); kids.forEach(function(s,i){ document.getElementById("r1").appendChild(tile(s, kids, i)); });
 var love = S.filter(function(s){return s.chapter==="Love and family";}); love.forEach(function(s,i){ document.getElementById("r2").appendChild(tile(s, love, i)); });
-C.forEach(function(c,i){ document.getElementById("r3").appendChild(tile({title:c.title,poster:c.poster,src:c.src,teller:"Tap to share"}, C, i, true)); });
+C.forEach(function(c,i){ document.getElementById("r3").appendChild(tile({title:c.title,poster:c.poster,src:c.src,preview:c.preview,teller:"Tap to share"}, C, i, true)); });
 
 // player with "up next"
 var pl = document.getElementById("pl"), box = document.getElementById("plBox"), up = document.getElementById("up");

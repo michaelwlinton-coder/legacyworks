@@ -83,6 +83,7 @@ S.forEach(function(s, i){
     '<div class="body"><div class="meta">' + s.chapter + ' · ' + s.year + ' · ' + s.teller + '</div><h3>' + s.title + '</h3><p>' + s.blurb + '</p>' +
     '<div class="acts"><button class="sm" data-a="dl">Download</button><button class="sm" data-a="sh">Share</button></div></div></div>';
   m.querySelector(".media").onclick = function(){ play(i); };
+  LW.preview(m.querySelector(".media"), s, m.querySelector(".media"));
   m.querySelector("[data-a=dl]").onclick = function(){ if (s.type === "file") { LW.downloadFile(s.src, s.title + ".mp4"); LW.toast("Downloading " + s.title); } else LW.toast("Test site: this sample plays from YouTube. In the real version every story downloads."); };
   m.querySelector("[data-a=sh]").onclick = function(){ if (s.clip) LW.shareVideo(s.clip, s.title); else LW.shareLink(location.href, s.title); };
   line.appendChild(m); cards.push(m);

@@ -21,12 +21,14 @@ window.LW = (function () {
       chapter: "Childhood", year: "1950s", mins: "2:33",
       src: M + "sherry-hollywood-animated.mp4", poster: M + "poster-sherry-school.jpg",
       blurb: "Sherry rode the bus to a Hollywood school, worked in a play every night, and earned $75 a month.",
-      clip: M + "clip-hollywood-dream-animated.mp4" },
+      clip: M + "clip-hollywood-dream-animated.mp4",
+      preview: M + "previews/sherry-animated.mp4" },
     { id: "hollywood-plain", type: "file", title: "The same story, just Sherry", teller: "Sherry",
       chapter: "Childhood", year: "1950s", mins: "2:33",
       src: M + "sherry-hollywood-plain.mp4", poster: M + "poster-sherry-plain.jpg",
       blurb: "The real-footage version, with no paintings. Some families love both.",
-      clip: M + "clip-last-time-on-stage-real-footage.mp4" },
+      clip: M + "clip-last-time-on-stage-real-footage.mp4",
+      preview: M + "previews/sherry-plain.mp4" },
     { id: "night-met", type: "youtube", yt: "kw6gJSOC7Lo", title: "The night I met the man I would marry",
       teller: "A Legacy Works storyteller", chapter: "Love and family", year: "1960s", mins: "Short",
       poster: "https://i.ytimg.com/vi/kw6gJSOC7Lo/hqdefault.jpg",
@@ -37,16 +39,16 @@ window.LW = (function () {
       blurb: "Every family has a favorite grandkid story. This is a sweet one!" },
     { id: "hollywood-short", type: "youtube", yt: "9xBi2ECeZ5g", title: "Cast in a Hollywood play at age nine",
       teller: "Sherry", chapter: "Childhood", year: "1950s", mins: "Short",
-      poster: "https://i.ytimg.com/vi/9xBi2ECeZ5g/hqdefault.jpg",
+      poster: "https://i.ytimg.com/vi/9xBi2ECeZ5g/hqdefault.jpg", preview: M + "previews/sherry-car.mp4",
       blurb: "The short version of Sherry's Hollywood story." }
   ];
 
   // Vertical clips made for Instagram Reels, Facebook and TikTok.
   var clips = [
-    { id: "c1", title: "The turquoise Christmas Schwinn", src: M + "clip-christmas-schwinn-animated.mp4", poster: M + "poster-clip-christmas-schwinn-animated.jpg" },
-    { id: "c2", title: "A Hollywood dream", src: M + "clip-hollywood-dream-animated.mp4", poster: M + "poster-clip-hollywood-dream-animated.jpg" },
-    { id: "c3", title: "Last time on stage", src: M + "clip-last-time-on-stage-animated.mp4", poster: M + "poster-clip-last-time-on-stage-animated.jpg" },
-    { id: "c4", title: "Last time on stage, real footage", src: M + "clip-last-time-on-stage-real-footage.mp4", poster: M + "poster-clip-last-time-on-stage-real-footage.jpg" }
+    { id: "c1", title: "The turquoise Christmas Schwinn", src: M + "clip-christmas-schwinn-animated.mp4", poster: M + "poster-clip-christmas-schwinn-animated.jpg", preview: M + "previews/clip-christmas-schwinn-animated.mp4" },
+    { id: "c2", title: "A Hollywood dream", src: M + "clip-hollywood-dream-animated.mp4", poster: M + "poster-clip-hollywood-dream-animated.jpg", preview: M + "previews/clip-hollywood-dream-animated.mp4" },
+    { id: "c3", title: "Last time on stage", src: M + "clip-last-time-on-stage-animated.mp4", poster: M + "poster-clip-last-time-on-stage-animated.jpg", preview: M + "previews/clip-last-time-on-stage-animated.mp4" },
+    { id: "c4", title: "Last time on stage, real footage", src: M + "clip-last-time-on-stage-real-footage.mp4", poster: M + "poster-clip-last-time-on-stage-real-footage.jpg", preview: M + "previews/clip-last-time-on-stage-real-footage.mp4" }
   ];
 
   var prices = {
@@ -220,7 +222,56 @@ window.LW = (function () {
     return api;
   }
 
-  return { player: player, family: family, stories: stories, clips: clips, prices: prices, BOOK: BOOK,
+
+  // Streaming-style preview: a short muted clip plays over the thumbnail on hover or keyboard focus.
+  // On touch screens, the card most in view plays its clip, one at a time.
+  var pvCss = false, pvObs = null, pvSeen = [];
+  function pvStyle() {
+    if (pvCss) return; pvCss = true;
+    var st = document.createElement("style");
+    st.textContent = ".lw-pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;pointer-events:none;z-index:0;background:transparent!important}" +
+      ".lw-pv.on{opacity:1}.lw-pv-host>:not(.lw-pv){z-index:1}";
+    document.head.appendChild(st);
+  }
+  function preview(thumb, item, trigger) {
+    if (!thumb || !item || !item.preview) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    pvStyle(); trigger = trigger || thumb;
+    if (getComputedStyle(thumb).position === "static") thumb.style.position = "relative";
+    thumb.classList.add("lw-pv-host");
+    var v = null;
+    function start() {
+      if (v && v.isConnected) return;
+      if (thumb.querySelector("video:not(.lw-pv),iframe")) return;
+      v = document.createElement("video");
+      v.className = "lw-pv"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+      v.src = item.preview; thumb.insertBefore(v, thumb.firstChild);
+      var p = v.play(); var show = function () { if (v) v.classList.add("on"); };
+      if (p && p.then) p.then(show).catch(function () {}); else show();
+    }
+    function stop() { if (v) { v.pause(); v.remove(); v = null; } }
+    trigger._lwPvStop = stop;
+    var hover = window.matchMedia && matchMedia("(hover: hover)").matches;
+    if (hover) {
+      trigger.addEventListener("mouseenter", start); trigger.addEventListener("mouseleave", stop);
+      trigger.addEventListener("focusin", start); trigger.addEventListener("focusout", stop);
+      trigger.addEventListener("click", stop);
+    } else if ("IntersectionObserver" in window) {
+      thumb._lwPv = { start: start, stop: stop, r: 0 };
+      if (!pvObs) pvObs = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { e.target._lwPv.r = e.isIntersecting ? e.intersectionRatio : 0; });
+        var best = null;
+        pvSeen.forEach(function (t) { if (t._lwPv.r >= 0.8 && (!best || t._lwPv.r > best._lwPv.r)) best = t; });
+        pvSeen.forEach(function (t) { if (t !== best) t._lwPv.stop(); });
+        if (best) best._lwPv.start();
+      }, { threshold: [0, 0.5, 0.8, 0.95, 1] });
+      pvSeen.push(thumb); pvObs.observe(thumb);
+      trigger.addEventListener("click", stop);
+    }
+  }
+
+  return { preview: preview, player: player, family: family, stories: stories, clips: clips, prices: prices, BOOK: BOOK,
     toast: toast, copy: copy, shareVideo: shareVideo, shareLink: shareLink, facebookShare: facebookShare,
     downloadFile: downloadFile, modal: modal, referral: referral, invite: invite, reorder: reorder, upgrade: upgrade, demoBar: demoBar };
 })();
