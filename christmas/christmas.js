@@ -37,7 +37,7 @@ window.LW_CHRISTMAS = {
   }
 
   var v = V[variant];
-  document.title = v.h1 + " | LegacyWorks Christmas";
+  document.title = v.h1 + " | Legacy Works Christmas";
   var description = document.querySelector('meta[name="description"]');
   if (description) description.content = v.sub;
   document.querySelector('[data-v="h1"]').textContent = v.h1;
