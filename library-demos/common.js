@@ -50,7 +50,7 @@ window.LW = (function () {
   ];
 
   var prices = {
-    session: 100, sessionLaunch: 50, reorderPct: 50, friendPct: 50, monthly: 4.99, galleryDays: 90
+    session: 100, sessionLaunch: 50, reorderPct: 50, friendPct: 50, monthly: 2.99, galleryDays: 90
   };
 
   // ---------- small helpers ----------
@@ -166,7 +166,7 @@ window.LW = (function () {
 
   function upgrade() {
     modal('<h3>Keep them all in one place</h3><p>With the Full Life Story, your videos live in your own family library. Watch on a phone, tablet or TV, invite the whole family, and download anytime.</p>' +
-      '<p><strong>Free for the first year</strong>, then about $' + prices.monthly + ' a month to keep hosting. You can download everything anytime in that year.</p>' +
+      '<p>Think of it as your own family streaming service for all your home videos. <strong>Free for the first year</strong>, then $' + prices.monthly + ' a month. You can download everything anytime in that year.</p>' +
       '<div class="lw-row"><a class="lw-btn" href="' + BOOK + '" target="_blank" rel="noopener">Talk with Lili</a><a class="lw-btn alt" href="/library-demos/theater/">See a family library</a></div>' +
       '<p style="font-size:14px;margin-top:16px">Test site: draft prices for Lili to confirm.</p>');
   }

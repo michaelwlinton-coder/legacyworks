@@ -144,7 +144,11 @@
       <button id="vT" aria-pressed="true">Theater</button>
       <button id="vL" aria-pressed="false">Timeline</button>
     </div>
-    <div class="seg" role="group" aria-label="Who is telling" id="whoSeg"></div>
+    <div class="seg" role="group" aria-label="Who is telling">
+      <button data-w="all" aria-pressed="true">Everyone</button>
+      <button data-w="Rich" aria-pressed="false">Rich</button>
+      <button data-w="Vicki" aria-pressed="false">Vicki</button>
+    </div>
     <button class="act" onclick="LW.invite()">Invite family</button>
     <button class="act g" onclick="LW.reorder()">Add stories</button>
   </div>
@@ -165,8 +169,9 @@
   <div class="panel">
     <div><h3>Add to their story</h3><p>Record another 30-minute session at 50% off and new stories land right in this library.</p><button class="lw-btn" onclick="LW.reorder()">Book a session</button></div>
     <div><h3>Bring the whole family in</h3><p>Send the kids and grandkids a link so they can watch on any phone, tablet or TV.</p><button class="lw-btn alt" onclick="LW.invite()">Invite family</button></div>
-    <div><h3>Old home movies too</h3><p>Tapes, film and photos can be added to the same timeline, right where they belong.</p><button class="lw-btn alt" onclick="LW.reorder()">Ask about it</button></div>
+    <div><h3>All your home videos, too</h3><p>Old tapes, film and phone videos can stream right here beside their stories, like your own family streaming service.</p><button class="lw-btn alt" onclick="LW.reorder()">Ask about it</button></div>
   </div>
+  <p class="acct" style="text-align:center;font-size:15px;opacity:.75;margin:0 4vw 40px">Your family streaming service is free for the first year, then $2.99 a month. Download any story anytime.</p>
 </div>
 
 <div class="pl" id="pl" role="dialog" aria-modal="true" aria-label="Story player">
@@ -210,7 +215,6 @@ function start(data) {
   $("heroBg").style.backgroundImage = "url(" + thumbUrl(feat.id) + ")";
   $("heroPlay").onclick = () => play(all.indexOf(feat));
   $("heroAll").onclick = () => play(0);
-  whoButtons();
   setView(location.hash === "#timeline" ? "timeline" : (localStorage.getItem("lwView") || "theater"));
   render();
 }
@@ -250,15 +254,11 @@ function setView(v) {
 }
 $("vT").onclick = () => setView("theater");
 $("vL").onclick = () => setView("timeline");
-function whoButtons() {
-  const people = [...new Set(all.flatMap(s => s.by.split(" and ")))];
-  $("whoSeg").innerHTML = ['<button data-w="all" aria-pressed="true">Everyone</button>'].concat(people.map(p => '<button data-w="' + esc(p) + '" aria-pressed="false">' + esc(p) + '</button>')).join("");
-  document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
-    who = b.dataset.w;
-    document.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-pressed", x === b));
-    render();
-  });
-}
+document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
+  who = b.dataset.w;
+  document.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+});
 
 // player
 let cur = -1;
