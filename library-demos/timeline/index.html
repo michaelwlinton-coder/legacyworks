@@ -50,11 +50,11 @@
 <body>
 <header>
   <div class="ring" id="ring"></div>
-  <h1>Sherry, a Life in Stories</h1>
-  <div class="years">Told in her own words</div>
+  <h1>A Family in Stories</h1>
+  <div class="years">Told in their own words</div>
   <p>Scroll through the years and tap any memory to watch. Each story flows into the next.</p>
   <div class="tools">
-    <button class="lw-btn" id="playAll">▶ Watch her life from the start</button>
+    <button class="lw-btn" id="playAll">▶ Watch from the start</button>
   </div>
   <div class="tools">
     <button class="lw-btn alt" onclick="LW.invite()">Invite family</button>
@@ -80,14 +80,14 @@ S.forEach(function(s, i){
   if (s.year !== lastDecade) { lastDecade = s.year; line.insertAdjacentHTML("beforeend", '<div class="decade"><span>' + s.year + '</span></div>'); }
   var m = document.createElement("div"); m.className = "mem " + (i % 2 ? "r" : "l");
   m.innerHTML = '<div class="card"><div class="media" style="background-image:url(' + s.poster + ')"><span class="pbtn"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#2b2219"/></svg>Watch · ' + s.mins + '</span></div>' +
-    '<div class="body"><div class="meta">' + s.chapter + ' · ' + s.year + '</div><h3>' + s.title + '</h3><p>' + s.blurb + '</p>' +
+    '<div class="body"><div class="meta">' + s.chapter + ' · ' + s.year + ' · ' + s.teller + '</div><h3>' + s.title + '</h3><p>' + s.blurb + '</p>' +
     '<div class="acts"><button class="sm" data-a="dl">Download</button><button class="sm" data-a="sh">Share</button></div></div></div>';
   m.querySelector(".media").onclick = function(){ play(i); };
   m.querySelector("[data-a=dl]").onclick = function(){ if (s.type === "file") { LW.downloadFile(s.src, s.title + ".mp4"); LW.toast("Downloading " + s.title); } else LW.toast("Test site: this sample plays from YouTube. In the real version every story downloads."); };
   m.querySelector("[data-a=sh]").onclick = function(){ if (s.clip) LW.shareVideo(s.clip, s.title); else LW.shareLink(location.href, s.title); };
   line.appendChild(m); cards.push(m);
 });
-line.insertAdjacentHTML("beforeend", '<div class="decade"><span>Still to come</span></div><div class="mem add l"><div class="card"><h3>A chapter still to tell?</h3><p>Record another 30 minutes for 50% off and add 2 to 4 more stories to her timeline.</p><button class="lw-btn" onclick="LW.reorder()">Add more stories</button></div></div>');
+line.insertAdjacentHTML("beforeend", '<div class="decade"><span>Still to come</span></div><div class="mem add l"><div class="card"><h3>A chapter still to tell?</h3><p>Record another 30 minutes for 50% off and add 2 to 4 more stories to your timeline.</p><button class="lw-btn" onclick="LW.reorder()">Add more stories</button></div></div>');
 
 var active = null, activeIdx = -1;
 function play(i){
