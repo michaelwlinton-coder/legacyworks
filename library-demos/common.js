@@ -120,7 +120,9 @@ window.LW = (function () {
   '.lw-field{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #d8cbb5;border-radius:10px;font:inherit;margin-top:6px}' +
   '.lw-demo{position:fixed;top:0;left:0;right:0;background:#2f6b4f;color:#fff;font:500 13px/1 Inter,sans-serif;text-align:center;padding:7px 10px;z-index:8000;letter-spacing:.02em}' +
   '.lw-demo a{color:#fff;text-decoration:underline;margin-left:8px}' +
-  'body.has-demo{padding-top:28px}';
+  'body.has-demo{padding-top:28px}' +
+  '.lw-demo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:28px;box-sizing:border-box}.lw-short{display:none}' +
+  '@media (max-width:640px){.lw-long{display:none}.lw-short{display:inline}.lw-card{padding:24px 20px}.lw-row .lw-btn{flex:1 1 auto}}';
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function modal(html) {
@@ -171,7 +173,7 @@ window.LW = (function () {
 
   function demoBar() {
     document.body.classList.add("has-demo");
-    document.body.insertBefore(el('<div class="lw-demo">Test site with sample videos and draft prices. Nothing here charges a card.<a href="/library-demos/">All test sites</a></div>'), document.body.firstChild);
+    document.body.insertBefore(el('<div class="lw-demo"><span class="lw-long">Test site with sample videos and draft prices. Nothing here charges a card.</span><span class="lw-short">Test site · sample videos · draft prices</span><a href="/library-demos/">All test sites</a></div>'), document.body.firstChild);
   }
 
   // ---------- one player for both our own files and YouTube ----------

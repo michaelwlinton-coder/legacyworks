@@ -27,7 +27,7 @@
   .top{position:sticky;top:28px;z-index:20;display:flex;align-items:center;gap:12px;padding:16px 4vw;background:linear-gradient(180deg,rgba(23,18,13,.95),rgba(23,18,13,0))}
   .top img{height:24px;filter:brightness(0) invert(1)}
   .top .fam{margin-right:auto;color:var(--soft);font-size:15px;padding-left:12px;border-left:1px solid #4a3a2a}
-  .chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--ink);border-radius:999px;padding:10px 16px;font:600 15px Inter;cursor:pointer}
+  .chip{white-space:nowrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--ink);border-radius:999px;padding:10px 16px;font:600 15px Inter;cursor:pointer}
   .chip.g{background:var(--gold);color:#1b140d;border:0}
   /* hero */
   .hero{position:relative;height:min(76vh,680px);margin-top:-70px;overflow:hidden}
@@ -70,7 +70,7 @@
   .upnext .pic{width:140px;aspect-ratio:16/9;border-radius:8px;background:#333 center/cover;flex:none}
   .upnext b{display:block;font-size:16px}
   .upnext small{color:var(--soft)}
-  @media (max-width:760px){.panel{grid-template-columns:1fr}.top .fam{display:none}.hero{height:70vh}.hero:after{background:linear-gradient(0deg,var(--bg) 5%,rgba(23,18,13,.3) 60%)}}
+  @media (max-width:760px){.panel{grid-template-columns:1fr}.top .fam{display:none}.top{padding:12px 4vw}.top img{height:20px;margin-right:auto}.top .chip:not(.g){display:none}.pl .tools .chip{padding:9px 13px}.upnext{left:12px;right:12px;bottom:80px}.upnext .pic{width:100px}.pin input{width:56px;height:66px}.hero{height:70vh}.hero:after{background:linear-gradient(0deg,var(--bg) 5%,rgba(23,18,13,.3) 60%)}}
 </style>
 </head>
 <body>
