@@ -202,7 +202,75 @@
   .pl .frame{position:relative}
   .demo{background:none;border:0;color:#c9bba6;text-decoration:underline;font:500 13px Inter;cursor:pointer}
   @media (max-width:760px){.top .act.aa{display:inline-block;padding:8px 12px}.idea{right:12px;bottom:12px;padding:12px 16px;font-size:15px}.find{margin-top:18px}}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}.ring.run .go{animation:none}}
+
+  /* everything, people, albums, slideshow, sharing */
+  .ev{padding:10px 0 30px}
+  .ev .row h2 small{font-weight:500}
+  .pcard{flex:0 0 clamp(200px,22vw,280px);border:0;background:none;color:inherit;text-align:center;padding:0}
+  .pcard .pic{width:100%;aspect-ratio:1;border-radius:50%;background:#3a2b1c center/cover no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .pcard:hover .pic,.pcard:focus-visible .pic{transform:scale(1.03)}
+  .pcard b{display:block;font:500 26px "Cormorant Garamond",serif;margin-top:12px}
+  .pcard span{display:block;font-size:15px;opacity:.75}
+  .slot{flex:0 0 clamp(280px,36vw,520px);aspect-ratio:16/9;border:2px dashed rgba(216,180,122,.55);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;color:inherit;background:rgba(255,255,255,.03)}
+  .slot b{font:500 24px "Cormorant Garamond",serif}
+  .slot span{font-size:15px;opacity:.75;margin:6px 0 12px;max-width:340px}
+  .slot em{font-style:normal;font-weight:700;font-size:15px;background:var(--gold);color:#1b140d;border-radius:999px;padding:9px 16px}
+  body.timeline .slot{border-color:#d8c6a6;background:#fffdf8}
+  .grid .slot{flex:none;width:auto}
+  .album{flex:0 0 clamp(260px,30vw,420px);border:0;background:none;color:inherit;text-align:left;padding:0}
+  .album .stack{position:relative;aspect-ratio:16/10}
+  .album .stack i{position:absolute;inset:6% 8% 0 8%;border-radius:12px;background:#3a2b1c center/cover no-repeat;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .35s}
+  .album .stack i:nth-child(1){transform:rotate(-5deg) translate(-4%,2%)}
+  .album .stack i:nth-child(2){transform:rotate(4deg) translate(4%,1%)}
+  .album:hover .stack i:nth-child(1){transform:rotate(-8deg) translate(-7%,2%)}
+  .album:hover .stack i:nth-child(2){transform:rotate(7deg) translate(7%,1%)}
+  .album b{display:block;font:600 19px Inter;margin-top:12px}
+  .album span{display:block;font-size:15px;opacity:.75}
+  .person{max-width:1180px;margin:0 auto;padding:30px 4vw 20px}
+  .phead{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:34px;align-items:center}
+  .phead .pic{aspect-ratio:1;border-radius:50%;background:#3a2b1c center/cover no-repeat;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  .phead h1{font:500 clamp(40px,6vw,64px)/1.02 "Cormorant Garamond",serif;margin:0 0 8px}
+  .phead p{margin:0 0 18px;opacity:.85;font-size:18px}
+  .phead .btns{display:flex;gap:10px;flex-wrap:wrap}
+  .back{border:0;background:none;color:var(--gold);font-weight:600;font-size:16px;padding:0;margin-bottom:18px}
+  .psec{margin-top:40px}
+  .psec h2{font:600 24px Inter;margin:0 0 14px}
+  .share{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+  .share > div{background:#241c15;border:1px solid #33281e;border-radius:16px;padding:20px}
+  .share h3{font:500 25px/1.15 "Cormorant Garamond",serif;margin:0 0 6px}
+  .share p{margin:0 0 12px;font-size:15px;opacity:.8}
+  .share .note{font-size:13px;opacity:.65;margin-top:10px}
+  .share pre{white-space:pre-wrap;background:#17120d;border-radius:10px;padding:12px;font:13px/1.45 Inter;margin:0 0 10px;color:#e9dfcf}
+  .share canvas{width:100%;border-radius:10px;display:block;margin-bottom:10px}
+  .share .qr{background:#fff;border-radius:10px;padding:12px;width:160px;margin-bottom:10px}
+  .share .qr svg{display:block;width:100%;height:auto}
+  .sbtn{border:0;border-radius:999px;padding:11px 18px;font-weight:700;font-size:15px;background:var(--gold);color:#1b140d}
+  .sbtn.alt{background:rgba(255,255,255,.12);color:#fff}
+  .ss{position:fixed;inset:0;z-index:9700;background:#000;display:none;color:#fff}
+  .ss.on{display:block}
+  .ss .sl{position:absolute;inset:0;background:#000 center/contain no-repeat;opacity:0;transition:opacity 1.2s ease}
+  .ss .sl.on{opacity:1;animation:kb 7s linear forwards}
+  @keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+  .ss .cap{position:absolute;left:0;right:0;bottom:0;padding:60px 5vw 28px;background:linear-gradient(0deg,rgba(0,0,0,.8),rgba(0,0,0,0));display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .ss .cap div{margin-right:auto}
+  .ss .cap b{display:block;font:500 clamp(26px,3.4vw,44px)/1.1 "Cormorant Garamond",serif}
+  .ss .cap small{font-size:16px;opacity:.85}
+  .ss .cap button{border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:16px;background:rgba(255,255,255,.16);color:#fff}
+  .ss .cap button.w{background:var(--gold);color:#1b140d}
+  .trib{position:fixed;inset:0;z-index:9650;background:rgba(10,8,6,.8);display:none;overflow:auto;padding:30px 16px}
+  .trib.on{display:block}
+  .trib .page{max-width:760px;margin:0 auto;background:#fffdf8;color:#2b2219;border-radius:20px;overflow:hidden}
+  .trib .tb{background:#1d1610;color:#f6efe4;padding:30px 28px;text-align:center}
+  .trib .tb .pic{width:140px;aspect-ratio:1;border-radius:50%;margin:0 auto 14px;background:#3a2b1c center/cover}
+  .trib .tb h2{font:500 44px/1.05 "Cormorant Garamond",serif;margin:0}
+  .trib .tb p{margin:8px 0 0;opacity:.8}
+  .trib .tbody{padding:24px 28px 30px}
+  .trib .tbody .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+  .trib .flag{background:#f3ead9;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:18px}
+  .trib .req{display:block;margin:22px auto 0;border:0;border-radius:999px;padding:14px 24px;font:700 17px Inter;background:var(--gold2);color:#fff}
+  .trib .x{float:right;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.15);color:#fff;font-weight:600}
+  @media (max-width:760px){.phead{grid-template-columns:1fr;text-align:center}.phead .pic{max-width:200px;margin:0 auto}.phead .btns{justify-content:center}.pcard{flex-basis:46vw}.album{flex-basis:78vw}.slot{flex-basis:84vw}}
+  @media (prefers-reduced-motion:reduce){.ss .sl.on{animation:none}*{transition:none!important}.ring.run .go{animation:none}}
   .hero .in{padding-top:64px}
   @media (min-width:980px){.hero .in{max-width:min(600px,40vw)}}
 </style>
@@ -230,6 +298,7 @@
     <div class="seg" role="group" aria-label="View">
       <button id="vT" aria-pressed="true">Theater</button>
       <button id="vL" aria-pressed="false">Timeline</button>
+      <button id="vE" aria-pressed="false">Everything</button>
     </div>
     <div class="seg" role="group" aria-label="Who is telling" id="whoSeg"></div>
     <button class="act" onclick="LW.invite()">Invite family</button>
@@ -248,6 +317,8 @@
     <div class="rows" id="rows"></div>
   </main>
 
+  <main id="every" class="hide"><div class="ev" id="ev"></div></main>
+  <main id="person" class="hide"><div class="person" id="pp"></div></main>
   <main id="timeline" class="hide">
     <div class="tlhead"><h1 id="tlT"></h1><p id="tlP"></p></div>
     <div class="tl" id="tlKeep" style="padding-bottom:0"></div>
@@ -278,6 +349,10 @@
     <div class="thanks"><h3>Thank you!</h3><p>We'll reach out soon to hear more about it.</p><p class="note">Test site: nothing was sent.</p><div class="row2"><button class="cl" type="button" data-x>Back to the stories</button></div></div>
   </div>
 </div>
+
+<div class="ss" id="ss" role="dialog" aria-modal="true" aria-label="Slideshow"><div id="ssSl"></div>
+  <div class="cap"><div><b id="ssT"></b><small id="ssS"></small></div><button id="ssP">Pause</button><button id="ssN">Next</button><button class="w" id="ssW">Watch this story</button><button id="ssF">Full screen</button><button id="ssX">Close</button></div></div>
+<div class="trib" id="trib" role="dialog" aria-modal="true" aria-label="Tribute page preview"><div class="page" id="tribP"></div></div>
 
 <div class="pl" id="pl" role="dialog" aria-modal="true" aria-label="Story player">
   <div class="bar"><div class="ttl" id="pT"></div><button class="act" id="pX">Close ✕</button></div>
@@ -322,8 +397,9 @@ function start(data) {
   $("heroAll").onclick = () => play(0);
   startReel(feat);
   whoButtons();
-  setView(location.hash === "#timeline" ? "timeline" : (localStorage.getItem("lwView") || "theater"));
   render();
+  const h = location.hash.slice(1), hp = h.startsWith("person-") && people().find(p => slug(p) === h.slice(7));
+  if (hp) openPerson(hp); else setView(["timeline", "every"].includes(h) ? h : ((() => { try { return localStorage.getItem("lwView"); } catch (e) { return null; } })() || "theater"));
 }
 
 function thumb(s) {
@@ -405,24 +481,28 @@ function render() {
     n++;
     const secs = list.reduce((a, s) => { const [m, x] = s.len.split(":"); return a + (+m) * 60 + (+x); }, 0);
     return '<section class="stage"><div class="dot">' + n + '</div><h2>' + esc(ch.name) + '</h2><div class="meta">' + list.length + ' stories · ' + Math.max(1, Math.round(secs / 60)) + ' minutes</div><div class="grid">' +
-      list.map(cardHtml).join("") + '</div></section>';
+      list.map(cardHtml).join("") + slotHtml("Photos and home movies", "Pictures and film from these years will sit right beside the stories.") + '</div></section>';
   }).join("");
+  renderEvery(); if (curPerson) renderPerson();
   document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => play(+b.dataset.i));
+  wireExtras(document);
   dressThumbs(document);
 }
 
 function setView(v) {
   if ($("q").value) { $("q").value = ""; $("hits").classList.add("hide"); $("hits").innerHTML = ""; }
-  view = v; document.body.classList.remove("theater", "timeline"); document.body.classList.add(v);
-  $("theater").classList.toggle("hide", v !== "theater");
-  $("timeline").classList.toggle("hide", v !== "timeline");
-  $("vT").setAttribute("aria-pressed", v === "theater"); $("vL").setAttribute("aria-pressed", v === "timeline");
-  try { localStorage.setItem("lwView", v); } catch (e) {}
-  history.replaceState(null, "", "#" + v);
+  view = v; document.body.classList.remove("theater", "timeline", "v-every", "v-person"); document.body.classList.add(v === "timeline" ? "timeline" : "theater");
+  if (v === "every" || v === "person") document.body.classList.add("v-" + v);
+  ["theater", "timeline", "every", "person"].forEach(x => $(x).classList.toggle("hide", v !== x));
+  document.querySelector(".hero").classList.toggle("hide", v === "person"); document.querySelector(".find").classList.toggle("hide", v === "person");
+  $("vT").setAttribute("aria-pressed", v === "theater"); $("vL").setAttribute("aria-pressed", v === "timeline"); $("vE").setAttribute("aria-pressed", v === "every");
+  if (v !== "person") { try { localStorage.setItem("lwView", v); } catch (e) {} }
+  history.replaceState(null, "", "#" + (v === "person" ? "person-" + slug(curPerson) : v));
   window.scrollTo({top: 0});
 }
 $("vT").onclick = () => setView("theater");
 $("vL").onclick = () => setView("timeline");
+$("vE").onclick = () => setView("every");
 function whoButtons() {
   const people = [...new Set(all.flatMap(s => s.by.split(" and ")))];
   $("whoSeg").innerHTML = ['<button data-w="all" aria-pressed="true">Everyone</button>'].concat(people.map(p => '<button data-w="' + esc(p) + '" aria-pressed="false">' + esc(p) + '</button>')).join("");
@@ -471,6 +551,115 @@ function upNext() {
 }
 function stopUp() { clearInterval(upT); $("up").classList.remove("on"); $("ring").classList.remove("run"); }
 $("upS").onclick = stopUp; $("ring").onclick = () => { stopUp(); step(1); }; $("demoUp").onclick = upNext;
+
+// everything tab, person pages, albums, slideshow, sharing
+let curPerson = null;
+const slug = t => norm(t).trim().replace(/\s+/g, "-");
+const people = () => [...new Set(all.flatMap(s => s.by.split(" and ")))];
+const surname = () => (D.family.match(/The (.+?) Family/) || [0, ""])[1];
+const byPerson = p => all.filter(s => s.by.split(" and ").includes(p));
+const mins = list => Math.max(1, Math.round(list.reduce((a, s) => { const [m, x] = s.len.split(":"); return a + (+m) * 60 + (+x); }, 0) / 60));
+function slotHtml(title, text) { return '<button class="slot" data-idea="' + esc(title) + '"><b>' + esc(title) + '</b><span>' + esc(text) + '</span><em>Send us yours</em></button>'; }
+function bgFor(el, s) { if (s && s.m) media(s.m, "jpg").then(u => { el.style.backgroundImage = "url(" + u + ")"; }).catch(() => {}); }
+const tileHtml = s => '<button class="tile" data-i="' + all.indexOf(s) + '" aria-label="Play ' + esc(s.t) + '">' + thumb(s) + '</button>';
+function albums() {
+  const list = D.chapters.map((ch, ci) => ({ name: ch.name, items: ch.stories.filter(shown) }));
+  const xmas = all.filter(shown).filter(s => /christmas/i.test(s.t + " " + (s.tx || "")));
+  if (xmas.length) list.unshift({ name: "Christmas", items: xmas });
+  return list.filter(a => a.items.length);
+}
+function albumHtml(a, i) { return '<button class="album" data-album="' + i + '"><div class="stack"><i data-bg="' + all.indexOf(a.items[0]) + '"></i><i data-bg="' + all.indexOf(a.items[Math.min(1, a.items.length - 1)]) + '"></i><i data-bg="' + all.indexOf(a.items[Math.min(2, a.items.length - 1)]) + '"></i></div><b>' + esc(a.name) + '</b><span>' + a.items.length + ' stories · Play as a slideshow</span></button>'; }
+function renderEvery() {
+  const ps = people(), al = albums(), vis = all.filter(shown);
+  $("ev").innerHTML =
+    '<div class="row"><h2>People <small>a page for each person</small></h2><div class="rail">' + ps.map(p => '<button class="pcard" data-person="' + esc(p) + '"><div class="pic" data-bg="' + all.indexOf(byPerson(p)[0]) + '"></div><b>' + esc(p) + ' ' + esc(surname()) + '</b><span>' + byPerson(p).length + ' stories</span></button>').join("") + '</div></div>' +
+    '<div class="row"><h2>Stories <small>' + vis.length + '</small></h2><div class="rail">' + vis.map(tileHtml).join("") + '</div></div>' +
+    '<div class="row"><h2>Home movies</h2><div class="rail">' + slotHtml("Home movies", "Old tapes, film and phone videos, digitized and ready to stream here.") + '</div></div>' +
+    '<div class="row"><h2>Photos</h2><div class="rail">' + slotHtml("Photos", "Prints, slides and albums, scanned and sorted by year.") + '</div></div>' +
+    '<div class="row"><h2>Letters and papers</h2><div class="rail">' + slotHtml("Letters and papers", "Letters, journals, certificates and recipes, kept safe and easy to read.") + '</div></div>' +
+    '<div class="row"><h2>Albums <small>tap one to play it on the TV as a slideshow</small></h2><div class="rail">' + al.map(albumHtml).join("") + '</div></div>';
+}
+function openPerson(p) { curPerson = p; renderPerson(); setView("person"); }
+function renderPerson() {
+  const p = curPerson, mine = byPerson(p).filter(shown), solo = mine.filter(s => s.by === p), shared = mine.filter(s => s.by !== p), full = p + " " + surname();
+  $("pp").innerHTML = '<button class="back" id="ppBack">◀ Back to everything</button>' +
+    '<div class="phead"><div class="pic" data-bg="' + all.indexOf(mine[0]) + '"></div><div><h1>' + esc(full) + '</h1><p>' + mine.length + ' stories, about ' + mins(mine) + ' minutes, in ' + esc(p) + "'s own words.</p>" +
+    '<div class="btns"><button class="playb" id="ppPlay">▶ Play ' + esc(p) + "'s stories</button><button class=\"ghost\" id=\"ppShow\">Slideshow</button></div></div></div>" +
+    (solo.length ? '<div class="psec"><h2>Told by ' + esc(p) + '</h2><div class="grid">' + solo.map(cardHtml).join("") + '</div></div>' : "") +
+    (shared.length ? '<div class="psec"><h2>Told together</h2><div class="grid">' + shared.map(cardHtml).join("") + '</div></div>' : "") +
+    '<div class="psec"><h2>Home movies, photos and letters</h2><div class="grid">' + slotHtml("Home movies of " + p, "Film and tapes where " + p + " shows up.") + slotHtml("Photos of " + p, "Scanned prints and slides, sorted by year.") + '</div></div>' +
+    '<div class="psec"><h2>Share outside the family</h2><p style="opacity:.8;margin:-6px 0 16px">Nothing here is public yet. These show how ' + esc(p) + "'s stories could reach relatives on FamilySearch and Ancestry.</p><div class=\"share\">" +
+      '<div><h3>Tribute page</h3><p>A short public page: three favorite stories and a button to ask for the full library.</p><button class="sbtn" id="shTrib">Preview it</button><p class="note">Turned off. The family chooses what goes on it.</p></div>' +
+      '<div><h3>FamilySearch source</h3><p>Paste this into "Add a source with a web page" on ' + esc(p) + "'s FamilySearch page.</p><pre id=\"fsTxt\">Title: " + esc(full) + ' in his or her own words\nWeb page: legacyworks.studio/tribute/' + esc(slug(full)) + '\nCitation: ' + mine.length + ' recorded life stories, Legacy Works, 2026.</pre><button class="sbtn" id="shCopy">Copy</button><p class="note">The web page works once the tribute page is turned on.</p></div>' +
+      '<div><h3>FamilySearch pack</h3><p>For each story: the voice as an audio clip, the painted scene as a photo, and the words as a written story. Each stays under FamilySearch\'s 15 MB limit.</p><p class="note">Audio clips and story text get made on your PC next.</p></div>' +
+      '<div><h3>Ancestry story card</h3><p>A picture for ' + esc(p) + "'s Ancestry gallery, with the tribute link in its description.</p><canvas id=\"shCard\" width=\"1200\" height=\"675\"></canvas><button class=\"sbtn\" id=\"shDl\">Download card</button></div>" +
+      '<div><h3>QR code</h3><p>For programs, reunion books and the back of framed prints.</p><div class="qr" id="shQr"></div><p class="note">Points to the tribute page address, which works once it is turned on.</p></div>' +
+    '</div></div>';
+  if (curPerson === p && view === "person") history.replaceState(null, "", "#person-" + slug(p));
+  $("ppBack").onclick = () => setView("every");
+  $("ppPlay").onclick = () => { if (mine.length) play(all.indexOf(mine[0])); };
+  $("ppShow").onclick = () => slideshow(mine);
+  $("shTrib").onclick = () => tribute(p);
+  $("shCopy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText($("fsTxt").textContent).then(() => { $("shCopy").textContent = "Copied"; }, () => {}); };
+  storyCard(p, mine);
+  qr("https://legacyworks.studio/tribute/" + slug(full));
+}
+function wireExtras(root) {
+  root.querySelectorAll("[data-person]").forEach(b => b.onclick = () => openPerson(b.dataset.person));
+  root.querySelectorAll("[data-album]").forEach(b => b.onclick = () => slideshow(albums()[+b.dataset.album].items));
+  root.querySelectorAll("[data-idea]").forEach(b => b.onclick = () => { openIdea(); $("mS").value = b.dataset.idea + ": "; });
+  root.querySelectorAll("[data-bg]").forEach(el => bgFor(el, all[+el.dataset.bg]));
+  root.querySelectorAll("[data-i]").forEach(b => b.onclick = () => play(+b.dataset.i));
+}
+// slideshow
+let ssList = [], ssI = 0, ssT = null, ssRun = true;
+function slideshow(list) { ssList = list.filter(s => s.m); if (!ssList.length) return; ssI = -1; ssRun = true; $("ssP").textContent = "Pause"; $("ss").classList.add("on"); document.body.style.overflow = "hidden"; ssNext(); }
+function ssNext() {
+  clearTimeout(ssT); ssI = (ssI + 1) % ssList.length; const s = ssList[ssI];
+  media(s.m, "jpg").then(u => {
+    const L = document.createElement("div"); L.className = "sl"; L.style.backgroundImage = "url(" + u + ")"; $("ssSl").appendChild(L);
+    requestAnimationFrame(() => requestAnimationFrame(() => L.classList.add("on")));
+    setTimeout(() => [...$("ssSl").children].filter(x => x !== L).forEach(x => x.remove()), 1300);
+  }).catch(() => {});
+  $("ssT").textContent = s.t; $("ssS").textContent = s.chapter + " · told by " + s.by + " · " + (ssI + 1) + " of " + ssList.length;
+  if (ssRun) ssT = setTimeout(ssNext, 7000);
+}
+function ssClose() { clearTimeout(ssT); $("ss").classList.remove("on"); $("ssSl").innerHTML = ""; document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+$("ssN").onclick = ssNext; $("ssX").onclick = ssClose;
+$("ssP").onclick = () => { ssRun = !ssRun; $("ssP").textContent = ssRun ? "Pause" : "Play"; if (ssRun) ssT = setTimeout(ssNext, 3000); else clearTimeout(ssT); };
+$("ssW").onclick = () => { const s = ssList[ssI]; ssClose(); play(all.indexOf(s)); };
+$("ssF").onclick = () => { const el = $("ss"); (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).catch(() => {}); };
+document.addEventListener("keydown", e => { if (!$("ss").classList.contains("on")) return; if (e.key === "Escape") ssClose(); if (e.key === "ArrowRight") ssNext(); });
+// tribute preview
+function tribute(p) {
+  const mine = byPerson(p).filter(s => s.m), fav = mine.slice(0, 3), full = p + " " + surname();
+  $("tribP").innerHTML = '<div class="tb"><button class="x" id="tbX">Close</button><div class="pic" data-bg="' + all.indexOf(mine[0]) + '"></div><h2>' + esc(full) + '</h2><p>In ' + esc(p) + "'s own words</p></div><div class=\"tbody\"><div class=\"flag\">Preview only. This page is not public. The family chooses which stories go on it.</div><div class=\"grid\">" + fav.map(cardHtml).join("") + '</div><button class="req">Ask the family for the full library</button></div>';
+  $("trib").classList.add("on"); $("tbX").onclick = () => $("trib").classList.remove("on");
+  wireExtras($("tribP")); dressThumbs($("tribP"));
+  $("tribP").querySelectorAll("[data-i]").forEach(b => b.addEventListener("click", () => $("trib").classList.remove("on")));
+}
+$("trib").addEventListener("click", e => { if (e.target === $("trib")) $("trib").classList.remove("on"); });
+// Ancestry story card
+function storyCard(p, mine) {
+  const c = $("shCard"); if (!c) return; const x = c.getContext("2d"); const full = p + " " + surname();
+  const draw = img => {
+    x.fillStyle = "#1d1610"; x.fillRect(0, 0, 1200, 675);
+    if (img) { x.drawImage(img, 0, 0, 1200, 675); const g = x.createLinearGradient(0, 0, 900, 0); g.addColorStop(0, "rgba(23,18,13,.92)"); g.addColorStop(.6, "rgba(23,18,13,.55)"); g.addColorStop(1, "rgba(23,18,13,0)"); x.fillStyle = g; x.fillRect(0, 0, 1200, 675); }
+    x.fillStyle = "#d8b47a"; x.font = "600 28px Inter, sans-serif"; x.fillText("Legacy Works", 70, 110);
+    x.fillStyle = "#fff8ee"; x.font = "500 84px 'Cormorant Garamond', serif"; x.fillText(full, 70, 330);
+    x.fillStyle = "#e9dfcf"; x.font = "400 36px Inter, sans-serif"; x.fillText(mine.length + " stories in " + p + "'s own words", 70, 400);
+    x.fillStyle = "#d8b47a"; x.font = "600 30px Inter, sans-serif"; x.fillText("legacyworks.studio/tribute/" + slug(full), 70, 590);
+  };
+  draw(null);
+  if (mine[0] && mine[0].m) media(mine[0].m, "jpg").then(u => { const i = new Image(); i.onload = () => draw(i); i.src = u; }).catch(() => {});
+  $("shDl").onclick = () => { const a = document.createElement("a"); a.download = slug(full) + "-story-card.png"; a.href = c.toDataURL("image/png"); a.click(); };
+}
+function qr(text) {
+  const box = $("shQr"); if (!box) return;
+  const go = () => { try { const q = qrcode(0, "M"); q.addData(text); q.make(); box.innerHTML = q.createSvgTag({ scalable: true, margin: 0 }); } catch (e) { box.textContent = text; } };
+  if (window.qrcode) return go();
+  const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; sc.onload = go; sc.onerror = () => { box.textContent = text; }; document.head.appendChild(sc);
+}
 
 // player
 let cur = -1;
