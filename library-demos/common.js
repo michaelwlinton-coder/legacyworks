@@ -240,17 +240,25 @@ window.LW = (function () {
     if (getComputedStyle(thumb).position === "static") thumb.style.position = "relative";
     thumb.classList.add("lw-pv-host");
     var v = null;
+    var want = false, busy = false;
     function start() {
-      if (v && v.isConnected) return;
+      want = true;
+      if ((v && v.isConnected) || busy) return;
       if (thumb.querySelector("video:not(.lw-pv),iframe")) return;
-      v = document.createElement("video");
-      v.className = "lw-pv"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
-      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
-      v.src = item.preview; thumb.insertBefore(v, thumb.firstChild);
-      var p = v.play(); var show = function () { if (v) v.classList.add("on"); };
-      if (p && p.then) p.then(show).catch(function () {}); else show();
+      var go = function (u) {
+        busy = false;
+        if (!want || (v && v.isConnected)) return;
+        v = document.createElement("video");
+        v.className = "lw-pv"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+        v.src = u; thumb.insertBefore(v, thumb.firstChild);
+        var p = v.play(); var show = function () { if (v) v.classList.add("on"); };
+        if (p && p.then) p.then(show).catch(function () {}); else show();
+      };
+      if (typeof item.preview === "function") { busy = true; item.preview().then(go, function () { busy = false; }); }
+      else go(item.preview);
     }
-    function stop() { if (v) { v.pause(); v.remove(); v = null; } }
+    function stop() { want = false; if (v) { v.pause(); v.remove(); v = null; } }
     trigger._lwPvStop = stop;
     var hover = window.matchMedia && matchMedia("(hover: hover)").matches;
     if (hover) {
