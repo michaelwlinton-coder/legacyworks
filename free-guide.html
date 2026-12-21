@@ -90,17 +90,16 @@
             <div class="lm-form-inner" id="lmFormInner">
               <h3>Get the free guide</h3>
               <p class="sub">Enter your email and we&rsquo;ll send it straight to your inbox.</p>
-              <!-- TODO: wire this form to your email provider (Mailchimp/ConvertKit).
-                   On submit it should (1) add the subscriber and (2) deliver the PDF guide.
-                   Right now it shows a success message but does NOT store the email or send anything. -->
+              <!-- Sends name and email to the site's Formspree form (arrives at hello@legacyworks.us),
+                   then shows a direct download link to the guide PDF. -->
               <form id="lmForm" onsubmit="return lmSubmit(event)">
                 <div class="lm-field">
                   <label for="lmName">First name</label>
-                  <input type="text" id="lmName" placeholder="Your first name" required />
+                  <input type="text" id="lmName" name="name" autocomplete="given-name" placeholder="Your first name" required />
                 </div>
                 <div class="lm-field">
                   <label for="lmEmail">Email address</label>
-                  <input type="email" id="lmEmail" placeholder="you@example.com" required />
+                  <input type="email" id="lmEmail" name="email" autocomplete="email" placeholder="you@example.com" required />
                 </div>
                 <button type="submit" class="btn btn-primary btn-arrow">Send me the guide</button>
               </form>
@@ -108,8 +107,8 @@
             </div>
             <div class="lm-success" id="lmSuccess">
               <div class="lm-success-icon">✓</div>
-              <h3>Check your inbox</h3>
-              <p class="sub" style="margin-bottom: 0;">Your free guide is on its way. If you don&rsquo;t see it in a few minutes, check your spam folder just in case.</p>
+              <h3>Here&rsquo;s your guide!</h3>
+              <p class="sub" style="margin-bottom: 0;"><a href="LegacyWorks-10-Questions-Guide.pdf" download>Download the 10 questions guide (PDF)</a>. Enjoy the stories!</p>
             </div>
           </div>
         </div>
@@ -214,9 +213,11 @@
   <script>
     function lmSubmit(e) {
       e.preventDefault();
-      // TODO: replace this with a real submission to your email provider
-      // (Mailchimp/ConvertKit form action or API). Currently it only shows
-      // the success message and does NOT store the email or send the guide.
+      // Send the name and email to the site's Formspree form, then show the download link.
+      var form = document.getElementById('lmForm');
+      var data = new FormData(form);
+      data.append('_subject', 'Free guide download (website)');
+      fetch('https://formspree.io/f/xrpqqbvq', { method: 'POST', body: data, headers: { 'Accept': 'application/json' } }).catch(function () {});
       document.getElementById('lmFormInner').classList.add('hide');
       document.getElementById('lmSuccess').classList.add('show');
       return false;
