@@ -47,14 +47,15 @@
   .act.g{background:var(--gold);color:#1b140d}
   body.timeline .act.g{background:var(--gold2);color:#fff}
   /* shared tiles */
-  .thumb{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2))}
+  .thumb{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 80% 15%,rgba(255,255,255,.28),rgba(255,255,255,0) 45%),radial-gradient(circle at 10% 100%,rgba(0,0,0,.25),rgba(0,0,0,0) 55%),linear-gradient(135deg,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;padding:30px 16px 18px}
+  .thumb .ft{color:#fff;font:500 clamp(19px,2.2vw,24px)/1.15 "Cormorant Garamond",serif;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.35)}
   .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .thumb .cap{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0));color:#fff;font:600 15px/1.25 Inter}
   .thumb .len{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;font:600 12px Inter;padding:3px 7px;border-radius:6px}
   .thumb .who{position:absolute;top:8px;left:8px;background:rgba(255,253,248,.92);color:#2b2219;font:600 12px Inter;padding:3px 8px;border-radius:999px}
   /* theater */
   .hero{position:relative;min-height:min(70vh,620px);display:flex;align-items:flex-end;overflow:hidden;background:#241c15}
-  .hero .bg{position:absolute;inset:0;background:center/cover no-repeat}
+  .hero .bg{position:absolute;inset:0;background:radial-gradient(circle at 75% 30%,#c9a46b 0,#7a5a3a 35%,#241c15 75%)}
   .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,18,13,.95) 0,rgba(23,18,13,.5) 50%,rgba(23,18,13,.1)),linear-gradient(0deg,#17120d 0,rgba(23,18,13,0) 40%)}
   .hero .in{position:relative;z-index:2;padding:0 4vw 9%;max-width:640px}
   .eyebrow{color:var(--gold);font:600 14px Inter}
@@ -86,7 +87,7 @@
   .card{border:0;padding:0;background:#fffdf8;border-radius:14px;overflow:hidden;text-align:left;color:inherit;box-shadow:0 4px 18px rgba(80,50,20,.08);transition:transform .15s,box-shadow .15s}
   .card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(80,50,20,.16)}
   .card .thumb{border-radius:0}
-  .card .t{padding:10px 12px 12px;font:600 15px/1.3 Inter}
+  .card .t{display:block;padding:9px 12px 11px;font:500 13px/1.3 Inter;color:#6e5f4e}
   .card .s{display:block;font-weight:500;color:#6e5f4e;font-size:13px;margin-top:3px}
   /* panel */
   .panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:10px 4vw 40px}
@@ -114,7 +115,7 @@
     .panel{grid-template-columns:1fr}
     .hero{min-height:64vh}.hero:after{background:linear-gradient(0deg,#17120d 18%,rgba(23,18,13,.35) 70%)}
     .ghost{margin:10px 0 0}
-    .stage{padding-left:48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .t{font-size:14px}
+    .stage{padding-left:48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.thumb .ft{font-size:17px}.thumb{padding:26px 10px 12px}
     .pl .nav button,.pl .nav a{padding:12px 16px;font-size:15px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -208,7 +209,6 @@ function start(data) {
   $("heroEy").textContent = feat.chapter + " · told by " + feat.by;
   $("heroT").textContent = feat.t;
   $("heroP").textContent = "Start here. " + all.length + " stories from " + D.tellers + ", about " + mins + " minutes in all.";
-  $("heroBg").style.backgroundImage = "url(" + thumbUrl(feat.id) + ")";
   $("heroPlay").onclick = () => play(all.indexOf(feat));
   $("heroAll").onclick = () => play(0);
   whoButtons();
@@ -216,10 +216,9 @@ function start(data) {
   render();
 }
 
-const thumbUrl = id => "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w640";
-function thumb(s, withTitle) {
+function thumb(s) {
   const [c1, c2] = COLORS[s.ch % COLORS.length];
-  return '<div class="thumb" style="--c1:' + c1 + ';--c2:' + c2 + '"><img loading="lazy" alt="" src="' + thumbUrl(s.id) + '" onerror="this.remove()"><span class="who">' + esc(s.by) + '</span><span class="len">' + esc(s.len) + '</span>' + (withTitle ? '<span class="cap">' + esc(s.t) + '</span>' : '') + '</div>';
+  return '<div class="thumb" style="--c1:' + c1 + ';--c2:' + c2 + '"><span class="who">' + esc(s.by) + '</span><span class="len">' + esc(s.len) + '</span><span class="ft">' + esc(s.t) + '</span></div>';
 }
 const shown = s => who === "all" || s.by.includes(who);
 
@@ -227,7 +226,7 @@ function render() {
   $("rows").innerHTML = D.chapters.map((ch, ci) => {
     const list = ch.stories.filter(shown); if (!list.length) return "";
     return '<div class="row"><h2>' + esc(ch.name) + ' <small>' + list.length + ' stories</small></h2><div class="rail">' +
-      list.map(s => '<button class="tile" data-i="' + all.indexOf(s) + '" aria-label="Play ' + esc(s.t) + '">' + thumb(s, true) + '</button>').join("") + '</div></div>';
+      list.map(s => '<button class="tile" data-i="' + all.indexOf(s) + '" aria-label="Play ' + esc(s.t) + '">' + thumb(s) + '</button>').join("") + '</div></div>';
   }).join("");
   let n = 0;
   $("tl").innerHTML = D.chapters.map((ch, ci) => {
@@ -235,7 +234,7 @@ function render() {
     n++;
     const secs = list.reduce((a, s) => { const [m, x] = s.len.split(":"); return a + (+m) * 60 + (+x); }, 0);
     return '<section class="stage"><div class="dot">' + n + '</div><h2>' + esc(ch.name) + '</h2><div class="meta">' + list.length + ' stories · ' + Math.max(1, Math.round(secs / 60)) + ' minutes</div><div class="grid">' +
-      list.map(s => '<button class="card" data-i="' + all.indexOf(s) + '">' + thumb(s, false) + '<span class="t">' + esc(s.t) + '<span class="s">Told by ' + esc(s.by) + '</span></span></button>').join("") + '</div></section>';
+      list.map(s => '<button class="card" data-i="' + all.indexOf(s) + '">' + thumb(s) + '<span class="t">Told by ' + esc(s.by) + ' · ' + esc(s.len) + '</span></button>').join("") + '</div></section>';
   }).join("");
   document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => play(+b.dataset.i));
 }
