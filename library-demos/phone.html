@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>Phone preview</title>
+<style>body{margin:0;background:#ddd;font:14px Inter,system-ui,sans-serif;display:flex;gap:24px;padding:16px;align-items:flex-start;flex-wrap:wrap}
+.ph{background:#111;border-radius:36px;padding:14px}.ph iframe{width:390px;border:0;background:#fff;border-radius:22px;display:block}
+p{width:100%;margin:0}</style></head>
+<body><p id="u"></p>
+<script>
+var q=new URLSearchParams(location.search), u=q.get("u")||"/library-demos/", h=+(q.get("h")||844);
+document.getElementById("u").textContent=u+"  (390 x "+h+")";
+var d=document.createElement("div");d.className="ph";var f=document.createElement("iframe");f.src=u;f.style.height=h+"px";d.appendChild(f);document.body.appendChild(d);
+</script></body></html>
