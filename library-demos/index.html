@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Legacy Works: family video library test sites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#1f1a14;--soft:#5b4f42;--gold:#8a6a3b;--paper:#faf6ee;--line:#e6dccb}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.6 Inter,system-ui,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  header{padding:46px 0 10px;text-align:center}
+  header img{height:34px}
+  h1{font:500 clamp(38px,6vw,58px)/1.08 "Cormorant Garamond",Georgia,serif;margin:22px 0 12px}
+  .lead{font-size:20px;color:var(--soft);max-width:680px;margin:0 auto}
+  h2{font:500 36px/1.15 "Cormorant Garamond",Georgia,serif;margin:56px 0 8px;text-align:center}
+  .sub{text-align:center;color:var(--soft);margin:0 auto 26px;max-width:640px}
+  .paths{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .path{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px 28px;display:flex;flex-direction:column}
+  .path.best{border:2px solid var(--gold);position:relative}
+  .tag{position:absolute;top:-14px;left:28px;background:var(--gold);color:#fff;font:600 13px/1 Inter;padding:7px 12px;border-radius:999px;letter-spacing:.04em}
+  .path h3{font:500 30px/1.15 "Cormorant Garamond",Georgia,serif;margin:0}
+  .price{font:600 34px/1 Inter;margin:14px 0 4px}
+  .price small{font:500 16px Inter;color:var(--soft)}
+  .path ul{padding-left:20px;margin:14px 0 22px;flex:1}
+  .path li{margin:6px 0}
+  .btn{display:inline-flex;justify-content:center;align-items:center;border-radius:999px;padding:15px 24px;font:600 17px/1 Inter;text-decoration:none;background:var(--gold);color:#fff;border:0;cursor:pointer}
+  .btn.alt{background:#efe6d6;color:#3b2f22}
+  .perks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+  .perk{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+  .perk b{display:block;font-size:18px;margin-bottom:4px}
+  .perk span{color:var(--soft);font-size:16px}
+  .demos{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .demo{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .15s, box-shadow .15s}
+  .demo:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(60,40,10,.12)}
+  .demo .pic{aspect-ratio:16/8;background-size:cover;background-position:center}
+  .demo .txt{padding:20px 22px 24px}
+  .num{font:600 13px/1 Inter;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+  .demo h3{font:500 28px/1.15 "Cormorant Garamond",Georgia,serif;margin:8px 0 6px}
+  .demo p{margin:0;color:var(--soft);font-size:16px}
+  .go{margin-top:12px;font-weight:600;color:var(--gold)}
+  .steps{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 30px;margin:24px 0 70px}
+  .steps ol{margin:8px 0 0;padding-left:22px}
+  .steps li{margin:8px 0}
+  .note{font-size:15px;color:var(--soft);text-align:center;margin:10px 0 0}
+  @media (max-width:760px){.paths,.demos,.perks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <img src="/assets/legacyworks-logo.svg" alt="Legacy Works" />
+  <h1>Their stories, ready to watch and share</h1>
+  <p class="lead">Four test designs for how families could watch, share and order more Legacy Works stories, right here on our own website.</p>
+</header>
+
+<main class="wrap">
+  <h2>Two ways to keep their stories</h2>
+  <p class="sub">Draft prices for Lili to confirm.</p>
+  <div class="paths">
+    <div class="path">
+      <h3>Story Session</h3>
+      <div class="price">$100 <small>for 30 minutes</small></div>
+      <ul>
+        <li>We ask about the stories they most want the family to know</li>
+        <li>Usually 2 to 4 finished story videos</li>
+        <li>A private download gallery for 90 days</li>
+        <li>Friendly reminders before the gallery closes</li>
+      </ul>
+      <a class="btn alt" href="gallery/">See the download gallery</a>
+    </div>
+    <div class="path best">
+      <span class="tag">THE FULL STORY</span>
+      <h3>Full Life Story</h3>
+      <div class="price">Family library <small>free for a year</small></div>
+      <ul>
+        <li>Every story hosted in your own family library</li>
+        <li>Invite the kids and grandkids with one link, no passwords</li>
+        <li>Download anything, anytime that first year</li>
+        <li>Then about $4.99 a month to keep it hosted</li>
+      </ul>
+      <a class="btn" href="theater/">See a family library</a>
+    </div>
+  </div>
+  <div class="perks">
+    <div class="perk"><b>Record more for 50% off</b><span>Returning families get another 30-minute session at half price.</span></div>
+    <div class="perk"><b>A code to share</b><span>Every family gets a code. Friends who use it get 50% off too.</span></div>
+    <div class="perk"><b>Easy family access</b><span>Grandparents send a text link to the kids. One tap and they're watching.</span></div>
+  </div>
+
+  <h2>The four test designs</h2>
+  <p class="sub">Tap one to try it. Each has real sample videos that play right on the page.</p>
+  <div class="demos">
+    <a class="demo" href="gallery/">
+      <div class="pic" style="background-image:url(media/poster-sherry-school.jpg)"></div>
+      <div class="txt"><span class="num">Design 1 · Story Session</span><h3>The Download Gallery</h3>
+      <p>Clean and bright, like a wedding photo gallery. Watch, download, share to Instagram, and see how many days are left.</p><div class="go">Open the gallery →</div></div>
+    </a>
+    <a class="demo" href="theater/">
+      <div class="pic" style="background-image:url(media/poster-sherry-drugstore.jpg)"></div>
+      <div class="txt"><span class="num">Design 2 · Full Life Story</span><h3>The Family Theater</h3>
+      <p>A cozy streaming look with rows of stories. One video rolls into the next, just like a movie night.</p><div class="go">Open the theater →</div></div>
+    </a>
+    <a class="demo" href="timeline/">
+      <div class="pic" style="background-image:url(media/poster-sherry-bike.jpg)"></div>
+      <div class="txt"><span class="num">Design 3 · Full Life Story</span><h3>The Life Timeline</h3>
+      <p>Their life laid out like a storybook, decade by decade. Scroll through the years and tap a memory to watch.</p><div class="go">Open the timeline →</div></div>
+    </a>
+    <a class="demo" href="simple/">
+      <div class="pic" style="background-image:url(media/poster-sherry-plain.jpg)"></div>
+      <div class="txt"><span class="num">Design 4 · Made for Grandma</span><h3>The Big Button Player</h3>
+      <p>One big video and two big buttons. Perfect on an iPad or TV. This one plays from YouTube but looks like ours.</p><div class="go">Open the player →</div></div>
+    </a>
+  </div>
+
+  <div class="steps">
+    <strong>How to try each one</strong>
+    <ol>
+      <li>Tap a design above. It opens on its own page.</li>
+      <li>Press play on any story. Try the next story too, to feel how it moves from video to video.</li>
+      <li>Tap <b>Share</b> on your phone to see how it sends a video to Instagram, Facebook or a text.</li>
+      <li>Tap <b>Invite family</b>, <b>Give 50% off</b> and <b>Record more</b> to see those pop-ups.</li>
+      <li>Use the <b>All test sites</b> link in the green bar at the top to come back here.</li>
+    </ol>
+    <p class="note">These are test pages only. Nothing charges a card or sends a message.</p>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>LW.demoBar();
+  var c = new URLSearchParams(location.search).get("code");
+  if (c) LW.toast("Your friend's code " + c.toUpperCase() + " would take 50% off here.");
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Grandma's Stories | Legacy Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#201a13;--soft:#5e5143;--gold:#8a6a3b;--bg:#f7f1e6}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 22px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 3vw 6px}
+  .head h1{font:600 clamp(30px,4vw,44px)/1.1 "Cormorant Garamond",serif;margin:0}
+  .count{font-weight:600;color:var(--soft);white-space:nowrap}
+  .screen{position:relative;margin:10px auto 0;width:min(94vw,calc((100vh - 290px) * 16 / 9));aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(40,25,5,.25)}
+  .screen .p{position:absolute;inset:0}
+  .screen .p iframe,.screen .p video{width:100%;height:100%;border:0;display:block}
+  .tap{position:absolute;inset:0;z-index:2;cursor:pointer;display:grid;place-items:center}
+  .tap .big{width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .25s}
+  .tap.hide .big{opacity:0}
+  .title{text-align:center;font:600 clamp(26px,3.2vw,36px)/1.2 "Cormorant Garamond",serif;margin:14px 3vw 4px}
+  .controls{display:flex;justify-content:center;gap:18px;padding:8px 3vw 10px;flex-wrap:wrap}
+  .b{border:0;border-radius:20px;font:700 26px/1 Inter;padding:22px 34px;cursor:pointer;display:flex;align-items:center;gap:12px;min-width:200px;justify-content:center}
+  .b.back{background:#e8dcc6;color:var(--ink)}
+  .b.next{background:var(--gold);color:#fff}
+  .b.pp{background:#fff;color:var(--ink);border:3px solid #e8dcc6;min-width:160px}
+  .b:active{transform:scale(.97)}
+  .extra{display:flex;justify-content:center;gap:14px;padding:4px 3vw 22px;flex-wrap:wrap}
+  .s{background:transparent;border:2px solid #d9c8aa;border-radius:16px;padding:14px 22px;font:600 20px Inter;color:var(--ink);cursor:pointer}
+  .note{text-align:center;font-size:15px;color:var(--soft);padding:0 3vw 20px}
+  @media (max-width:700px){body{font-size:19px}.b{min-width:0;flex:1;padding:20px 10px;font-size:22px}.b.pp{flex:0 0 auto;padding:20px 22px}.screen{width:96vw;border-radius:12px}.tap .big{width:96px;height:96px}}
+</style>
+</head>
+<body>
+<div class="head"><h1>Grandma's Stories</h1><span class="count" id="count">Story 1 of 4</span></div>
+<div class="screen"><div class="p" id="p"></div><div class="tap" id="tap" aria-label="Play or pause"><div class="big"><svg width="54" height="54" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#201a13"/></svg></div></div></div>
+<div class="title" id="title"></div>
+<div class="controls">
+  <button class="b back" id="back">◀ Back</button>
+  <button class="b pp" id="pp" aria-label="Play or pause">▶ Play</button>
+  <button class="b next" id="next">Next ▶</button>
+</div>
+<div class="extra">
+  <button class="s" id="send">📩 Send to family</button>
+  <button class="s" onclick="LW.reorder()">➕ Record more stories</button>
+</div>
+<p class="note">Test site: the first three stories play from YouTube with our own buttons on top. The last one plays from our own file.</p>
+
+<script src="../common.js"></script>
+<script>
+LW.demoBar();
+var by = {}; LW.stories.forEach(function(s){ by[s.id] = s; });
+var list = [by["hollywood-short"], by["night-met"], by["grandkid"], by["hollywood"]];
+var i = 0, pl = null, playing = false;
+var tap = document.getElementById("tap"), pp = document.getElementById("pp");
+function setPlaying(on){ playing = on; tap.classList.toggle("hide", on); pp.textContent = on ? "❚❚ Pause" : "▶ Play"; }
+function load(n, auto){
+  i = (n + list.length) % list.length; var s = list[i];
+  if (pl) pl.destroy();
+  setPlaying(false);
+  pl = LW.player(document.getElementById("p"), s, { autoplay: auto, controls: false, onEnd: function(){ load(i + 1, true); },
+    onState: function(st){ if (st === 1) setPlaying(true); else if (st === 2 || st === 0) setPlaying(false); } });
+  document.getElementById("title").textContent = s.title;
+  document.getElementById("count").textContent = "Story " + (i + 1) + " of " + list.length;
+}
+function toggle(){ if (pl && pl.toggle) pl.toggle(); else if (pl) pl.play(); }
+tap.onclick = toggle; pp.onclick = toggle;
+document.getElementById("next").onclick = function(){ load(i + 1, true); };
+document.getElementById("back").onclick = function(){ load(i - 1, true); };
+document.getElementById("send").onclick = function(){ LW.invite(); };
+document.addEventListener("keydown", function(e){ if (e.key === "ArrowRight") load(i + 1, true); if (e.key === "ArrowLeft") load(i - 1, true); if (e.key === " ") { e.preventDefault(); toggle(); } });
+load(0, false);
+</script>
+</body>
+</html>

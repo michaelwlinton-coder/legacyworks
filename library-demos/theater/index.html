@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>The Sample Family Library | Legacy Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#17120d;--card:#241c15;--ink:#f6efe4;--soft:#c9bba6;--gold:#d8b47a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Inter,system-ui,sans-serif}
+  a{color:inherit}
+  /* sign in */
+  .gate{position:fixed;inset:28px 0 0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at top,#3a2b1c,#120d09 70%);padding:20px}
+  .gate .box{max-width:440px;width:100%;text-align:center}
+  .gate img{height:30px;filter:invert(1) brightness(1.6);opacity:.9}
+  .gate h1{font:500 44px/1.1 "Cormorant Garamond",serif;margin:24px 0 8px}
+  .gate p{color:var(--soft);margin:0 0 22px}
+  .pin{display:flex;gap:12px;justify-content:center;margin-bottom:18px}
+  .pin input{width:62px;height:72px;text-align:center;font:600 32px Inter;border-radius:14px;border:1px solid #5a4632;background:#241c15;color:#fff}
+  .gate .hint{font-size:15px;color:#a8977f;margin-top:18px}
+  .gold{background:var(--gold);color:#1b140d;border:0;border-radius:999px;padding:16px 28px;font:700 17px Inter;cursor:pointer;width:100%}
+  /* top bar */
+  .top{position:sticky;top:28px;z-index:20;display:flex;align-items:center;gap:12px;padding:16px 4vw;background:linear-gradient(180deg,rgba(23,18,13,.95),rgba(23,18,13,0))}
+  .top img{height:24px;filter:invert(1) brightness(1.6)}
+  .top .fam{margin-right:auto;color:var(--soft);font-size:15px;padding-left:12px;border-left:1px solid #4a3a2a}
+  .chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--ink);border-radius:999px;padding:10px 16px;font:600 15px Inter;cursor:pointer}
+  .chip.g{background:var(--gold);color:#1b140d;border:0}
+  /* hero */
+  .hero{position:relative;height:min(76vh,680px);margin-top:-70px;overflow:hidden}
+  .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,18,13,.92) 0,rgba(23,18,13,.4) 45%,rgba(23,18,13,0) 70%),linear-gradient(0deg,var(--bg) 0,rgba(23,18,13,0) 30%)}
+  .hero .in{position:absolute;z-index:2;left:4vw;bottom:14%;max-width:560px}
+  .eyebrow{color:var(--gold);font:600 13px Inter;letter-spacing:.16em;text-transform:uppercase}
+  .hero h1{font:500 clamp(40px,6vw,72px)/1.02 "Cormorant Garamond",serif;margin:10px 0 12px}
+  .hero p{color:#e3d7c5;font-size:18px;margin:0 0 22px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .play{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#111;border:0;border-radius:10px;padding:15px 26px;font:700 18px Inter;cursor:pointer}
+  .ghost{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:15px 22px;font:600 17px Inter;cursor:pointer}
+  /* rows */
+  main{padding:0 0 40px;position:relative;z-index:3;margin-top:-30px}
+  .row{margin:0 0 34px}
+  .row h2{font:600 21px Inter;margin:0 4vw 12px}
+  .rail{display:flex;gap:14px;overflow-x:auto;padding:4px 4vw 12px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+  .tile{flex:0 0 clamp(250px,26vw,340px);scroll-snap-align:start;cursor:pointer}
+  .tile .pic{aspect-ratio:16/9;border-radius:10px;background:#333 center/cover;position:relative;overflow:hidden;transition:transform .2s, box-shadow .2s}
+  .tile:hover .pic{transform:scale(1.04);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .tile .pic .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--gold)}
+  .tile h3{font:600 16px/1.3 Inter;margin:10px 0 2px}
+  .tile span{color:var(--soft);font-size:14px}
+  .tile.tall{flex-basis:170px}.tile.tall .pic{aspect-ratio:9/16}
+  .panel{margin:10px 4vw 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .panel div{background:var(--card);border-radius:16px;padding:22px;border:1px solid #33281e}
+  .panel h3{font:500 25px/1.2 "Cormorant Garamond",serif;margin:0 0 6px}
+  .panel p{color:var(--soft);margin:0 0 14px;font-size:15px}
+  .acct{margin:28px 4vw 0;color:var(--soft);font-size:15px;border-top:1px solid #33281e;padding-top:18px}
+  /* player */
+  .pl{position:fixed;inset:0;background:#000;z-index:9500;display:none}
+  .pl.on{display:block}
+  .pl .box{position:absolute;inset:0}
+  .pl .box video,.pl .box iframe{width:100%;height:100%;background:#000;border:0}
+  .pl .x{position:absolute;top:18px;left:18px;z-index:3;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 16px Inter;cursor:pointer}
+  .pl .tools{position:absolute;top:18px;right:18px;z-index:3;display:flex;gap:10px}
+  .upnext{position:absolute;right:24px;bottom:90px;z-index:4;background:rgba(23,18,13,.94);border:1px solid #4a3a2a;border-radius:14px;padding:14px;display:none;gap:14px;align-items:center;max-width:420px}
+  .upnext.on{display:flex}
+  .upnext .pic{width:140px;aspect-ratio:16/9;border-radius:8px;background:#333 center/cover;flex:none}
+  .upnext b{display:block;font-size:16px}
+  .upnext small{color:var(--soft)}
+  @media (max-width:760px){.panel{grid-template-columns:1fr}.top .fam{display:none}.hero{height:70vh}.hero:after{background:linear-gradient(0deg,var(--bg) 5%,rgba(23,18,13,.3) 60%)}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <div class="box">
+    <img src="/assets/legacyworks-logo.svg" alt="Legacy Works" />
+    <h1>The Sample Family Library</h1>
+    <p>Grandma Sherry's stories, kept for the whole family.</p>
+    <form id="pinForm"><div class="pin">
+      <input inputmode="numeric" maxlength="1" aria-label="Digit 1" /><input inputmode="numeric" maxlength="1" aria-label="Digit 2" /><input inputmode="numeric" maxlength="1" aria-label="Digit 3" /><input inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+    </div>
+    <button class="gold" type="submit">Open our stories</button></form>
+    <p class="hint">Test site: the family code is <strong>2468</strong>. In the real version, a text link opens the library with no code at all.</p>
+  </div>
+</div>
+
+<div class="top">
+  <img src="/assets/legacyworks-logo.svg" alt="Legacy Works" />
+  <span class="fam">The Sample Family</span>
+  <button class="chip" onclick="LW.referral()">Give 50% off</button>
+  <button class="chip g" onclick="LW.invite()">Invite family</button>
+</div>
+
+<section class="hero">
+  <video id="heroVid" muted loop playsinline autoplay preload="metadata"></video>
+  <div class="in">
+    <div class="eyebrow">Grandma Sherry · Childhood</div>
+    <h1 id="heroT"></h1>
+    <p id="heroP"></p>
+    <div class="btns"><button class="play" id="heroPlay">▶ Play</button><button class="ghost" id="heroShare">Share</button></div>
+  </div>
+</section>
+
+<main>
+  <div class="row"><h2>Continue watching</h2><div class="rail" id="r0"></div></div>
+  <div class="row"><h2>Childhood</h2><div class="rail" id="r1"></div></div>
+  <div class="row"><h2>Love and family</h2><div class="rail" id="r2"></div></div>
+  <div class="row"><h2>Ready for Instagram and Facebook</h2><div class="rail" id="r3"></div></div>
+
+  <div class="panel">
+    <div><h3>Record more stories</h3><p>Returning families get another 30-minute session at 50% off.</p><button class="lw-btn" onclick="LW.reorder()">Book a session</button></div>
+    <div><h3>Bring everyone in</h3><p>Send the kids and grandkids a link. One tap and they're watching.</p><button class="lw-btn alt" onclick="LW.invite()">Invite family</button></div>
+    <div><h3>Your friends get 50% off</h3><p>Share code SHERRY50 with as many friends as you like.</p><button class="lw-btn alt" onclick="LW.referral()">Share my code</button></div>
+  </div>
+  <p class="acct">Full Life Story plan · Hosting is free until <span id="freeUntil"></span>, then about $4.99 a month. Download any story anytime from its Share button.</p>
+</main>
+
+<div class="pl" id="pl">
+  <button class="x" id="plX">‹ Back to library</button>
+  <div class="tools"><button class="chip" id="plDl">Download</button><button class="chip" id="plSh">Share</button></div>
+  <div class="box" id="plBox"></div>
+  <div class="upnext" id="up"><div class="pic" id="upPic"></div><div><small>Up next in <span id="upN">5</span></small><b id="upT"></b><button class="chip" id="upGo" style="margin-top:8px">Play now</button></div></div>
+</div>
+
+<script src="../common.js"></script>
+<script>
+LW.demoBar();
+var S = LW.stories, C = LW.clips;
+document.getElementById("freeUntil").textContent = LW.family.freeUntil;
+
+// family code gate (remembered on this device)
+var gate = document.getElementById("gate");
+if (localStorage.getItem("lwFamilyOk") === "1") gate.remove();
+var pins = gate ? gate.querySelectorAll(".pin input") : [];
+pins.forEach && pins.forEach(function(inp, i){
+  inp.addEventListener("input", function(){ inp.value = inp.value.replace(/\D/g,""); if (inp.value && pins[i+1]) pins[i+1].focus(); });
+  inp.addEventListener("keydown", function(e){ if (e.key === "Backspace" && !inp.value && pins[i-1]) pins[i-1].focus(); });
+});
+if (pins[0]) pins[0].focus();
+var pf = document.getElementById("pinForm");
+if (pf) pf.onsubmit = function(e){ e.preventDefault();
+  var v = Array.prototype.map.call(pins, function(p){ return p.value; }).join("");
+  if (v === LW.family.familyPin) { localStorage.setItem("lwFamilyOk","1"); gate.remove(); document.getElementById("heroVid").play(); }
+  else { LW.toast("That code didn't match. Try 2468 on this test site."); pins.forEach(function(p){p.value="";}); pins[0].focus(); }
+};
+
+// hero
+var feat = S[0];
+var hv = document.getElementById("heroVid"); hv.src = feat.src; hv.poster = feat.poster;
+document.getElementById("heroT").textContent = feat.title;
+document.getElementById("heroP").textContent = feat.blurb;
+document.getElementById("heroPlay").onclick = function(){ playList(queue, 0); };
+document.getElementById("heroShare").onclick = function(){ LW.shareVideo(feat.clip, feat.title); };
+
+// rows
+var queue = S.slice();
+function tile(item, list, idx, tall, progress){
+  var t = document.createElement("div"); t.className = "tile" + (tall ? " tall" : "");
+  t.innerHTML = '<div class="pic" style="background-image:url(' + item.poster + ')">' + (progress ? '<div class="bar" style="width:' + progress + '%"></div>' : '') + '</div><h3>' + item.title + '</h3><span>' + (item.teller || "Short clip") + (item.mins ? " · " + item.mins : "") + '</span>';
+  t.onclick = function(){ if (tall) LW.shareVideo(item.src, item.title); else playList(list, idx); };
+  return t;
+}
+var r0 = document.getElementById("r0"); [S[0], S[2]].forEach(function(s,i){ r0.appendChild(tile(s, [S[0], S[2]], i, false, i ? 30 : 65)); });
+var kids = S.filter(function(s){return s.chapter==="Childhood";}); kids.forEach(function(s,i){ document.getElementById("r1").appendChild(tile(s, kids, i)); });
+var love = S.filter(function(s){return s.chapter==="Love and family";}); love.forEach(function(s,i){ document.getElementById("r2").appendChild(tile(s, love, i)); });
+C.forEach(function(c,i){ document.getElementById("r3").appendChild(tile({title:c.title,poster:c.poster,src:c.src,teller:"Tap to share"}, C, i, true)); });
+
+// player with "up next"
+var pl = document.getElementById("pl"), box = document.getElementById("plBox"), up = document.getElementById("up");
+var cur = null, list = [], idx = 0, timer = null;
+function playList(l, i){
+  list = l; idx = i; hv.pause(); pl.classList.add("on"); document.body.style.overflow = "hidden";
+  up.classList.remove("on"); clearInterval(timer);
+  if (cur) cur.destroy();
+  cur = LW.player(box, list[idx], { autoplay: true, onEnd: showNext });
+}
+function showNext(){
+  var n = list[idx + 1] || S.filter(function(s){ return list.indexOf(s) < 0; })[0];
+  if (!n) return;
+  if (list.indexOf(n) < 0) list = list.concat([n]);
+  document.getElementById("upPic").style.backgroundImage = "url(" + n.poster + ")";
+  document.getElementById("upT").textContent = n.title;
+  var k = 5; document.getElementById("upN").textContent = k; up.classList.add("on");
+  timer = setInterval(function(){ k--; document.getElementById("upN").textContent = k; if (k <= 0) { clearInterval(timer); playList(list, list.indexOf(n)); } }, 1000);
+  document.getElementById("upGo").onclick = function(){ clearInterval(timer); playList(list, list.indexOf(n)); };
+}
+document.getElementById("plX").onclick = function(){ clearInterval(timer); if (cur) cur.destroy(); pl.classList.remove("on"); up.classList.remove("on"); document.body.style.overflow = ""; hv.play(); };
+document.getElementById("plDl").onclick = function(){ var it = list[idx]; if (it.type === "file") { LW.downloadFile(it.src, it.title + ".mp4"); LW.toast("Downloading " + it.title); } else LW.toast("Test site: this sample plays from YouTube. In the real version every story downloads."); };
+document.getElementById("plSh").onclick = function(){ var it = list[idx]; if (it.clip) LW.shareVideo(it.clip, it.title); else LW.shareLink(location.href, it.title); };
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && pl.classList.contains("on")) document.getElementById("plX").click(); });
+</script>
+</body>
+</html>
