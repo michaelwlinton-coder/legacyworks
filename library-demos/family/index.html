@@ -144,11 +144,7 @@
       <button id="vT" aria-pressed="true">Theater</button>
       <button id="vL" aria-pressed="false">Timeline</button>
     </div>
-    <div class="seg" role="group" aria-label="Who is telling">
-      <button data-w="all" aria-pressed="true">Everyone</button>
-      <button data-w="Rich" aria-pressed="false">Rich</button>
-      <button data-w="Vicki" aria-pressed="false">Vicki</button>
-    </div>
+    <div class="seg" role="group" aria-label="Who is telling" id="whoSeg"></div>
     <button class="act" onclick="LW.invite()">Invite family</button>
     <button class="act g" onclick="LW.reorder()">Add stories</button>
   </div>
@@ -215,6 +211,7 @@ function start(data) {
   $("heroBg").style.backgroundImage = "url(" + thumbUrl(feat.id) + ")";
   $("heroPlay").onclick = () => play(all.indexOf(feat));
   $("heroAll").onclick = () => play(0);
+  whoButtons();
   setView(location.hash === "#timeline" ? "timeline" : (localStorage.getItem("lwView") || "theater"));
   render();
 }
@@ -254,11 +251,15 @@ function setView(v) {
 }
 $("vT").onclick = () => setView("theater");
 $("vL").onclick = () => setView("timeline");
-document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
-  who = b.dataset.w;
-  document.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-pressed", x === b));
-  render();
-});
+function whoButtons() {
+  const people = [...new Set(all.flatMap(s => s.by.split(" and ")))];
+  $("whoSeg").innerHTML = ['<button data-w="all" aria-pressed="true">Everyone</button>'].concat(people.map(p => '<button data-w="' + esc(p) + '" aria-pressed="false">' + esc(p) + '</button>')).join("");
+  document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
+    who = b.dataset.w;
+    document.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    render();
+  });
+}
 
 // player
 let cur = -1;
