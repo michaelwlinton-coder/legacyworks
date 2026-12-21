@@ -145,10 +145,12 @@
       <div>
         <span class="lw-signup-label">Stay close to the work</span>
         <p class="lw-signup-copy">A quiet letter, now and then, on capturing a life well, and the families we&rsquo;ve helped remember theirs. No noise.</p>
-        <!-- TODO: wire this form to an email provider (Mailchimp / ConvertKit). Currently does nothing. -->
-        <form class="lw-signup-form" onsubmit="return false;">
+        <!-- Posts to the site's Formspree form (delivers to hello@legacyworks.us), the same one the contact and Christmas pages use. -->
+        <form class="lw-signup-form" action="https://formspree.io/f/xrpqqbvq" method="post">
+          <input type="hidden" name="_subject" value="Newsletter signup (website)" />
+          <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label>Leave this empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
           <div class="lw-input-row">
-            <input type="email" placeholder="Your email address" aria-label="Email address" />
+            <input type="email" name="email" required autocomplete="email" placeholder="Your email address" aria-label="Email address" />
             <button type="submit">Subscribe</button>
           </div>
           <p class="lw-signup-fine">We send rarely and never share your email. Unsubscribe anytime.</p>
