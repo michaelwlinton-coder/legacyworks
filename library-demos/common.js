@@ -194,8 +194,8 @@ window.LW = (function () {
       var holder = document.createElement("div"); box.appendChild(holder);
       loadYT().then(function () {
         var p = new YT.Player(holder, {
-          host: "https://www.youtube-nocookie.com", videoId: item.yt, width: "100%", height: "100%",
-          playerVars: { rel: 0, playsinline: 1, autoplay: opts.autoplay ? 1 : 0, controls: opts.controls === false ? 0 : 1, iv_load_policy: 3, cc_load_policy: 0, disablekb: 0 },
+          videoId: item.yt, width: "100%", height: "100%",
+          playerVars: { rel: 0, playsinline: 1, origin: location.origin, enablejsapi: 1, autoplay: opts.autoplay ? 1 : 0, controls: opts.controls === false ? 0 : 1, iv_load_policy: 3, cc_load_policy: 0, disablekb: 0 },
           events: { onStateChange: function (e) { if (e.data === 0 && opts.onEnd) opts.onEnd(); if (opts.onState) opts.onState(e.data); } }
         });
         api.play = function () { p.playVideo && p.playVideo(); };

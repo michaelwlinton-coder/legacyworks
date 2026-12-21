@@ -16,7 +16,7 @@
   /* sign in */
   .gate{position:fixed;inset:28px 0 0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at top,#3a2b1c,#120d09 70%);padding:20px}
   .gate .box{max-width:440px;width:100%;text-align:center}
-  .gate img{height:30px;filter:invert(1) brightness(1.6);opacity:.9}
+  .gate img{height:30px;filter:brightness(0) invert(1);opacity:.9}
   .gate h1{font:500 44px/1.1 "Cormorant Garamond",serif;margin:24px 0 8px}
   .gate p{color:var(--soft);margin:0 0 22px}
   .pin{display:flex;gap:12px;justify-content:center;margin-bottom:18px}
@@ -25,7 +25,7 @@
   .gold{background:var(--gold);color:#1b140d;border:0;border-radius:999px;padding:16px 28px;font:700 17px Inter;cursor:pointer;width:100%}
   /* top bar */
   .top{position:sticky;top:28px;z-index:20;display:flex;align-items:center;gap:12px;padding:16px 4vw;background:linear-gradient(180deg,rgba(23,18,13,.95),rgba(23,18,13,0))}
-  .top img{height:24px;filter:invert(1) brightness(1.6)}
+  .top img{height:24px;filter:brightness(0) invert(1)}
   .top .fam{margin-right:auto;color:var(--soft);font-size:15px;padding-left:12px;border-left:1px solid #4a3a2a}
   .chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--ink);border-radius:999px;padding:10px 16px;font:600 15px Inter;cursor:pointer}
   .chip.g{background:var(--gold);color:#1b140d;border:0}
@@ -136,7 +136,7 @@ var gate = document.getElementById("gate");
 if (localStorage.getItem("lwFamilyOk") === "1") gate.remove();
 var pins = gate ? gate.querySelectorAll(".pin input") : [];
 pins.forEach && pins.forEach(function(inp, i){
-  inp.addEventListener("input", function(){ inp.value = inp.value.replace(/\D/g,""); if (inp.value && pins[i+1]) pins[i+1].focus(); });
+  inp.addEventListener("input", function(){ inp.value = inp.value.replace(/\D/g,""); if (inp.value && pins[i+1]) pins[i+1].focus(); if (inp.value && i === pins.length - 1) pf.requestSubmit(); });
   inp.addEventListener("keydown", function(e){ if (e.key === "Backspace" && !inp.value && pins[i-1]) pins[i-1].focus(); });
 });
 if (pins[0]) pins[0].focus();
