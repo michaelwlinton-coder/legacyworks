@@ -114,6 +114,9 @@
   .deliver-card p{font-size:.9rem;color:var(--muted);line-height:1.6}
   .deliver-worth{display:block;margin-top:.6rem;font-family:var(--display);font-style:italic;font-size:.95rem;color:var(--gold-deep)}
 
+  /* Three sample clips in one row (the empty fourth slot was removed) */
+  .hero-samples-grid.rs-samples{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:720px){.hero-samples-grid.rs-samples{grid-template-columns:1fr}}
   /* ---- TESTIMONIALS (placeholder) ---- */
   .proof{background:var(--cream-soft)}
   .proof-grid{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
@@ -509,7 +512,6 @@
         <figure class="sample-video"><div class="sample-video-frame lw-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/9xBi2ECeZ5g" title="Interview 01, Short 2 — LegacyWorks sample" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div><figcaption>Interview 01 · Short 2</figcaption></figure>
         <figure class="sample-video"><div class="sample-video-frame lw-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/lY9btWi7oAs" title="Interview 02, Short 2 — LegacyWorks sample" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div><figcaption>Interview 02 · Short 2</figcaption></figure>
         <figure class="sample-video"><div class="sample-video-frame lw-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/kw6gJSOC7Lo" title="Interview 03, Short 1 — LegacyWorks sample" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div><figcaption>Interview 03 · Short 1</figcaption></figure>
-        <figure class="sample-video"><div class="sample-video-frame lw-video-frame"><div class="video-placeholder" role="img" aria-label="Interview 04, Short 2 video coming soon"><span>Interview 04 · Short 2</span></div></div><figcaption>Interview 04 · Short 2 · video coming soon</figcaption></figure>
       </div>
 
       <p class="rs-foot">Every family&rsquo;s story is different. Yours will be entirely its own.</p>
