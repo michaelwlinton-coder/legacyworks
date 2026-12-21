@@ -1,0 +1,8 @@
+# Local settings and secrets: never commit or deploy these.
+.env
+.env.*
+.dev.vars
+.wrangler/
+.claude/
+.vscode/
+node_modules/
