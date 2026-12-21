@@ -301,7 +301,6 @@
       <button id="vE" aria-pressed="false">Everything</button>
     </div>
     <div class="seg" role="group" aria-label="Who is telling" id="whoSeg"></div>
-    <button class="act" onclick="LW.invite()">Invite family</button>
     <button class="act aa" id="aa" aria-pressed="false" aria-label="Bigger text" title="Bigger text">Aa</button>
     <button class="act g" onclick="LW.reorder()">Add stories</button>
   </div>
@@ -565,7 +564,7 @@ const tileHtml = s => '<button class="tile" data-i="' + all.indexOf(s) + '" aria
 function albums() {
   const list = D.chapters.map((ch, ci) => ({ name: ch.name, items: ch.stories.filter(shown) }));
   const xmas = all.filter(shown).filter(s => /christmas/i.test(s.t + " " + (s.tx || "")));
-  if (xmas.length) list.unshift({ name: "Christmas", items: xmas });
+  if (xmas.length >= 3) list.unshift({ name: "Christmas", items: xmas });
   return list.filter(a => a.items.length);
 }
 function albumHtml(a, i) { return '<button class="album" data-album="' + i + '"><div class="stack"><i data-bg="' + all.indexOf(a.items[0]) + '"></i><i data-bg="' + all.indexOf(a.items[Math.min(1, a.items.length - 1)]) + '"></i><i data-bg="' + all.indexOf(a.items[Math.min(2, a.items.length - 1)]) + '"></i></div><b>' + esc(a.name) + '</b><span>' + a.items.length + ' stories · Play as a slideshow</span></button>'; }
@@ -590,7 +589,7 @@ function renderPerson() {
     '<div class="psec"><h2>Home movies, photos and letters</h2><div class="grid">' + slotHtml("Home movies of " + p, "Film and tapes where " + p + " shows up.") + slotHtml("Photos of " + p, "Scanned prints and slides, sorted by year.") + '</div></div>' +
     '<div class="psec"><h2>Share outside the family</h2><p style="opacity:.8;margin:-6px 0 16px">Nothing here is public yet. These show how ' + esc(p) + "'s stories could reach relatives on FamilySearch and Ancestry.</p><div class=\"share\">" +
       '<div><h3>Tribute page</h3><p>A short public page: three favorite stories and a button to ask for the full library.</p><button class="sbtn" id="shTrib">Preview it</button><p class="note">Turned off. The family chooses what goes on it.</p></div>' +
-      '<div><h3>FamilySearch source</h3><p>Paste this into "Add a source with a web page" on ' + esc(p) + "'s FamilySearch page.</p><pre id=\"fsTxt\">Title: " + esc(full) + ' in his or her own words\nWeb page: legacyworks.studio/tribute/' + esc(slug(full)) + '\nCitation: ' + mine.length + ' recorded life stories, Legacy Works, 2026.</pre><button class="sbtn" id="shCopy">Copy</button><p class="note">The web page works once the tribute page is turned on.</p></div>' +
+      '<div><h3>FamilySearch source</h3><p>Paste this into "Add a source with a web page" on ' + esc(p) + "'s FamilySearch page.</p><pre id=\"fsTxt\">Title: " + esc(full) + ", in " + esc(p) + "'s own words" + '\nWeb page: legacyworks.studio/tribute/' + esc(slug(full)) + '\nCitation: ' + mine.length + ' recorded life stories, Legacy Works, 2026.</pre><button class="sbtn" id="shCopy">Copy</button><p class="note">The web page works once the tribute page is turned on.</p></div>' +
       '<div><h3>FamilySearch pack</h3><p>For each story: the voice as an audio clip, the painted scene as a photo, and the words as a written story. Each stays under FamilySearch\'s 15 MB limit.</p><p class="note">Audio clips and story text get made on your PC next.</p></div>' +
       '<div><h3>Ancestry story card</h3><p>A picture for ' + esc(p) + "'s Ancestry gallery, with the tribute link in its description.</p><canvas id=\"shCard\" width=\"1200\" height=\"675\"></canvas><button class=\"sbtn\" id=\"shDl\">Download card</button></div>" +
       '<div><h3>QR code</h3><p>For programs, reunion books and the back of framed prints.</p><div class="qr" id="shQr"></div><p class="note">Points to the tribute page address, which works once it is turned on.</p></div>' +
@@ -601,6 +600,7 @@ function renderPerson() {
   $("ppShow").onclick = () => slideshow(mine);
   $("shTrib").onclick = () => tribute(p);
   $("shCopy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText($("fsTxt").textContent).then(() => { $("shCopy").textContent = "Copied"; }, () => {}); };
+  wireExtras($("pp")); dressThumbs($("pp"));
   storyCard(p, mine);
   qr("https://legacyworks.studio/tribute/" + slug(full));
 }
