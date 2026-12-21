@@ -1,0 +1,3 @@
+# Keep the lead-capture tool's files out of search engines on the main site.
+/legacyworks-capture/*
+  X-Robots-Tag: noindex, nofollow

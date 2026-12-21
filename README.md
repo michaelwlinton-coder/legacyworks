@@ -4,7 +4,7 @@ The source for [legacyworks.studio](https://legacyworks.studio) — a life-story
 
 ## New to the team?
 
-Start with **[`01-handoff-doc.md`](./01-handoff-doc.md)** — it covers the mission, the three product tiers, everything currently built, and what's still outstanding. Read it before anything else.
+The old handoff doc (`01-handoff-doc.md`) was taken off the public site; find it in the git history on `main`. It covers the mission, the three product tiers, everything currently built, and what's still outstanding.
 
 ## What's in this repo
 
