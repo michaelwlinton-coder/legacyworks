@@ -188,9 +188,9 @@
 
   <section id="walk">
     <div class="wbg" id="wbg"><i></i><i></i></div>
-    <div class="intro"><h2>Walk through their lives</h2><p>Scroll down and the years roll by. Rich's path and Vicki's path run side by side until they meet, then continue as one. Hover a painting to see them tell it, or click to watch.</p></div>
+    <div class="intro"><h2>Walk through their lives</h2><p>Scroll down and the years roll by. Their two paths run side by side until they meet, then continue as one. Hover a painting to see them tell it, or click to watch.</p></div>
     <div class="wyear" aria-hidden="true"><b id="wyB">1943</b><small id="wyS"></small></div>
-    <div class="lane"><span>Rich's path</span><span>Vicki's path</span></div>
+    <div class="lane"><span></span><span></span></div>
     <div class="road" id="road"><div class="spine"><i id="spineI"></i></div></div>
   </section>
 
@@ -288,24 +288,27 @@ function start(data) {
 // ===== Idea 1: walk =====
 const ERAS = [
   [0, 1949, "Before them", "Where their parents' stories begin"],
-  [1950, 1959, "The 1950s", "Growing up in Nephi and Fallon"],
+  [1950, 1959, "The 1950s", "Growing up"],
   [1960, 1969, "The 1960s", "School, faith and first callings"],
-  [1970, 1979, "The 1970s", "Missions, the Army and a wedding"],
-  [1980, 1989, "The 1980s", "Raising a family in Sandy"],
-  [1990, 1999, "The 1990s", "Valcom, Desert Storm and service"],
+  [1970, 1979, "The 1970s", "Starting out together"],
+  [1980, 1989, "The 1980s", "Raising a family"],
+  [1990, 1999, "The 1990s", "Work and service"],
   [2000, 2025, "The 2000s", "Grandchildren and new adventures"],
   [2026, 3000, "Today", "What they want you to remember"]];
+function eraPlaces(e) { const c = {}; all.filter(s => eraOf(s.yr) === e && s.yr < 2026).forEach(s => { const n = place(s).split(",")[0]; c[n] = (c[n] || 0) + 1; }); const t = Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 3); return t.length ? t.join(", ").replace(/, ([^,]*)$/, " and $1") : ""; }
 const eraOf = y => ERAS.find(e => y >= e[0] && y <= e[1]);
-const side = s => /Rich/.test(s.by) && /Vicki/.test(s.by) ? "B" : /Vicki/.test(s.by) ? "R" : "L";
+const side = s => { const nm = String(D.tellers || "").split(/ and /), a = s.by.includes(nm[0]), b = s.by.includes(nm[1]); return a && b ? "B" : b ? "R" : "L"; };
 function buildWalk() {
   const road = $("road"); let html = "", lastEra = null, met = false, alt = 0;
+  const meetAt = all.findIndex(s => /Anniversary/i.test(s.t)), nm = String(D.tellers || "").split(/ and /);
+  document.querySelectorAll(".lane span").forEach((x, k) => x.textContent = (nm[k] || "") + "'s path");
   all.forEach((s, i) => {
     const e = eraOf(s.yr);
-    if (!met && s.yr >= 1973 && /Anniversary/.test(s.t)) {
+    if (!met && i === meetAt) {
       met = true;
-      html += '<div class="meet" data-yr="1973" data-lbl="August 1973 · Salt Lake Temple"><svg viewBox="0 0 520 220" aria-hidden="true"><path d="M20 10 C 120 10, 200 60, 260 150" stroke="#9cc0e6"/><path d="M500 10 C 400 10, 320 60, 260 150" stroke="#e7a6a6"/><path d="M260 150 L 260 215" stroke="#d8b47a"/><g class="ring"><circle cx="248" cy="150" r="16" fill="none" stroke="#d8b47a" stroke-width="4"/><circle cx="272" cy="150" r="16" fill="none" stroke="#d8b47a" stroke-width="4"/></g></svg><h3>Their paths meet</h3><p>Married in the Salt Lake Temple, August 1973</p></div>';
+      html += '<div class="meet" data-yr="' + s.yr + '" data-lbl="' + esc(place(s)) + '"><svg viewBox="0 0 520 220" aria-hidden="true"><path d="M20 10 C 120 10, 200 60, 260 150" stroke="#9cc0e6"/><path d="M500 10 C 400 10, 320 60, 260 150" stroke="#e7a6a6"/><path d="M260 150 L 260 215" stroke="#d8b47a"/><g class="ring"><circle cx="248" cy="150" r="16" fill="none" stroke="#d8b47a" stroke-width="4"/><circle cx="272" cy="150" r="16" fill="none" stroke="#d8b47a" stroke-width="4"/></g></svg><h3>Their paths meet</h3><p>Married in ' + s.yr + '</p></div>';
     }
-    if (e !== lastEra) { lastEra = e; html += '<div class="dec"><h3>' + e[2] + '</h3><p>' + e[3] + '</p></div>'; }
+    if (e !== lastEra) { lastEra = e; const ep = eraPlaces(e); html += '<div class="dec"><h3>' + e[2] + '</h3><p>' + e[3] + (ep ? ' · ' + esc(ep) : '') + '</p></div>'; }
     let sd = side(s); if (met || sd === "B") sd = (alt++ % 2) ? "R" : "L";
     html += '<div class="node ' + sd + '" data-i="' + i + '" data-yr="' + s.yr + '" data-lbl="' + esc(place(s)) + '"><button class="wc"><div class="pic"></div><div class="meta"><span class="when">' + esc(when(s)) + '</span><span class="t">' + esc(s.t) + '</span><span class="by">Told by ' + esc(s.by) + ' · ' + esc(s.len) + '</span></div></button></div>';
   });
