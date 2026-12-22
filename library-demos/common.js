@@ -235,7 +235,7 @@ window.LW = (function () {
   }
   function preview(thumb, item, trigger) {
     if (!thumb || !item || !item.preview) return;
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.LW_MOTION && window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     pvStyle(); trigger = trigger || thumb;
     if (getComputedStyle(thumb).position === "static") thumb.style.position = "relative";
     thumb.classList.add("lw-pv-host");
@@ -260,7 +260,7 @@ window.LW = (function () {
     }
     function stop() { want = false; if (v) { v.pause(); v.remove(); v = null; } }
     trigger._lwPvStop = stop;
-    var hover = window.matchMedia && matchMedia("(hover: hover)").matches;
+    var hover = window.matchMedia && (matchMedia("(hover: hover)").matches || matchMedia("(any-hover: hover)").matches || matchMedia("(any-pointer: fine)").matches);
     if (hover) {
       var hv = null;
       trigger.addEventListener("mouseenter", function () { clearTimeout(hv); hv = setTimeout(start, 350); });
