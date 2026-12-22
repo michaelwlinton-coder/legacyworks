@@ -54,8 +54,9 @@
   .wbg i{position:absolute;inset:-60px;background:center/cover no-repeat;filter:blur(40px) brightness(.32) saturate(1.2);opacity:0;transition:opacity 1.2s}
   .wbg i.on{opacity:1}
   .wyear{position:sticky;top:96px;z-index:5;height:0;pointer-events:none}
-  .wyear b{position:absolute;left:4vw;top:0;font:500 clamp(54px,7vw,110px)/1 "Cormorant Garamond",serif;color:rgba(246,239,228,.92);text-shadow:0 4px 30px rgba(0,0,0,.6);transition:opacity .3s}
-  .wyear small{position:absolute;left:4vw;top:clamp(62px,7.6vw,118px);font:600 14px Inter;color:var(--gold);letter-spacing:.04em;white-space:nowrap}
+  .wyear .yp{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:baseline;gap:12px;padding:8px 22px;border-radius:999px;background:rgba(23,18,13,.82);backdrop-filter:blur(8px);border:1px solid rgba(216,180,122,.35);box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap}
+  .wyear b{font:500 40px/1 "Cormorant Garamond",serif;color:#fff8ee}
+  .wyear small{font:600 14px Inter;color:var(--gold);letter-spacing:.03em}
   .road{position:relative;max-width:1200px;margin:0 auto;padding:40px 4vw 140px}
   .spine{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:rgba(255,255,255,.12);border-radius:3px}
   .spine i{position:absolute;left:0;top:0;width:100%;height:0;background:linear-gradient(var(--gold),#f1d9a8);border-radius:3px;box-shadow:0 0 18px rgba(216,180,122,.6)}
@@ -72,7 +73,7 @@
   .wc{display:block;width:100%;text-align:left;border:0;padding:0;background:#241b13;color:inherit;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .35s,box-shadow .35s}
   .wc:hover{transform:translateY(-4px);box-shadow:0 26px 60px rgba(0,0,0,.55)}
   .wc .pic{position:relative;aspect-ratio:16/9;background:#2a2018;overflow:hidden}
-  .wc .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.2);transform-origin:50% 8%}
+  .wc .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.14);transform-origin:50% 55%}
   .wc .pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
   .wc .pic video.on{opacity:1}
   .wc .meta{padding:14px 16px 16px}
@@ -91,7 +92,7 @@
   .lane span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08)}
   @media (max-width:760px){
     .spine{left:22px}.node,.node.L,.node.R{width:auto;margin-left:52px;margin-right:0}.node.L:before,.node.R:before{left:-38px;right:auto}
-    .wyear b{left:auto;right:4vw;font-size:44px}.wyear small{left:auto;right:4vw;top:50px}.lane{display:none}
+    .wyear b{font-size:30px}.wyear .yp{padding:6px 16px}.lane{display:none}
   }
 
   /* ===== Idea 2: places ===== */
@@ -104,7 +105,7 @@
   .mside .sub{color:var(--gold);font:600 13px Inter;margin-bottom:14px}
   .mside .it{display:flex;gap:12px;align-items:center;width:100%;border:0;background:rgba(255,255,255,.06);color:inherit;text-align:left;border-radius:10px;padding:8px;margin:0 0 8px}
   .mside .it:hover{background:rgba(255,255,255,.12)}
-  .mside .it .th{flex:0 0 96px;aspect-ratio:16/9;border-radius:6px;background:#2a2018 center/cover}
+  .mside .it .th{flex:0 0 96px;aspect-ratio:16/9;border-radius:6px;background:#2a2018 50% 55%/118% auto no-repeat}
   .mside .it b{display:block;font:500 19px/1.15 "Cormorant Garamond",serif}
   .mside .it small{color:#cdbfa9;font-size:13px}
   .mctl{position:absolute;left:16px;bottom:16px;z-index:500;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -118,7 +119,7 @@
   .leaflet-tooltip.ptip:before{display:none}
   .pop{position:absolute;left:50%;top:18px;transform:translateX(-50%) translateY(-20px);z-index:600;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;width:min(420px,80%);background:rgba(23,18,13,.94);border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
   .pop.on{opacity:1;transform:translateX(-50%)}
-  .pop .ph{aspect-ratio:16/9;background:#2a2018 center/cover}
+  .pop .ph{aspect-ratio:16/9;background:#2a2018 50% 55%/116% auto no-repeat}
   .pop div{padding:10px 14px 12px}
   .pop small{color:var(--gold);font:600 13px Inter}
   .pop b{display:block;font:500 22px/1.15 "Cormorant Garamond",serif}
@@ -189,7 +190,7 @@
   <section id="walk">
     <div class="wbg" id="wbg"><i></i><i></i></div>
     <div class="intro"><h2>Walk through their lives</h2><p>Scroll down and the years roll by. Their two paths run side by side until they meet, then continue as one. Hover a painting to see them tell it, or click to watch.</p></div>
-    <div class="wyear" aria-hidden="true"><b id="wyB">1943</b><small id="wyS"></small></div>
+    <div class="wyear" aria-hidden="true"><div class="yp"><b id="wyB">1943</b><small id="wyS"></small></div></div>
     <div class="lane"><span></span><span></span></div>
     <div class="road" id="road"><div class="spine"><i id="spineI"></i></div></div>
   </section>
