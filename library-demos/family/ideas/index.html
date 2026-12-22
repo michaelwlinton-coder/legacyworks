@@ -97,7 +97,7 @@
 
   /* ===== Idea 2: places ===== */
   #places{position:relative}
-  .mapwrap{position:relative;height:calc(100vh - 230px);min-height:480px;margin:10px 4vw 30px;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .mapwrap{position:relative;height:calc(100vh - 270px);min-height:460px;margin:10px 4vw 30px;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
   #map{position:absolute;inset:0;background:#b9cfd0}
   .mside{position:absolute;right:16px;top:16px;bottom:16px;width:min(360px,44%);z-index:500;background:rgba(23,18,13,.92);backdrop-filter:blur(6px);border-radius:14px;padding:18px;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
   .mside h3{font:500 30px/1.1 "Cormorant Garamond",serif;margin:0 0 2px}
@@ -355,7 +355,7 @@ function initMap() {
     m.on("click", () => { stopJourney(); showPlace(k); map.flyTo([p[1], p[2]], Math.max(map.getZoom(), 6), { duration: .8 }); });
     pins[k] = m; });
   const us = Object.keys(g).filter(k => D.places[k][2] < -60).map(k => [D.places[k][1], D.places[k][2]]);
-  map.fitBounds(us, { padding: [60, 60] });
+  map.fitBounds(us, { paddingTopLeft: [40, 40], paddingBottomRight: [innerWidth > 760 ? 400 : 40, 60] });
   showPlace("nep");
   $("mside").insertAdjacentHTML("afterbegin", "");
   setTimeout(() => map.invalidateSize(), 60);
