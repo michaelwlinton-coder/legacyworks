@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="referrer" content="no-referrer" />
+<title>Family Story Library | Legacy Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--gold:#d8b47a;--gold2:#8a6a3b}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font:400 17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;transition:background .3s,color .3s}
+  body.theater{background:#17120d;color:#f6efe4}
+  body.timeline{background:#f6efe2;color:#2b2219}
+  button{font:inherit;cursor:pointer}
+  .hide{display:none!important}
+  /* gate */
+  .gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#3a2b1c,#120d09 70%);color:#f6efe4}
+  .gate .box{max-width:460px;width:100%;text-align:center}
+  .gate img{height:28px;filter:brightness(0) invert(1);opacity:.9}
+  .gate h1{font:500 clamp(36px,7vw,50px)/1.08 "Cormorant Garamond",serif;margin:22px 0 8px}
+  .gate p{color:#c9bba6;margin:0 0 20px}
+  .gate input{width:100%;padding:16px 18px;border-radius:14px;border:1px solid #5a4632;background:#241c15;color:#fff;font:500 18px Inter;text-align:center;letter-spacing:.02em}
+  .gate .go{margin-top:12px;width:100%;background:var(--gold);color:#1b140d;border:0;border-radius:999px;padding:16px;font-weight:700;font-size:17px}
+  .gate label{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px;color:#c9bba6;font-size:15px}
+  .gate .small{font-size:14px;color:#a8977f;margin-top:20px}
+  .err{color:#ffb4a2;min-height:24px;margin-top:10px;font-size:15px}
+  /* top bar */
+  .top{position:sticky;top:28px;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 4vw;backdrop-filter:blur(8px)}
+  body.theater .top{background:rgba(23,18,13,.88)}
+  body.timeline .top{background:rgba(246,239,226,.92);border-bottom:1px solid #e2d4bb}
+  .top img{height:22px}
+  body.theater .top img{filter:brightness(0) invert(1)}
+  .fam{font:500 22px "Cormorant Garamond",serif;margin-right:auto}
+  .seg{display:inline-flex;border-radius:999px;padding:4px;gap:4px}
+  body.theater .seg{background:rgba(255,255,255,.1)}
+  body.timeline .seg{background:#e9dcc6}
+  .seg button{border:0;background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px;white-space:nowrap}
+  .seg button[aria-pressed=true]{background:var(--gold);color:#1b140d}
+  body.timeline .seg button[aria-pressed=true]{background:var(--gold2);color:#fff}
+  .act{border:0;border-radius:999px;padding:10px 16px;font-weight:600;font-size:15px;white-space:nowrap}
+  body.theater .act{background:rgba(255,255,255,.1);color:#f6efe4}
+  body.timeline .act{background:#efe6d6;color:#3b2f22}
+  .act.g{background:var(--gold);color:#1b140d}
+  body.timeline .act.g{background:var(--gold2);color:#fff}
+  /* shared tiles */
+  .thumb{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 80% 15%,rgba(255,255,255,.28),rgba(255,255,255,0) 45%),radial-gradient(circle at 10% 100%,rgba(0,0,0,.25),rgba(0,0,0,0) 55%),linear-gradient(135deg,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;padding:30px 16px 18px}
+  .thumb .ft{color:#fff;font:500 clamp(19px,2.2vw,24px)/1.15 "Cormorant Garamond",serif;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .thumb .cap{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0));color:#fff;font:600 15px/1.25 Inter}
+  .thumb .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .thumb.img{align-items:flex-end;justify-content:flex-start}
+  .thumb.img:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0) 55%);z-index:1;pointer-events:none}
+  .thumb.img .ft{text-align:left;z-index:2;font-size:clamp(20px,1.9vw,27px);line-height:1.15}
+  .thumb.img{padding:30px 16px 14px}
+  .thumb .who,.thumb .len{z-index:2}
+  .thumb .ph{z-index:0!important}.thumb .lw-pv{z-index:1!important}
+  .thumb .len{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font:600 14px Inter;padding:3px 7px;border-radius:6px}
+  .thumb .who{position:absolute;top:10px;left:10px;background:rgba(255,253,248,.92);color:#2b2219;font:600 14px Inter;padding:3px 8px;border-radius:999px}
+  /* theater */
+  .hero{position:relative;min-height:min(70vh,620px);display:flex;align-items:flex-end;overflow:hidden;background:#241c15}
+  .hero .bg{position:absolute;inset:0;background:radial-gradient(circle at 75% 30%,#c9a46b 0,#7a5a3a 35%,#241c15 75%)}
+  .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,18,13,.95) 0,rgba(23,18,13,.5) 50%,rgba(23,18,13,.1)),linear-gradient(0deg,#17120d 0,rgba(23,18,13,0) 40%)}
+  .hero .bg .layer{position:absolute;inset:0;background:#241c15 center/cover no-repeat;opacity:0;transition:opacity .9s ease}
+  .hero .bg .layer.on{opacity:1}
+  .hero .bg .layer .win{position:absolute;inset:0;overflow:hidden}
+  .hero .bg .layer .win img,.hero .bg .layer .win video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero .bg .layer .blur{display:none}
+  .hero .snd{display:none}
+  @media (min-width:980px){
+    .hero{min-height:min(72vh,640px)}
+    .hero .bg .layer .blur{display:block;position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(28px) brightness(.5) saturate(1.1)}
+    .hero .bg .layer .win{inset:auto;right:4vw;top:50%;transform:translateY(-50%);width:min(50vw,820px);aspect-ratio:16/9;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:3}
+    .hero:after{background:linear-gradient(90deg,rgba(23,18,13,.92) 0,rgba(23,18,13,.55) 42%,rgba(23,18,13,0) 62%),linear-gradient(0deg,#17120d 0,rgba(23,18,13,0) 30%)}
+    .hero .in{max-width:min(600px,40vw)}
+    .hero .snd{display:block;position:absolute;left:14px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font:600 13px Inter;padding:4px 10px;border-radius:999px}
+  }
+  .reel{display:flex;gap:6px;margin-top:22px}
+  .reel button{width:34px;height:22px;border:0;padding:0;cursor:pointer;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) center/100% 4px no-repeat}
+  .reel button[aria-current="true"]{background:linear-gradient(#d9b877,#d9b877) center/100% 4px no-repeat}
+  body.timeline .hero{min-height:min(56vh,500px)}
+  .hero{color:#f6efe4}
+  .hero h1{color:#fff8ee}
+  .hero p{color:#e9dfcf}
+  .hero .in{padding-top:56px}
+  .hero .in{position:relative;z-index:2;padding:0 4vw 9%;max-width:640px}
+  .eyebrow{color:var(--gold);font:600 14px Inter}
+  .hero h1{font:500 clamp(38px,6vw,68px)/1.04 "Cormorant Garamond",serif;margin:8px 0 12px}
+  .hero p{color:#e3d7c5;margin:0 0 22px;font-size:18px}
+  .playb{display:inline-flex;gap:10px;align-items:center;background:#fff;color:#111;border:0;border-radius:10px;padding:15px 26px;font-weight:700;font-size:18px}
+  .ghost{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:15px 22px;font-weight:600;font-size:17px;margin-left:8px}
+  .rows{padding:24px 0 30px}
+  .row{margin:0 0 42px}
+  .row h2{font:600 24px Inter;margin:0 4vw 10px;display:flex;gap:10px;align-items:baseline}
+  .row h2 small{font-weight:500;color:#a8977f;font-size:14px}
+  .rail{display:flex;gap:20px;scroll-behavior:smooth;scroll-padding-inline:4vw;overflow-x:auto;padding:4px 4vw 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+  .tile{flex:0 0 clamp(280px,36vw,520px);scroll-snap-align:start;border:0;background:none;color:inherit;text-align:left;padding:0}
+  .tile .thumb{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+  .tile:hover .thumb,.tile:focus-visible .thumb{transform:scale(1.03);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  /* timeline */
+  .tl{max-width:1100px;margin:0 auto;padding:30px 20px 40px;position:relative}
+  .tlhead{text-align:center;padding:30px 10px 10px}
+  .tlhead h1{font:500 clamp(40px,7vw,64px)/1.05 "Cormorant Garamond",serif;margin:0 0 6px}
+  .tlhead p{color:#6e5f4e;margin:0 auto;max-width:600px}
+  .stage{position:relative;padding:0 0 10px 56px;margin-top:34px}
+  .stage:before{content:"";position:absolute;left:19px;top:44px;bottom:-34px;width:2px;background:linear-gradient(#e2d4bb,#9c7a45,#e2d4bb)}
+  .stage:last-child:before{display:none}
+  .dot{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--gold2);color:#fff;display:grid;place-items:center;font:600 15px Inter;box-shadow:0 0 0 5px #f6efe2}
+  .stage h2{font:500 38px/1.1 "Cormorant Garamond",serif;margin:2px 0 2px}
+  .stage .meta{color:#6e5f4e;font-size:17px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:22px}
+  .card{border:0;padding:0;background:#fffdf8;border-radius:16px;overflow:hidden;text-align:left;color:inherit;box-shadow:0 4px 18px rgba(80,50,20,.08);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+  .card:hover,.card:focus-visible{transform:translateY(-4px);box-shadow:0 10px 26px rgba(80,50,20,.16)}
+  .card .thumb{border-radius:0}
+  .tile:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+  .card .t{display:block;padding:12px 16px 14px;font:500 16px/1.3 Inter;color:#6e5f4e}
+  .card .s{display:block;font-weight:500;color:#6e5f4e;font-size:13px;margin-top:3px}
+  /* panel */
+  .panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:10px 4vw 40px}
+  .panel div{border-radius:16px;padding:22px}
+  body.theater .panel div{background:#241c15;border:1px solid #33281e}
+  body.timeline .panel div{background:#fffdf8;border:1px solid #e9dcc6}
+  .panel h3{font:500 25px/1.2 "Cormorant Garamond",serif;margin:0 0 6px}
+  .panel p{margin:0 0 14px;font-size:15px;opacity:.8}
+  /* player */
+  .pl{position:fixed;inset:0;z-index:9500;background:rgba(8,6,4,.97);display:none;flex-direction:column;color:#f6efe4}
+  .pl.on{display:flex}
+  .pl .bar{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
+  .pl .ttl{margin-right:auto;font:500 22px/1.2 "Cormorant Garamond",serif}
+  .pl .ttl small{display:block;font:500 13px Inter;color:#c9bba6}
+  .pl .stagebox{flex:1;display:flex;align-items:center;justify-content:center;padding:0 12px}
+  .pl .frame{position:relative;width:min(1280px,100%,calc((100vh - 170px)*16/9));aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+  .pl iframe{width:100%;height:100%;border:0}
+  .pl .nav{display:flex;justify-content:center;gap:12px;padding:12px 16px 18px;flex-wrap:wrap}
+  .pl .nav button,.pl .nav a{border:0;border-radius:999px;padding:13px 22px;font-weight:700;font-size:16px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;white-space:nowrap}
+  .pl .nav .nx{background:var(--gold);color:#1b140d}
+  .hint{font-size:13px;color:#a8977f;text-align:center;padding:0 16px 10px}
+  @media (max-width:760px){
+    .fam{display:none}.top{gap:8px;padding:10px 3vw}.top img{margin-right:auto}
+    .top .act:not(.g){display:none}.seg button{padding:8px 12px}
+    .panel{grid-template-columns:1fr}
+    .hero{min-height:64vh}.hero:after{background:linear-gradient(0deg,#17120d 18%,rgba(23,18,13,.35) 70%)}
+    .ghost{margin:10px 0 0}
+    .stage{padding-left:48px}.grid{grid-template-columns:1fr;gap:16px}.tile{flex-basis:84vw}.thumb.img .ft{font-size:21px}
+    .pl .nav button,.pl .nav a{padding:12px 16px;font-size:15px}
+  }
+
+  /* search, keep watching, text size, story idea, up next */
+  .find{max-width:1100px;margin:26px auto 0;padding:0 4vw;display:flex;gap:10px}
+  .find input{flex:1;font:500 18px Inter;padding:15px 18px;border-radius:12px;border:1px solid #4a3a2b;background:#241c15;color:#f6efe4}
+  body.timeline .find input{background:#fffdf8;border-color:#e2d4bb;color:#2b2219}
+  .find input:focus{outline:3px solid var(--gold);outline-offset:2px}
+  .hits{padding:20px 4vw 10px}
+  .hits h2{font:600 22px Inter;margin:0 0 14px}
+  .hits .grid{max-width:none}
+  .hits .none{opacity:.75;font-size:17px}
+  .hits .card{background:#fffdf8;color:#2b2219}
+  .aa{font-family:Georgia,serif!important;letter-spacing:.02em}
+  .aa[aria-pressed=true]{outline:2px solid var(--gold)}
+  body.big .thumb.img .ft{font-size:clamp(24px,2.4vw,32px)}
+  body.big .row h2{font-size:30px}body.big .row h2 small{font-size:18px}
+  body.big .card .t{font-size:19px}body.big .stage .meta{font-size:20px}
+  body.big .hero p{font-size:22px}body.big .eyebrow{font-size:17px}
+  body.big .thumb .len,body.big .thumb .who{font-size:16px}
+  body.big .seg button,body.big .act{font-size:17px}
+  body.big .panel p{font-size:18px}body.big .find input{font-size:21px}
+  .idea{position:fixed;right:18px;bottom:18px;z-index:9000;border:0;border-radius:999px;padding:14px 20px;font:700 16px Inter;background:var(--gold);color:#1b140d;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
+  .md{position:fixed;inset:0;z-index:9600;background:rgba(10,8,6,.72);display:none;align-items:center;justify-content:center;padding:16px}
+  .md.on{display:flex}
+  .md .box{background:#fffdf8;color:#2b2219;border-radius:18px;max-width:520px;width:100%;padding:26px 24px;max-height:92vh;overflow:auto}
+  .md h3{font:600 30px/1.1 "Cormorant Garamond",serif;margin:0 0 6px}
+  .md p{margin:0 0 16px;color:#6e5f4e}
+  .md label{display:block;font:600 15px Inter;margin:12px 0 6px}
+  .md input,.md textarea{width:100%;font:16px Inter;padding:12px 14px;border:1px solid #e2d4bb;border-radius:10px;background:#fff;color:#2b2219}
+  .md textarea{min-height:110px;resize:vertical}
+  .md .chk{display:flex;gap:10px;align-items:center;font-weight:500;margin-top:14px}
+  .md .chk input{width:22px;height:22px}
+  .md .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+  .md .send{border:0;border-radius:10px;padding:14px 22px;font:700 17px Inter;background:var(--gold2);color:#fff}
+  .md .cl{border:0;border-radius:10px;padding:14px 18px;font:600 16px Inter;background:#efe6d6;color:#3b2f22}
+  .md a{color:#8a6a2e;font-weight:600}
+  .md .note{font-size:13px;color:#8a7a66;margin:14px 0 0}
+  .md .thanks{display:none}.md.sent .thanks{display:block}.md.sent form{display:none}
+  .upnext{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.62);z-index:5}
+  .upnext.on{display:flex}
+  .upnext .u{display:flex;align-items:center;gap:20px;color:#fff;flex-wrap:wrap;justify-content:center;text-align:center;padding:16px}
+  .ring{position:relative;width:96px;height:96px;border:0;background:none;padding:0;cursor:pointer;color:#fff}
+  .ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:6}
+  .ring .tr{stroke:rgba(255,255,255,.25)}
+  .ring .go{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:0}
+  .ring.run .go{animation:drain 5s linear forwards}
+  .ring span{position:absolute;inset:0;display:grid;place-items:center;font:700 28px Inter}
+  @keyframes drain{to{stroke-dashoffset:283}}
+  .upnext small{display:block;font:600 14px Inter;color:#e3d7c5}
+  .upnext b{display:block;font:500 28px/1.1 "Cormorant Garamond",serif;max-width:420px;margin:4px 0 12px}
+  .upnext .st{border:0;border-radius:999px;padding:12px 22px;font:700 16px Inter;background:#fff;color:#111}
+  .pl .frame{position:relative}
+  .demo{background:none;border:0;color:#c9bba6;text-decoration:underline;font:500 13px Inter;cursor:pointer}
+  @media (max-width:760px){.top .act.aa{display:inline-block;padding:8px 12px}.idea{right:12px;bottom:12px;padding:12px 16px;font-size:15px}.find{margin-top:18px}}
+
+  /* everything, people, albums, slideshow, sharing */
+  .ev{padding:10px 0 30px}
+  .ev .row h2 small{font-weight:500}
+  .pcard{flex:0 0 clamp(200px,22vw,280px);border:0;background:none;color:inherit;text-align:center;padding:0}
+  .pcard .pic{width:100%;aspect-ratio:1;border-radius:50%;background:#3a2b1c center/cover no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .pcard:hover .pic,.pcard:focus-visible .pic{transform:scale(1.03)}
+  .pcard b{display:block;font:500 26px "Cormorant Garamond",serif;margin-top:12px}
+  .pcard span{display:block;font-size:15px;opacity:.75}
+  .slot{flex:0 0 clamp(280px,36vw,520px);aspect-ratio:16/9;border:2px dashed rgba(216,180,122,.55);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;color:inherit;background:rgba(255,255,255,.03)}
+  .slot b{font:500 24px "Cormorant Garamond",serif}
+  .slot span{font-size:15px;opacity:.75;margin:6px 0 12px;max-width:340px}
+  .slot em{font-style:normal;font-weight:700;font-size:15px;background:var(--gold);color:#1b140d;border-radius:999px;padding:9px 16px}
+  body.timeline .slot{border-color:#d8c6a6;background:#fffdf8}
+  .grid .slot{flex:none;width:auto}
+  .album{flex:0 0 clamp(260px,30vw,420px);border:0;background:none;color:inherit;text-align:left;padding:0}
+  .album .stack{position:relative;aspect-ratio:16/10}
+  .album .stack i{position:absolute;inset:6% 8% 0 8%;border-radius:12px;background:#3a2b1c center/cover no-repeat;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .35s}
+  .album .stack i:nth-child(1){transform:rotate(-5deg) translate(-4%,2%)}
+  .album .stack i:nth-child(2){transform:rotate(4deg) translate(4%,1%)}
+  .album:hover .stack i:nth-child(1){transform:rotate(-8deg) translate(-7%,2%)}
+  .album:hover .stack i:nth-child(2){transform:rotate(7deg) translate(7%,1%)}
+  .album b{display:block;font:600 19px Inter;margin-top:12px}
+  .album span{display:block;font-size:15px;opacity:.75}
+  .person{max-width:1180px;margin:0 auto;padding:30px 4vw 20px}
+  .phead{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:34px;align-items:center}
+  .phead .pic{aspect-ratio:1;border-radius:50%;background:#3a2b1c center/cover no-repeat;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  .phead h1{font:500 clamp(40px,6vw,64px)/1.02 "Cormorant Garamond",serif;margin:0 0 8px}
+  .phead p{margin:0 0 18px;opacity:.85;font-size:18px}
+  .phead .btns{display:flex;gap:10px;flex-wrap:wrap}
+  .back{border:0;background:none;color:var(--gold);font-weight:600;font-size:16px;padding:0;margin-bottom:18px}
+  .psec{margin-top:40px}
+  .psec h2{font:600 24px Inter;margin:0 0 14px}
+  .share{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+  .share > div{background:#241c15;border:1px solid #33281e;border-radius:16px;padding:20px}
+  .share h3{font:500 25px/1.15 "Cormorant Garamond",serif;margin:0 0 6px}
+  .share p{margin:0 0 12px;font-size:15px;opacity:.8}
+  .share .note{font-size:13px;opacity:.65;margin-top:10px}
+  .share pre{white-space:pre-wrap;background:#17120d;border-radius:10px;padding:12px;font:13px/1.45 Inter;margin:0 0 10px;color:#e9dfcf}
+  .share canvas{width:100%;border-radius:10px;display:block;margin-bottom:10px}
+  .share .qr{background:#fff;border-radius:10px;padding:12px;width:160px;margin-bottom:10px}
+  .share .qr svg{display:block;width:100%;height:auto}
+  .sbtn{border:0;border-radius:999px;padding:11px 18px;font-weight:700;font-size:15px;background:var(--gold);color:#1b140d}
+  .sbtn.alt{background:rgba(255,255,255,.12);color:#fff}
+  .ss{position:fixed;inset:0;z-index:9700;background:#000;display:none;color:#fff}
+  .ss.on{display:block}
+  .ss .sl{position:absolute;inset:0;background:#000 center/contain no-repeat;opacity:0;transition:opacity 1.2s ease}
+  .ss .sl.on{opacity:1;animation:kb 7s linear forwards}
+  @keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+  .ss .cap{position:absolute;left:0;right:0;bottom:0;padding:60px 5vw 28px;background:linear-gradient(0deg,rgba(0,0,0,.8),rgba(0,0,0,0));display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .ss .cap div{margin-right:auto}
+  .ss .cap b{display:block;font:500 clamp(26px,3.4vw,44px)/1.1 "Cormorant Garamond",serif}
+  .ss .cap small{font-size:16px;opacity:.85}
+  .ss .cap button{border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:16px;background:rgba(255,255,255,.16);color:#fff}
+  .ss .cap button.w{background:var(--gold);color:#1b140d}
+  .trib{position:fixed;inset:0;z-index:9650;background:rgba(10,8,6,.8);display:none;overflow:auto;padding:30px 16px}
+  .trib.on{display:block}
+  .trib .page{max-width:760px;margin:0 auto;background:#fffdf8;color:#2b2219;border-radius:20px;overflow:hidden}
+  .trib .tb{background:#1d1610;color:#f6efe4;padding:30px 28px;text-align:center}
+  .trib .tb .pic{width:140px;aspect-ratio:1;border-radius:50%;margin:0 auto 14px;background:#3a2b1c center/cover}
+  .trib .tb h2{font:500 44px/1.05 "Cormorant Garamond",serif;margin:0}
+  .trib .tb p{margin:8px 0 0;opacity:.8}
+  .trib .tbody{padding:24px 28px 30px}
+  .trib .tbody .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+  .trib .flag{background:#f3ead9;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:18px}
+  .trib .req{display:block;margin:22px auto 0;border:0;border-radius:999px;padding:14px 24px;font:700 17px Inter;background:var(--gold2);color:#fff}
+  .trib .x{float:right;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.15);color:#fff;font-weight:600}
+  @media (max-width:760px){.phead{grid-template-columns:1fr;text-align:center}.phead .pic{max-width:200px;margin:0 auto}.phead .btns{justify-content:center}.pcard{flex-basis:46vw}.album{flex-basis:78vw}.slot{flex-basis:84vw}}
+  @media (prefers-reduced-motion:reduce){.ss .sl.on{animation:none}*{transition:none!important}.ring.run .go{animation:none}}
+  .hero .in{padding-top:64px}
+  @media (min-width:980px){.hero .in{max-width:min(600px,40vw)}}
+
+  /* Dec 22: steady header, search icon */
+  .thumb .ph,.thumb .lw-pv{transform:scale(1.2);transform-origin:50% 8%}
+  .hero{height:min(72vh,640px);min-height:440px}
+  body.timeline .hero{height:min(56vh,500px);min-height:420px}
+  .hero h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.08em;font-size:clamp(34px,4.6vw,58px)}
+  .hero p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:3em;line-height:1.5}
+  .hero .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .srch{display:flex;align-items:center;border-radius:999px;transition:background .2s}
+  .srch .sbtn{border:0;background:transparent;color:inherit;width:42px;height:42px;border-radius:999px;display:grid;place-items:center;cursor:pointer}
+  body.theater .srch .sbtn:hover{background:rgba(255,255,255,.12)} body.timeline .srch .sbtn:hover{background:#e9dcc6}
+  .srch input{width:0;padding:0;border:0;opacity:0;background:transparent;color:inherit;font:500 16px Inter;transition:width .25s ease,opacity .2s,padding .25s}
+  .srch.open{background:rgba(255,255,255,.12)} body.timeline .srch.open{background:#e9dcc6}
+  .srch.open input{width:min(240px,46vw);opacity:1;padding:8px 14px 8px 0;outline:0}
+  .srch input::placeholder{color:currentColor;opacity:.6}
+  @media (max-width:760px){.hero{height:auto;min-height:64vh}.srch.open{position:absolute;left:3vw;right:3vw;top:8px;z-index:5;background:#241c15} body.timeline .srch.open{background:#efe4d0}.srch.open input{width:100%;flex:1}}
+
+  /* Dec 22 b: cleaner moving top, centered search icon */
+  .srch .sbtn{padding:0;line-height:0}.srch .sbtn svg{display:block}
+  .hero .bg{background:radial-gradient(ellipse at 74% 48%,rgba(201,164,107,.20),rgba(23,18,13,0) 58%),#17120d}
+  .hero .bg .layer{background:transparent}
+  .hero .bg .layer .blur{display:none!important}
+  .hero .bg .layer .win{background:#1a140f}
+  .hero .bg .layer .win video{opacity:0;transition:opacity .5s}
+  .hero .bg .layer .win video.go{opacity:1}
+  @media (min-width:980px){
+    .hero .bg .layer .win{width:min(52vw,860px);border-radius:14px;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.07)}
+    .hero:after{background:linear-gradient(90deg,#17120d 0,rgba(23,18,13,.85) 30%,rgba(23,18,13,0) 46%),linear-gradient(0deg,#17120d 0,rgba(23,18,13,0) 22%)}
+    .hero .snd{font:600 12px Inter;padding:3px 9px;background:rgba(0,0,0,.45);opacity:.85}
+  }
+  @media (max-width:979px){
+    .hero{display:block;height:auto!important;min-height:0!important}
+    .hero:after{display:none}
+    .hero .bg{position:relative;inset:auto;aspect-ratio:16/9;width:100%}
+    .hero .bg:after{content:"";position:absolute;inset:0;z-index:4;background:linear-gradient(0deg,#17120d 0,rgba(23,18,13,0) 30%);pointer-events:none}
+    .hero .in{padding:12px 4vw 30px!important;max-width:none}
+  }
+  .thumb .lw-pv.on{animation:pvz 7s ease-out forwards}
+  @keyframes pvz{from{transform:scale(1.2)}to{transform:scale(1.34)}}
+
+  /* Dec 22 c: smooth zoom, wider top banner, centered name option, next-story screen */
+  .thumb .ph,.thumb .lw-pv{will-change:transform;backface-visibility:hidden;transform:translateZ(0) scale(1.2)}
+  .thumb .lw-pv.on{animation:pvz2 9s cubic-bezier(.25,.1,.25,1) forwards}
+  @keyframes pvz2{from{transform:translateZ(0) scale(1.2)}to{transform:translateZ(0) scale(1.3)}}
+  .tile:hover .thumb,.tile:focus-visible .thumb{transform:none}
+  body.namec .fam{flex:1;margin-right:0;text-align:center}
+  @media (min-width:980px){
+    .hero{height:clamp(440px,calc(54vw*.5625 + 110px),760px);align-items:center}
+    .hero:after{background:linear-gradient(0deg,#17120d 0,rgba(23,18,13,0) 16%)}
+    .hero .in{padding:0 0 0 4vw!important;max-width:calc(42vw - 4vw - 3vw)!important}
+    .hero .bg .layer .win{width:54vw;max-width:1180px;right:4vw}
+    .hero h1{font-size:clamp(36px,3.6vw,64px)}
+  }
+  .upnext{background:#0b0806}
+  .upnext .ubg{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(18px) brightness(.38) saturate(1.05);transform:scale(1.05)}
+  .upnext .un{position:relative;display:flex;align-items:center;gap:clamp(18px,3vw,40px);padding:24px;max-width:min(980px,94%);color:#fff}
+  .upnext .nthumb{position:relative;flex:0 0 auto;width:clamp(220px,40vw,480px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12);background:#2a2018}
+  .upnext .nthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.2);transform-origin:50% 8%}
+  .upnext .ring{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(2px)}
+  .upnext .ring svg{width:84px;height:84px}
+  .upnext .ring span{font:700 26px Inter}
+  .upnext .ninfo{min-width:0;text-align:left}
+  .upnext small{font:600 14px Inter;color:var(--gold);letter-spacing:.02em}
+  .upnext b{font:500 clamp(26px,2.6vw,38px)/1.12 "Cormorant Garamond",serif;max-width:420px;margin:6px 0 8px}
+  .upnext .meta{display:block;font:500 14px Inter;color:#d8ccb9;margin-bottom:18px}
+  .upnext .ub{display:flex;gap:10px;flex-wrap:wrap}
+  .upnext .gonow{border:0;border-radius:999px;padding:12px 22px;font:700 16px Inter;background:var(--gold);color:#1b140d;cursor:pointer}
+  .upnext .st{background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+  @media (max-width:640px){.upnext .un{flex-direction:column;text-align:center;gap:14px;padding:14px}.upnext .ninfo{text-align:center}.upnext .nthumb{width:min(62vw,300px)}.upnext .ub{justify-content:center}.upnext .meta{margin-bottom:10px}.upnext b{font-size:24px}}
+  .frame .fsb{display:none;position:absolute;top:14px;right:14px;z-index:7;border:0;border-radius:999px;padding:8px 14px;font:600 14px Inter;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;opacity:.0;transition:opacity .3s}
+  .frame.fs .fsb{display:block}.frame.fs:hover .fsb{opacity:1}
+  .frame.fs,.frame:fullscreen{width:100vw!important;height:100vh!important;max-width:none;aspect-ratio:auto;border-radius:0;background:#000}
+  .thumb .lw-pv,.thumb .lw-pv.on{transform:none!important;animation:none!important;transform-origin:50% 50%}
+  /* highlight videos with sound */
+  .hero .bg .layer .win iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .6s;pointer-events:none}
+  .hero .bg .layer .win iframe.go{opacity:1}
+  .hero .bg .layer .win video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;pointer-events:none;background:transparent}
+  .hero .bg .layer .win video.go{opacity:1}
+  .pl video{width:100%;height:100%;background:#000;display:block}
+  .hero .bg .layer .win .hhit{position:absolute;inset:0;z-index:2;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .hero .bg .layer .win .hhit span{opacity:0;transition:opacity .25s;background:rgba(0,0,0,.6);color:#fff;font:600 16px Inter,sans-serif;padding:12px 20px;border-radius:999px}
+  .hero .bg .layer .win .hhit:hover span,.hero .bg .layer .win .hhit:focus-visible span{opacity:1}
+  .hero .bg .layer .win .hsnd{position:absolute;z-index:3;right:14px;bottom:14px;border:0;cursor:pointer;background:rgba(0,0,0,.62);color:#fff;font:600 15px Inter,sans-serif;padding:10px 16px;border-radius:999px;backdrop-filter:blur(6px)}
+  .hero .bg .layer .win .hsnd:hover{background:rgba(0,0,0,.8)}
+  .hero .bg .layer .win .hsnd[aria-pressed="true"]{background:rgba(217,184,119,.92);color:#17120d}
+  @media (max-width:760px){.hero .bg .layer .win .hsnd{font-size:14px;padding:8px 13px;right:10px;bottom:10px}}
+  .frame .fshit{position:absolute;right:8px;bottom:6px;width:40px;height:42px;z-index:5;border:0;padding:0;background:transparent;cursor:pointer}
+  .frame .upnext.on~.fshit,.frame .upnext.on+.fshit{display:none}
+</style>
+</head>
+<body class="theater">
+<section class="gate" id="gate">
+  <div class="box">
+    <img src="/assets/legacyworks-logo.svg" alt="Legacy Works" />
+    <h1>A private family library</h1>
+    <p>Enter your family code to open your stories.</p>
+    <form id="gf">
+      <input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Family code" aria-label="Family code" />
+      <label><input type="checkbox" id="rem" /> Remember me on this device</label>
+      <button class="go" type="submit">Open our stories</button>
+      <div class="err" id="err" role="status"></div>
+    </form>
+    
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <div class="top">
+    <img src="/assets/legacyworks-logo.svg" alt="Legacy Works" />
+    <span class="fam" id="famName"></span>
+    <div class="seg" role="group" aria-label="View">
+      <button id="vT" aria-pressed="true">Theater</button>
+      <button id="vL" aria-pressed="false">Timeline</button>
+    </div>
+    <div class="seg" role="group" aria-label="Who is telling" id="whoSeg"></div>
+    <div class="srch" id="srch"><button class="sbtn" id="qBtn" aria-label="Search stories" title="Search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><input id="q" type="search" placeholder="Search names, places, words" aria-label="Search stories" autocomplete="off"></div>
+    <button class="act aa" id="aa" aria-pressed="false" aria-label="Bigger text" title="Bigger text">Aa</button>
+    <button class="act g" onclick="LW.reorder()">Add stories</button>
+  </div>
+
+  <section class="hero"><div class="bg" id="heroBg"></div>
+      <div class="in"><div class="eyebrow" id="heroEy"></div><h1 id="heroT"></h1><p id="heroP"></p>
+        <button class="playb" id="heroPlay">▶ Play</button><button class="ghost" id="heroAll">Watch every story in order</button><div class="reel" id="reel" role="group" aria-label="Featured stories"></div></div>
+    </section>
+  <div class="hits hide" id="hits"></div>
+  <main id="theater">
+
+    <div class="rows" id="rows"></div>
+  </main>
+
+  <main id="every" class="hide"><div class="ev" id="ev"></div></main>
+  <main id="person" class="hide"><div class="person" id="pp"></div></main>
+  <main id="timeline" class="hide">
+    <div class="tlhead"><h1 id="tlT"></h1><p id="tlP"></p></div>
+    <div class="tl" id="tlKeep" style="padding-bottom:0"></div>
+    <div class="tl" id="tl"></div>
+  </main>
+
+  <div class="panel">
+    <div><h3>Add to their story</h3><p>Record another 30-minute session at 50% off and new stories land right in this library.</p><button class="lw-btn" onclick="LW.reorder()">Book a session</button></div>
+    <div><h3>Bring the whole family in</h3><p>Send the kids and grandkids a link so they can watch on any phone, tablet or TV.</p><button class="lw-btn alt" onclick="LW.invite()">Invite family</button></div>
+    <div><h3>All your home videos, too</h3><p>Old tapes, film and phone videos can stream right here beside their stories, like your own family streaming service.</p><button class="lw-btn alt" onclick="LW.reorder()">Ask about it</button></div>
+  </div>
+  <button class="idea" id="ideaB">Share a story idea</button>
+  <p class="acct" style="text-align:center;font-size:15px;opacity:.75;margin:0 4vw 40px">Your family streaming service is free for the first year, then $2.99 a month. Download any story anytime.</p>
+</div>
+
+<div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mdT">
+  <div class="box">
+    <form id="mdF">
+      <h3 id="mdT">Have a story we should add?</h3>
+      <p>Tell us the memory, and we will reach out to help you record it.</p>
+      <label for="mN">Your name</label><input id="mN" autocomplete="name" required>
+      <label for="mC">Email or phone</label><input id="mC" autocomplete="email" required>
+      <label for="mS">The story or memory</label><textarea id="mS" placeholder="Grandpa's first car, the trip to Mesa Verde, Grandma's bread recipe..." required></textarea>
+      <label class="chk"><input type="checkbox" id="mK"> I'd like a quick call about it</label>
+      <div class="row2"><button class="send" type="submit">Send to Legacy Works</button><button class="cl" type="button" data-x>Not now</button></div>
+      <p class="note">Rather talk now? <a href="https://calendly.com/hello-legacyworks/30min" target="_blank" rel="noopener">Pick a time to chat</a></p>
+    </form>
+    <div class="thanks"><h3>Thank you!</h3><p>We'll reach out soon to hear more about it.</p><p class="note">Test site: nothing was sent.</p><div class="row2"><button class="cl" type="button" data-x>Back to the stories</button></div></div>
+  </div>
+</div>
+
+<div class="ss" id="ss" role="dialog" aria-modal="true" aria-label="Slideshow"><div id="ssSl"></div>
+  <div class="cap"><div><b id="ssT"></b><small id="ssS"></small></div><button id="ssP">Pause</button><button id="ssN">Next</button><button class="w" id="ssW">Watch this story</button><button id="ssF">Full screen</button><button id="ssX">Close</button></div></div>
+<div class="trib" id="trib" role="dialog" aria-modal="true" aria-label="Tribute page preview"><div class="page" id="tribP"></div></div>
+
+<div class="pl" id="pl" role="dialog" aria-modal="true" aria-label="Story player">
+  <div class="bar"><div class="ttl" id="pT"></div><button class="act" id="pX">Close ✕</button></div>
+  <div class="stagebox"><div class="frame" id="frameW"><div id="frame" style="position:absolute;inset:0"></div><button class="fshit" id="fsHit" aria-label="Full screen" title="Full screen"></button><div class="upnext" id="up"><div class="ubg" id="upBg"></div><div class="un"><div class="nthumb"><img id="upImg" alt=""><button class="ring" id="ring" aria-label="Play next story now"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="45"/><circle class="go" cx="50" cy="50" r="45"/></svg><span id="ringN">5</span></button></div><div class="ninfo"><small id="upL">Up next in 5</small><b id="upT"></b><span class="meta" id="upM"></span><div class="ub"><button class="gonow" id="upGo">▶ Play now</button><button class="st" id="upS">Cancel</button></div></div></div></div></div></div>
+  <div class="nav"><button id="pPrev">◀ Previous</button><button class="nx" id="pNext">Next story ▶</button></div>
+</div>
+
+<script id="enc" type="application/json">{"s": "rdHOwQYg+FEdM8Rl9vq9bA==", "iv": "KJoBO6VrGdlpWYyJ", "ct": "qH7Zq6qka3KPX33wW7sbj5iGY+frGwlWddaXgBl9KSfhtgIg63e9lgufeFBjD5na4QEb7p5ACK0lyD6kug9H+1wn1DvgWJRzX2lL9ia8BtRDxKoUJ/jgvEHoiKYp9T6/ep+5kY49QQKTHC6QKmzb2FhA+PsbjUL1bLvhxD1Z0MX3d6waxpXHYZeUZwGRkpP9q4rc3RA2FgfJnGFDfp34KRgmJdRJ8w8LqOY1IU6ekz2yY7DtBqmpMjETiNxOV5X8de3FBJGyYOZvBnqss6HMKhzlsaoqVvmUcqFK0YMSn+JBO9W3ICFBTYzme3Iotm9W6ozW794k1oI/ZYYZyp5C91mtM2MMBU5JqaLGCyRlxNumWhfj+tAvp1OTsdnIGaifVxRfwv/N788bWbLylqEsVy/tJg7FaWwwxqjVeAcSFCTJYfkOeidx6Pvx7xzoP5uLlonP8XU1lOukUU4SD695kU8O0lOVJ0mLXHXzvWenA7NEF2pEww9pFxuMNQQ0noXU4tWvNOiX3RQPsv4cAXuM5U4PG+IhknX0rq4Mhs3cFFhMumDRd1de+3welzS6AfvsFPfVejw/EaJeYV7XVfqOo/wHZQ5SIwaqHMXYqqbBtyt/wGaR3Ya3NwqJrG3JoStkmRpVX6DrBSwiljDQpMtRw2wHlbuS+LLaA+VzVOmkgkMvyEOA2LnPSWFwyarP4WG+J4Z8QoRPYJBaIsm7vCh5C+xopC0ilS5xOAqYEF79g8iUPvAJUGwXh1lCcTc/dXJHuot1ft3gKPp6Q/QEEm8n1puYRsVoyBk+2eRjH/QgOIHwWMP8Fb5tPV3Rd5QM2FmjhGJ2xehh2NgZPP148XcdgAXrHTHtg/RJ3xRqn2oQ7sb/f3vqZrN/V/2d+++Ji3WXjnoczlo4z47eL/0somILkY2gzX2Cirs+hj8FepDHkeYV6d+eqzt8RCkeP5142YfMsjTHWduwqnb4rdTxjJriw+cJMy7DtyPRrz01M4B2JTB00Zvf2fx2vpXKdZlQYbJBE58lNnm8LQlTUpjOUx5UdM5+y4apVDDyTK+ln0NuZzATa/eUbSiS4h/uI/VYXi9OeV7Bd9vt/VPTdKh3N6DgW3Lpdzc7HZ1yuL+zvlxtgpPje6htB7my8yOxag5wucjFeHb6K1f8htdetM1b0SUl73SthvzXYTG2TiiQhmN5LmZowXVnh0BqSPQKewFCOgq9/xfq87DbkR/FMqKhABs35lm2eJUN3CZR1sIdCc8yY0SJTsKS1w4OxPCRlN9IPeFFXoCyWvXklG5Ycxt5gK6mIgyCIkismaY8FQZCo5fldOopxehVy6tAzQPnRX9lKssWdaOTSkUy4stRZPH0D/SEnyU4K1PIJ1zvIJuy72OwvcTL20cYWMl1IH1EhT7485JF0My7FGY9GKTrfKYFNDnqozEsUywg6ZQuwlVfdjG6kfYkfzjckHmI4Jcx8HO880p3u2r6mb1Y17MVoUKN0gSGo2M4zn3xtmo9It9QqCjIWAzL6U9WH+qzQvNFPVyfYuX34OyT66Rd19n37ED3gCyyNW0llBXXyMb6ElAUBdfRRzOjiKKSF30l7t2/9Jnzyeex1P3Tgc9OgaUjgo0kbsM6sHWInKyiKBLxfAWjZYG04gaETcHrHr5cLihQlmceEKY6Ec+Mr9fBHkfc8d1uLNp9EPedv70YI6MeVPTiLabag6J0TpS+x7VBL3kRJO2ChKpjnNL1Fvk2fSpsZ2PQzJuuTfsOVofw3BZ7c7Sh/dJWZTM04HJgWAXYgRnJD7Uuhe2YoATygUSnEdELLUgxQevDMyEXyZqoihjo2XQKXzY+AaUM0yjPqV8UKujKLbLMZWyFICpsWPZt9/u8pcUm5OvqjpsZZrOEvIQK5cBe06/Tkspd4UssRYVji6Y57lC9A7aBdn+sDbN4ejO6/R3p5MNKFptS3WtbRo7VtzCwxLjOgydsKWBcOt72n1x4YnzQXpP98fmsq2ZjY1GDSTLsGk2K+cidJrG+D2V3oA4/9WI=", "it": 310000}</script>
+<script>window.LW_MOTION = true;</script>
+<script src="../common.js"></script>
+<script>
+{
+LW.demoBar();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const COLORS = [["#7a5a3a","#c9a46b"],["#5d6b4a","#b7c28d"],["#6b4a5a","#c99ab0"],["#8a4b3b","#e0a080"],["#3f5a6b","#8fb5c9"],["#4f4a6b","#a39fd0"],["#6b5a3a","#d6be86"],["#3b5f5a","#8cc4b8"],["#6b3f3f","#d69a8f"],["#4a4a4a","#a8a8a8"]];
+let D = null, all = [], who = "all", view = "theater", KEY = null; const BLOBS = new Map();
+
+async function unlock(code) {
+  const e = JSON.parse($("enc").textContent);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code.trim().toLowerCase()), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(e.s), iterations:e.it, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(e.iv)}, key, b64(e.ct));
+  KEY = key;
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function start(data) {
+  D = data;
+  D.chapters.forEach((ch, ci) => ch.stories.forEach((s, si) => { s.ch = ci; s.si = si; s.chapter = ch.name; all.push(s); }));
+  $("gate").remove(); $("app").classList.remove("hide");
+  $("famName").textContent = D.family;
+  $("tlT").textContent = D.family + ", in their own words";
+  const mins = Math.round(all.reduce((a, s) => { const [m, x] = s.len.split(":"); return a + (+m) * 60 + (+x); }, 0) / 60);
+  $("tlP").textContent = all.length + " stories from " + D.tellers + ", about " + mins + " minutes in all, in the order their lives happened.";
+  const feat = all.find(s => /Why We're Telling/.test(s.t)) || all[0];
+  $("heroEy").textContent = feat.chapter + " · told by " + feat.by;
+  $("heroT").textContent = feat.t;
+  $("heroP").textContent = "Start here. " + all.length + " stories from " + D.tellers + ", about " + mins + " minutes in all.";
+  $("heroPlay").onclick = () => reelCur ? heroWatch() : play(all.indexOf(feat));
+  $("heroAll").onclick = () => play(0);
+  startReel(feat);
+  whoButtons();
+  render();
+  const h = location.hash.slice(1), hp = h.startsWith("person-") && people().find(p => slug(p) === h.slice(7));
+  if (false) openPerson(hp); else setView(h === "timeline" ? "timeline" : "theater");
+}
+
+function thumb(s) {
+  const [c1, c2] = COLORS[s.ch % COLORS.length];
+  return '<div class="thumb" style="--c1:' + c1 + ';--c2:' + c2 + '"' + (s.m ? ' data-m="' + esc(s.m) + '"' : '') + '><span class="who">' + esc(s.by) + '</span><span class="len">' + esc(s.len) + '</span><span class="ft">' + esc(s.t) + '</span></div>';
+}
+
+let reelList = [], reelI = -1, reelT = null, reelCur = null, reelMins = 0, heroP = null, heroTime = 0, heroEnd = 45, soundOn = false, heroSeen = true, heroOn = true;
+function startReel(feat) {
+  reelMins = Math.round(all.reduce((a, s) => { const [m, x] = s.len.split(":"); return a + (+m) * 60 + (+x); }, 0) / 60);
+  const byId = id => all.find(s => s.id === id);
+  reelList = (D.hl || []).map(h => { const s = byId(h.id); return s && s.b ? { s, end: h.end || 45 } : null; }).filter(Boolean);
+  if (!reelList.length) reelList = all.filter(s => s.b).slice(0, 6).map(s => ({ s, end: 45 }));
+  if (!reelList.length) return;
+  $("reel").innerHTML = reelList.map((r, i) => '<button aria-label="Show ' + esc(r.s.t) + '" data-r="' + i + '"></button>').join("");
+  $("reel").querySelectorAll("button").forEach(b => b.onclick = () => showReel(+b.dataset.r));
+  showReel(0);
+  document.addEventListener("visibilitychange", heroVis);
+  new IntersectionObserver(es => { heroSeen = es[0].isIntersecting; heroVis(); }, { threshold: 0.35 }).observe(document.querySelector(".hero"));
+}
+function heroVis() { if (!heroP) return; try { if (document.hidden || !heroSeen || !heroOn) heroP.pause(); else heroP.play(); } catch (e) {} }
+function nextReel(ms) { clearTimeout(reelT); reelT = setTimeout(() => showReel(reelI + 1), ms || 60000); }
+function sndLabel() { const b = $("hsnd"); if (b) { b.innerHTML = soundOn ? "🔊 Sound on" : "🔇 Turn sound on"; b.setAttribute("aria-pressed", soundOn ? "true" : "false"); } }
+function toggleSound(e) { if (e) e.stopPropagation(); soundOn = !soundOn; sndLabel(); if (!heroP) return;
+  try { if (soundOn) { heroP.unmute(); heroP.setVolume(100); heroP.play(); } else heroP.mute(); } catch (x) {} }
+function heroWatch() { const r = reelList[reelI]; if (!r) return; play(all.indexOf(r.s), heroTime); }
+function stopHero() { heroOn = false; clearTimeout(reelT); heroP = null; const bg = $("heroBg"); bg.querySelectorAll("iframe,video").forEach(f => { try { f.pause(); } catch (e) {} f.remove(); }); }
+function resumeHero() { heroOn = true; if (reelList.length) showReel(reelI); }
+function showReel(i) {
+  reelI = (i + reelList.length) % reelList.length; const r = reelList[reelI], s = r.s; reelCur = s; heroEnd = r.end; heroTime = 0;
+  $("heroEy").textContent = s.chapter + " · told by " + s.by; $("heroT").textContent = s.t;
+  $("heroP").textContent = reelI === 0 ? "Highlights from " + all.length + " stories, about " + reelMins + " minutes in all. Click the video to keep watching." : "Click the video to keep watching this " + s.len + " story from where it is.";
+  $("reel").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === reelI ? "true" : "false"));
+  heroP = null;
+  const bg = $("heroBg");
+  const L = document.createElement("div"); L.className = "layer";
+  const W = document.createElement("div"); W.className = "win";
+  if (s.m) media(s.h || s.m, "jpg").then(u => { const I = new Image(); I.alt = ""; I.src = u; W.insertBefore(I, W.firstChild); }).catch(() => {});
+  if (heroOn) {
+    const f = document.createElement("video");
+    f.muted = true; f.playsInline = true; f.setAttribute("playsinline", ""); f.preload = "auto"; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
+    W.appendChild(f);
+    media(s.v, "mp4").then(u => { if (reelCur !== s) return; f.src = u; const p = vidP(f); heroP = p;
+      if (soundOn) f.muted = false;
+      f.addEventListener("playing", () => f.classList.add("go"));
+      f.addEventListener("timeupdate", () => { if (reelCur !== s) return; heroTime = f.currentTime || 0; if (heroTime >= heroEnd) showReel(reelI + 1); });
+      f.addEventListener("ended", () => { if (reelCur === s) showReel(reelI + 1); });
+      p.play(); heroVis(); }).catch(() => {});
+  }
+  const hit = document.createElement("button"); hit.className = "hhit"; hit.setAttribute("aria-label", "Watch " + s.t); hit.innerHTML = '<span>▶ Keep watching</span>'; hit.onclick = heroWatch; W.appendChild(hit);
+  const sb = document.createElement("button"); sb.className = "hsnd"; sb.id = "hsnd"; sb.onclick = toggleSound; W.appendChild(sb);
+  bg.querySelectorAll("#hsnd").forEach(x => x.id = "");
+  L.appendChild(W); bg.appendChild(L); sb.id = "hsnd"; sndLabel();
+  requestAnimationFrame(() => requestAnimationFrame(() => L.classList.add("on")));
+  setTimeout(() => { [...bg.querySelectorAll(".layer")].filter(x => x !== L).forEach(x => x.remove()); }, 1100);
+  nextReel(Math.max(30, heroEnd + 15) * 1000);
+}
+const shownAll = s => !!s.m;
+function media(m, ext) {
+  const k = m + "." + ext;
+  if (!BLOBS.has(k)) BLOBS.set(k, fetch("m/" + m + "." + ext + ".bin").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(buf => crypto.subtle.decrypt({name:"AES-GCM", iv:new Uint8Array(buf, 0, 12)}, KEY, new Uint8Array(buf, 12)))
+    .then(pt => URL.createObjectURL(new Blob([pt], {type: ext === "jpg" ? "image/jpeg" : "video/mp4"}))));
+  return BLOBS.get(k);
+}
+let picObs = null;
+function dressThumbs(root) {
+  if (!picObs) picObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; picObs.unobserve(e.target);
+    const t = e.target;
+    media(t.dataset.m, "jpg").then(u => { const i = new Image(); i.alt = ""; i.className = "ph"; i.onload = () => t.classList.add("img"); i.src = u; t.insertBefore(i, t.firstChild); }).catch(() => {});
+  }), { rootMargin: "300px" });
+  root.querySelectorAll(".thumb[data-m]").forEach(t => {
+    picObs.observe(t);
+    const m = t.dataset.m, trig = t.closest("button") || t;
+    LW.preview(t, { preview: () => media(m, "mp4") }, trig);
+  });
+}
+const shown = s => who === "all" || s.by.includes(who);
+
+function seen() { try { return JSON.parse(localStorage.getItem("lwSeen") || "[]"); } catch (e) { return []; } }
+function markSeen(s) { try { const l = seen().filter(x => x !== s.id); l.unshift(s.id); localStorage.setItem("lwSeen", JSON.stringify(l.slice(0, 12))); } catch (e) {} }
+function keepList() { return seen().map(id => all.find(s => s.id === id)).filter(Boolean).filter(shown).slice(0, 8); }
+const cardHtml = s => '<button class="card" data-i="' + all.indexOf(s) + '">' + thumb(s) + '<span class="t">Told by ' + esc(s.by) + ' · ' + esc(s.len) + '</span></button>';
+function render() {
+  const keep = keepList();
+  $("tlKeep").innerHTML = keep.length ? '<section class="stage" style="padding-left:0;margin-top:0"><h2>Keep watching</h2><div class="meta">Stories you opened on this device</div><div class="grid">' + keep.map(cardHtml).join("") + '</div></section>' : "";
+  $("rows").innerHTML = (keep.length ? '<div class="row"><h2>Keep watching <small>on this device</small></h2><div class="rail">' + keep.map(s => '<button class="tile" data-i="' + all.indexOf(s) + '" aria-label="Play ' + esc(s.t) + '">' + thumb(s) + '</button>').join("") + '</div></div>' : "") + D.chapters.map((ch, ci) => {
+    const list = ch.stories.filter(shown); if (!list.length) return "";
+    return '<div class="row"><h2>' + esc(ch.name) + ' <small>' + list.length + ' stories</small></h2><div class="rail">' +
+      list.map(s => '<button class="tile" data-i="' + all.indexOf(s) + '" aria-label="Play ' + esc(s.t) + '">' + thumb(s) + '</button>').join("") + '</div></div>';
+  }).join("");
+  let n = 0;
+  $("tl").innerHTML = D.chapters.map((ch, ci) => {
+    const list = ch.stories.filter(shown); if (!list.length) return "";
+    n++;
+    const secs = list.reduce((a, s) => { const [m, x] = s.len.split(":"); return a + (+m) * 60 + (+x); }, 0);
+    return '<section class="stage"><div class="dot">' + n + '</div><h2>' + esc(ch.name) + '</h2><div class="meta">' + list.length + ' stories · ' + Math.max(1, Math.round(secs / 60)) + ' minutes</div><div class="grid">' +
+      list.map(cardHtml).join("") + '</div></section>';
+  }).join("");
+  renderEvery(); if (curPerson) renderPerson();
+  document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => play(+b.dataset.i));
+  wireExtras(document);
+  dressThumbs(document);
+}
+
+function setView(v) {
+  if ($("q").value) { $("q").value = ""; $("hits").classList.add("hide"); $("hits").innerHTML = ""; }
+  view = v; document.body.classList.remove("theater", "timeline", "v-every", "v-person"); document.body.classList.add(v === "timeline" ? "timeline" : "theater");
+  if (v === "every" || v === "person") document.body.classList.add("v-" + v);
+  ["theater", "timeline", "every", "person"].forEach(x => $(x).classList.toggle("hide", v !== x));
+  document.querySelector(".hero").classList.toggle("hide", v === "person");
+  $("vT").setAttribute("aria-pressed", v === "theater"); $("vL").setAttribute("aria-pressed", v === "timeline");
+  if (v !== "person") { try { localStorage.setItem("lwView", v); } catch (e) {} }
+  history.replaceState(null, "", "#" + (v === "person" ? "person-" + slug(curPerson) : v));
+  window.scrollTo({top: 0});
+}
+$("vT").onclick = () => setView("theater");
+$("vL").onclick = () => setView("timeline");
+function whoButtons() {
+  const people = [...new Set(all.flatMap(s => s.by.split(" and ")))];
+  $("whoSeg").innerHTML = ['<button data-w="all" aria-pressed="true">Everyone</button>'].concat(people.map(p => '<button data-w="' + esc(p) + '" aria-pressed="false">' + esc(p) + '</button>')).join("");
+  document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
+    who = b.dataset.w;
+    document.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    render();
+  });
+}
+
+// search: titles, chapters and tellers now; spoken words once transcripts are added (s.tx)
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ");
+function search() {
+  const q = norm($("q").value).trim(), hits = $("hits");
+  if (!q) { hits.classList.add("hide"); hits.innerHTML = ""; $(view).classList.remove("hide"); return; }
+  const words = q.split(/\s+/);
+  const found = all.filter(shown).filter(s => { const h = norm(s.t + " " + s.chapter + " " + s.by + " " + (s.tx || "")); return words.every(w => h.includes(w)); });
+  $("theater").classList.add("hide"); $("timeline").classList.add("hide"); hits.classList.remove("hide");
+  hits.innerHTML = '<h2>' + found.length + (found.length === 1 ? ' story' : ' stories') + ' for "' + esc($("q").value.trim()) + '"</h2>' + (found.length ? '<div class="grid">' + found.map(cardHtml).join("") + '</div>' : '<p class="none">No stories match yet. Try a name, a place or a word from the story.</p>');
+  hits.querySelectorAll("[data-i]").forEach(b => b.onclick = () => play(+b.dataset.i));
+  dressThumbs(hits);
+  if (window.scrollY < hits.offsetTop - 120) window.scrollTo({top: hits.offsetTop - 90, behavior: "smooth"});
+}
+let qT = null; $("q").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(search, 150); });
+$("q").addEventListener("keydown", e => { if (e.key === "Escape") { $("q").value = ""; search(); } });
+// search icon opens the box
+const srch = $("srch");
+function openSearch() { srch.classList.add("open"); setTimeout(() => $("q").focus(), 30); }
+function shutSearch() { srch.classList.remove("open"); }
+$("qBtn").onclick = () => { if (srch.classList.contains("open") && !$("q").value) shutSearch(); else openSearch(); };
+$("q").addEventListener("blur", () => setTimeout(() => { if (!$("q").value) shutSearch(); }, 150));
+$("q").addEventListener("keydown", e => { if (e.key === "Escape") { shutSearch(); $("q").blur(); } });
+// bigger text
+if (/[?&]name=center/.test(location.search)) document.body.classList.add("namec");
+function setBig(on) { document.body.classList.toggle("big", on); $("aa").setAttribute("aria-pressed", on); try { localStorage.setItem("lwBig", on ? "1" : ""); } catch (e) {} }
+$("aa").onclick = () => setBig(!document.body.classList.contains("big"));
+try { if (localStorage.getItem("lwBig")) setBig(true); } catch (e) {}
+// story idea
+const md = $("md");
+function openIdea() { md.classList.remove("sent"); md.classList.add("on"); setTimeout(() => $("mN").focus(), 50); }
+function closeIdea() { md.classList.remove("on"); }
+$("ideaB").onclick = openIdea;
+md.querySelectorAll("[data-x]").forEach(b => b.onclick = closeIdea);
+md.addEventListener("click", e => { if (e.target === md) closeIdea(); });
+$("mdF").onsubmit = e => { e.preventDefault(); md.classList.add("sent"); $("mdF").reset(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && md.classList.contains("on")) closeIdea(); });
+// up next: starts when a story ends (needs a player that reports the end; Drive's does not)
+let upT = null;
+function upNext() {
+  const list = order(); let p = list.indexOf(all[cur]) + 1; if (p >= list.length) return;
+  const nx = list[p];
+  $("upT").textContent = nx.t; $("upM").textContent = nx.chapter + " · told by " + nx.by + " · " + nx.len;
+  $("upImg").removeAttribute("src"); $("upBg").style.backgroundImage = "";
+  media(nx.m, "jpg").then(u => { $("upImg").src = u; $("upBg").style.backgroundImage = "url(" + u + ")"; }).catch(() => {});
+  $("up").classList.add("on");
+  const r = $("ring"); r.classList.remove("run"); void r.offsetWidth; r.classList.add("run");
+  let n = 5; $("ringN").textContent = n; $("upL").textContent = "Up next in " + n; clearInterval(upT);
+  upT = setInterval(() => { n--; $("ringN").textContent = Math.max(n, 0); $("upL").textContent = n > 0 ? "Up next in " + n : "Starting"; if (n <= 0) { clearInterval(upT); step(1); } }, 1000);
+}
+function stopUp() { clearInterval(upT); $("up").classList.remove("on"); $("ring").classList.remove("run"); }
+$("upS").onclick = stopUp; $("ring").onclick = $("upGo").onclick = () => { stopUp(); step(1); };
+// full screen: the whole frame goes full screen, so the next-story screen and next story stay full screen
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function onFs() {
+  const el = fsEl(), fw = $("frameW"), on = el === fw;
+  fw.classList.toggle("fs", on);
+}
+function goFs() { const fw = $("frameW");
+  if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  const r = fw.requestFullscreen || fw.webkitRequestFullscreen; if (r) { const x = r.call(fw); if (x && x.catch) x.catch(() => {}); } }
+document.addEventListener("fullscreenchange", onFs); document.addEventListener("webkitfullscreenchange", onFs);
+// the video player's own full-screen icon sits under this invisible button, so pressing it
+// puts the whole player full screen and the next story stays full screen
+$("fsHit").onclick = goFs;
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("fsHit").style.display = "none";
+
+// everything tab, person pages, albums, slideshow, sharing
+let curPerson = null;
+const slug = t => norm(t).trim().replace(/\s+/g, "-");
+const people = () => [...new Set(all.flatMap(s => s.by.split(" and ")))];
+const surname = () => (D.family.match(/The (.+?) Family/) || [0, ""])[1];
+const byPerson = p => all.filter(s => s.by.split(" and ").includes(p));
+const mins = list => Math.max(1, Math.round(list.reduce((a, s) => { const [m, x] = s.len.split(":"); return a + (+m) * 60 + (+x); }, 0) / 60));
+function slotHtml(title, text) { return '<button class="slot" data-idea="' + esc(title) + '"><b>' + esc(title) + '</b><span>' + esc(text) + '</span><em>Send us yours</em></button>'; }
+function bgFor(el, s) { if (s && s.m) media(s.m, "jpg").then(u => { el.style.backgroundImage = "url(" + u + ")"; }).catch(() => {}); }
+const tileHtml = s => '<button class="tile" data-i="' + all.indexOf(s) + '" aria-label="Play ' + esc(s.t) + '">' + thumb(s) + '</button>';
+function albums() {
+  const list = D.chapters.map((ch, ci) => ({ name: ch.name, items: ch.stories.filter(shown) }));
+  const xmas = all.filter(shown).filter(s => /christmas/i.test(s.t + " " + (s.tx || "")));
+  if (xmas.length >= 3) list.unshift({ name: "Christmas", items: xmas });
+  return list.filter(a => a.items.length);
+}
+function albumHtml(a, i) { return '<button class="album" data-album="' + i + '"><div class="stack"><i data-bg="' + all.indexOf(a.items[0]) + '"></i><i data-bg="' + all.indexOf(a.items[Math.min(1, a.items.length - 1)]) + '"></i><i data-bg="' + all.indexOf(a.items[Math.min(2, a.items.length - 1)]) + '"></i></div><b>' + esc(a.name) + '</b><span>' + a.items.length + ' stories · Play as a slideshow</span></button>'; }
+function renderEvery() {
+  const ps = people(), al = albums(), vis = all.filter(shown);
+  $("ev").innerHTML =
+    '<div class="row"><h2>People <small>a page for each person</small></h2><div class="rail">' + ps.map(p => '<button class="pcard" data-person="' + esc(p) + '"><div class="pic" data-bg="' + all.indexOf(byPerson(p)[0]) + '"></div><b>' + esc(p) + ' ' + esc(surname()) + '</b><span>' + byPerson(p).length + ' stories</span></button>').join("") + '</div></div>' +
+    '<div class="row"><h2>Stories <small>' + vis.length + '</small></h2><div class="rail">' + vis.map(tileHtml).join("") + '</div></div>' +
+    '<div class="row"><h2>Home movies</h2><div class="rail">' + slotHtml("Home movies", "Old tapes, film and phone videos, digitized and ready to stream here.") + '</div></div>' +
+    '<div class="row"><h2>Photos</h2><div class="rail">' + slotHtml("Photos", "Prints, slides and albums, scanned and sorted by year.") + '</div></div>' +
+    '<div class="row"><h2>Letters and papers</h2><div class="rail">' + slotHtml("Letters and papers", "Letters, journals, certificates and recipes, kept safe and easy to read.") + '</div></div>' +
+    '<div class="row"><h2>Albums <small>tap one to play it on the TV as a slideshow</small></h2><div class="rail">' + al.map(albumHtml).join("") + '</div></div>';
+}
+function openPerson(p) { curPerson = p; renderPerson(); setView("person"); }
+function renderPerson() {
+  const p = curPerson, mine = byPerson(p).filter(shown), solo = mine.filter(s => s.by === p), shared = mine.filter(s => s.by !== p), full = p + " " + surname();
+  $("pp").innerHTML = '<button class="back" id="ppBack">◀ Back to everything</button>' +
+    '<div class="phead"><div class="pic" data-bg="' + all.indexOf(mine[0]) + '"></div><div><h1>' + esc(full) + '</h1><p>' + mine.length + ' stories, about ' + mins(mine) + ' minutes, in ' + esc(p) + "'s own words.</p>" +
+    '<div class="btns"><button class="playb" id="ppPlay">▶ Play ' + esc(p) + "'s stories</button><button class=\"ghost\" id=\"ppShow\">Slideshow</button></div></div></div>" +
+    (solo.length ? '<div class="psec"><h2>Told by ' + esc(p) + '</h2><div class="grid">' + solo.map(cardHtml).join("") + '</div></div>' : "") +
+    (shared.length ? '<div class="psec"><h2>Told together</h2><div class="grid">' + shared.map(cardHtml).join("") + '</div></div>' : "") +
+    '<div class="psec"><h2>Home movies, photos and letters</h2><div class="grid">' + slotHtml("Home movies of " + p, "Film and tapes where " + p + " shows up.") + slotHtml("Photos of " + p, "Scanned prints and slides, sorted by year.") + '</div></div>' +
+    '<div class="psec"><h2>Share outside the family</h2><p style="opacity:.8;margin:-6px 0 16px">Nothing here is public yet. These show how ' + esc(p) + "'s stories could reach relatives on FamilySearch and Ancestry.</p><div class=\"share\">" +
+      '<div><h3>Tribute page</h3><p>A short public page: three favorite stories and a button to ask for the full library.</p><button class="sbtn" id="shTrib">Preview it</button><p class="note">Turned off. The family chooses what goes on it.</p></div>' +
+      '<div><h3>FamilySearch source</h3><p>Paste this into "Add a source with a web page" on ' + esc(p) + "'s FamilySearch page.</p><pre id=\"fsTxt\">Title: " + esc(full) + ", in " + esc(p) + "'s own words" + '\nWeb page: legacyworks.studio/tribute/' + esc(slug(full)) + '\nCitation: ' + mine.length + ' recorded life stories, Legacy Works, 2026.</pre><button class="sbtn" id="shCopy">Copy</button><p class="note">The web page works once the tribute page is turned on.</p></div>' +
+      '<div><h3>FamilySearch pack</h3><p>For each story: the voice as an audio clip, the painted scene as a photo, and the words as a written story. Each stays under FamilySearch\'s 15 MB limit.</p><p class="note">Audio clips and story text get made on your PC next.</p></div>' +
+      '<div><h3>Ancestry story card</h3><p>A picture for ' + esc(p) + "'s Ancestry gallery, with the tribute link in its description.</p><canvas id=\"shCard\" width=\"1200\" height=\"675\"></canvas><button class=\"sbtn\" id=\"shDl\">Download card</button></div>" +
+      '<div><h3>QR code</h3><p>For programs, reunion books and the back of framed prints.</p><div class="qr" id="shQr"></div><p class="note">Points to the tribute page address, which works once it is turned on.</p></div>' +
+    '</div></div>';
+  if (curPerson === p && view === "person") history.replaceState(null, "", "#person-" + slug(p));
+  $("ppBack").onclick = () => setView("every");
+  $("ppPlay").onclick = () => { if (mine.length) play(all.indexOf(mine[0])); };
+  $("ppShow").onclick = () => slideshow(mine);
+  $("shTrib").onclick = () => tribute(p);
+  $("shCopy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText($("fsTxt").textContent).then(() => { $("shCopy").textContent = "Copied"; }, () => {}); };
+  wireExtras($("pp")); dressThumbs($("pp"));
+  storyCard(p, mine);
+  qr("https://legacyworks.studio/tribute/" + slug(full));
+}
+function wireExtras(root) {
+  root.querySelectorAll("[data-person]").forEach(b => b.onclick = () => openPerson(b.dataset.person));
+  root.querySelectorAll("[data-album]").forEach(b => b.onclick = () => slideshow(albums()[+b.dataset.album].items));
+  root.querySelectorAll("[data-idea]").forEach(b => b.onclick = () => { openIdea(); $("mS").value = b.dataset.idea + ": "; });
+  root.querySelectorAll("[data-bg]").forEach(el => bgFor(el, all[+el.dataset.bg]));
+  root.querySelectorAll("[data-i]").forEach(b => b.onclick = () => play(+b.dataset.i));
+}
+// slideshow
+let ssList = [], ssI = 0, ssT = null, ssRun = true;
+function slideshow(list) { ssList = list.filter(s => s.m); if (!ssList.length) return; ssI = -1; ssRun = true; $("ssP").textContent = "Pause"; $("ss").classList.add("on"); document.body.style.overflow = "hidden"; ssNext(); }
+function ssNext() {
+  clearTimeout(ssT); ssI = (ssI + 1) % ssList.length; const s = ssList[ssI];
+  media(s.m, "jpg").then(u => {
+    const L = document.createElement("div"); L.className = "sl"; L.style.backgroundImage = "url(" + u + ")"; $("ssSl").appendChild(L);
+    requestAnimationFrame(() => requestAnimationFrame(() => L.classList.add("on")));
+    setTimeout(() => [...$("ssSl").children].filter(x => x !== L).forEach(x => x.remove()), 1300);
+  }).catch(() => {});
+  $("ssT").textContent = s.t; $("ssS").textContent = s.chapter + " · told by " + s.by + " · " + (ssI + 1) + " of " + ssList.length;
+  if (ssRun) ssT = setTimeout(ssNext, 7000);
+}
+function ssClose() { clearTimeout(ssT); $("ss").classList.remove("on"); $("ssSl").innerHTML = ""; document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+$("ssN").onclick = ssNext; $("ssX").onclick = ssClose;
+$("ssP").onclick = () => { ssRun = !ssRun; $("ssP").textContent = ssRun ? "Pause" : "Play"; if (ssRun) ssT = setTimeout(ssNext, 3000); else clearTimeout(ssT); };
+$("ssW").onclick = () => { const s = ssList[ssI]; ssClose(); play(all.indexOf(s)); };
+$("ssF").onclick = () => { const el = $("ss"); (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).catch(() => {}); };
+document.addEventListener("keydown", e => { if (!$("ss").classList.contains("on")) return; if (e.key === "Escape") ssClose(); if (e.key === "ArrowRight") ssNext(); });
+// tribute preview
+function tribute(p) {
+  const mine = byPerson(p).filter(s => s.m), fav = mine.slice(0, 3), full = p + " " + surname();
+  $("tribP").innerHTML = '<div class="tb"><button class="x" id="tbX">Close</button><div class="pic" data-bg="' + all.indexOf(mine[0]) + '"></div><h2>' + esc(full) + '</h2><p>In ' + esc(p) + "'s own words</p></div><div class=\"tbody\"><div class=\"flag\">Preview only. This page is not public. The family chooses which stories go on it.</div><div class=\"grid\">" + fav.map(cardHtml).join("") + '</div><button class="req">Ask the family for the full library</button></div>';
+  $("trib").classList.add("on"); $("tbX").onclick = () => $("trib").classList.remove("on");
+  wireExtras($("tribP")); dressThumbs($("tribP"));
+  $("tribP").querySelectorAll("[data-i]").forEach(b => b.addEventListener("click", () => $("trib").classList.remove("on")));
+}
+$("trib").addEventListener("click", e => { if (e.target === $("trib")) $("trib").classList.remove("on"); });
+// Ancestry story card
+function storyCard(p, mine) {
+  const c = $("shCard"); if (!c) return; const x = c.getContext("2d"); const full = p + " " + surname();
+  const draw = img => {
+    x.fillStyle = "#1d1610"; x.fillRect(0, 0, 1200, 675);
+    if (img) { x.drawImage(img, 0, 0, 1200, 675); const g = x.createLinearGradient(0, 0, 900, 0); g.addColorStop(0, "rgba(23,18,13,.92)"); g.addColorStop(.6, "rgba(23,18,13,.55)"); g.addColorStop(1, "rgba(23,18,13,0)"); x.fillStyle = g; x.fillRect(0, 0, 1200, 675); }
+    x.fillStyle = "#d8b47a"; x.font = "600 28px Inter, sans-serif"; x.fillText("Legacy Works", 70, 110);
+    x.fillStyle = "#fff8ee"; x.font = "500 84px 'Cormorant Garamond', serif"; x.fillText(full, 70, 330);
+    x.fillStyle = "#e9dfcf"; x.font = "400 36px Inter, sans-serif"; x.fillText(mine.length + " stories in " + p + "'s own words", 70, 400);
+    x.fillStyle = "#d8b47a"; x.font = "600 30px Inter, sans-serif"; x.fillText("legacyworks.studio/tribute/" + slug(full), 70, 590);
+  };
+  draw(null);
+  if (mine[0] && mine[0].m) media(mine[0].m, "jpg").then(u => { const i = new Image(); i.onload = () => draw(i); i.src = u; }).catch(() => {});
+  $("shDl").onclick = () => { const a = document.createElement("a"); a.download = slug(full) + "-story-card.png"; a.href = c.toDataURL("image/png"); a.click(); };
+}
+function qr(text) {
+  const box = $("shQr"); if (!box) return;
+  const go = () => { try { const q = qrcode(0, "M"); q.addData(text); q.make(); box.innerHTML = q.createSvgTag({ scalable: true, margin: 0 }); } catch (e) { box.textContent = text; } };
+  if (window.qrcode) return go();
+  const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; sc.onload = go; sc.onerror = () => { box.textContent = text; }; document.head.appendChild(sc);
+}
+
+// player: the family's own videos, encrypted on this site and opened with the family code
+let cur = -1;
+function vidP(v) { return { pause: () => v.pause(), play: () => { const x = v.play(); if (x && x.catch) x.catch(() => {}); }, mute: () => { v.muted = true; }, unmute: () => { v.muted = false; }, setVolume: n => { v.volume = Math.max(0, Math.min(1, n / 100)); } }; }
+function hookEnd(i, t) {
+  const v = $("bf"), s = all[i];
+  if (s.m) media(s.h || s.m, "jpg").then(u => { if (!v.currentSrc) v.poster = u; }).catch(() => {});
+  media(s.v, "mp4").then(u => { if (cur !== i || $("bf") !== v) return; v.src = u;
+    v.addEventListener("loadedmetadata", () => { if (t > 1) { try { v.currentTime = t; } catch (e) {} } }, { once: true });
+    const x = v.play(); if (x && x.catch) x.catch(() => {}); }).catch(() => {});
+  v.addEventListener("ended", () => { if (cur === i && $("pl").classList.contains("on")) { const el = fsEl(); if (el && el.id === "bf") document.exitFullscreen().catch(() => {}); upNext(); } });
+}
+const order = () => all.filter(shown);
+function play(i, t) {
+  stopUp(); stopHero(); cur = i; const s = all[i], list = order(), pos = list.indexOf(s); markSeen(s);
+  $("frame").innerHTML = '<video id="bf" controls autoplay playsinline preload="auto" title="' + esc(s.t) + '"></video>';
+  hookEnd(i, t || 0);
+  $("pT").innerHTML = esc(s.t) + '<small>' + esc(s.chapter) + ' · told by ' + esc(s.by) + ' · ' + esc(s.len) + ' · story ' + (pos + 1) + ' of ' + list.length + '</small>';
+  $("pl").classList.add("on"); document.body.style.overflow = "hidden";
+}
+function step(d) { const list = order(); let p = list.indexOf(all[cur]) + d; if (p < 0) p = list.length - 1; if (p >= list.length) p = 0; play(all.indexOf(list[p])); }
+function close() { stopUp(); if (fsEl()) { try { document.exitFullscreen(); } catch (e) {} } $("pl").classList.remove("on"); $("frame").innerHTML = ""; document.body.style.overflow = ""; resumeHero(); render(); if ($("q").value.trim()) search(); }
+$("pPrev").onclick = () => step(-1); $("pNext").onclick = () => step(1); $("pX").onclick = close;
+document.addEventListener("keydown", e => { if (!$("pl").classList.contains("on")) return;
+  if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); if (e.key === "Escape") close(); });
+
+// gate
+async function tryCode(code, quiet) {
+  try { const d = await unlock(code); if ($("rem") && $("rem").checked) { try { localStorage.setItem("lwFam", code); } catch (e) {} } start(d); return true; }
+  catch (e) { if (!quiet) $("err").textContent = "That code didn't match. Check it and try again."; return false; }
+}
+$("gf").onsubmit = async e => { e.preventDefault(); $("err").textContent = "Opening…"; await tryCode($("code").value); };
+let saved = null; try { saved = localStorage.getItem("lwFam"); } catch (e) {}
+if (saved) tryCode(saved, true);
+}
+</script>
+</body>
+</html>
