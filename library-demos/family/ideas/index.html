@@ -53,7 +53,7 @@
   .wbg{position:fixed;inset:0;z-index:-1;background:var(--ink)}
   .wbg i{position:absolute;inset:-60px;background:center/cover no-repeat;filter:blur(40px) brightness(.32) saturate(1.2);opacity:0;transition:opacity 1.2s}
   .wbg i.on{opacity:1}
-  .wyear{position:sticky;top:96px;z-index:5;height:0;pointer-events:none}
+  .wyear{position:sticky;top:112px;z-index:5;height:0;pointer-events:none}
   .wyear .yp{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:baseline;gap:12px;padding:8px 22px;border-radius:999px;background:rgba(23,18,13,.82);backdrop-filter:blur(8px);border:1px solid rgba(216,180,122,.35);box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap}
   .wyear b{font:500 40px/1 "Cormorant Garamond",serif;color:#fff8ee}
   .wyear small{font:600 14px Inter;color:var(--gold);letter-spacing:.03em}
@@ -73,7 +73,7 @@
   .wc{display:block;width:100%;text-align:left;border:0;padding:0;background:#241b13;color:inherit;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .35s,box-shadow .35s}
   .wc:hover{transform:translateY(-4px);box-shadow:0 26px 60px rgba(0,0,0,.55)}
   .wc .pic{position:relative;aspect-ratio:16/9;background:#2a2018;overflow:hidden}
-  .wc .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.14);transform-origin:50% 55%}
+  .wc .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.25);transform-origin:50% 22%}
   .wc .pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
   .wc .pic video.on{opacity:1}
   .wc .meta{padding:14px 16px 16px}
@@ -98,8 +98,7 @@
   /* ===== Idea 2: places ===== */
   #places{position:relative}
   .mapwrap{position:relative;height:calc(100vh - 230px);min-height:480px;margin:10px 4vw 30px;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  #map{position:absolute;inset:0;background:#e8dcc4}
-  #map .leaflet-tile-pane{filter:sepia(.45) saturate(.8) brightness(.98) contrast(.95)}
+  #map{position:absolute;inset:0;background:#b9cfd0}
   .mside{position:absolute;right:16px;top:16px;bottom:16px;width:min(360px,44%);z-index:500;background:rgba(23,18,13,.92);backdrop-filter:blur(6px);border-radius:14px;padding:18px;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
   .mside h3{font:500 30px/1.1 "Cormorant Garamond",serif;margin:0 0 2px}
   .mside .sub{color:var(--gold);font:600 13px Inter;margin-bottom:14px}
@@ -218,6 +217,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -259,7 +259,7 @@ function closePl() { $("pl").classList.remove("on"); $("pF").innerHTML = ""; doc
 $("pX").onclick = closePl;
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("pl").classList.contains("on")) closePl(); });
 const place = s => (D.places[s.pl] || ["", 0, 0])[0];
-const when = s => (s.yr >= 2026 ? "Today" : s.yr) + " · " + place(s);
+const when = s => s.yr >= 2026 ? "Today" : s.yr + " · " + place(s);
 function hoverTalk(btn, s) {
   let v = null, t = null; const pic = btn.querySelector(".pic");
   btn.addEventListener("mouseenter", () => { t = setTimeout(() => media(s.m, "mp4").then(u => { if (v) return; v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.src = u; pic.appendChild(v); v.play().then(() => v && v.classList.add("on")).catch(() => {}); }).catch(() => {}), 300); });
@@ -342,8 +342,12 @@ function showPlace(k) {
 }
 function initMap() {
   if (map || !window.L) { if (map) setTimeout(() => map.invalidateSize(), 50); return; }
-  map = L.map("map", { zoomControl: true, worldCopyJump: true, attributionControl: true }).setView([38, -100], 4);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 12, attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }).addTo(map);
+  map = L.map("map", { zoomControl: true, worldCopyJump: false, attributionControl: true, minZoom: 2, maxZoom: 9, zoomSnap: .25 }).setView([38, -100], 4);
+  map.attributionControl.addAttribution("Map outlines: Natural Earth");
+  Promise.all([fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json").then(r => r.json()), fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(r => r.json())]).then(([w, us]) => {
+    L.geoJSON(topojson.feature(w, w.objects.countries), { interactive: false, style: { color: "#a88e66", weight: 1, fillColor: "#efe3c8", fillOpacity: 1 } }).addTo(map).bringToBack();
+    L.geoJSON(topojson.mesh(us, us.objects.states, (a, b) => a !== b), { interactive: false, style: { color: "#c4ad86", weight: .8, dashArray: "3 3" } }).addTo(map);
+  }).catch(() => {});
   const g = placeGroups();
   Object.keys(g).forEach(k => { const p = D.places[k]; if (!p) return;
     const m = L.marker([p[1], p[2]], { icon: L.divIcon({ className: "", html: '<div class="pin' + (g[k].length > 4 ? ' big' : '') + '"></div>', iconSize: [24, 24], iconAnchor: [12, 12] }) }).addTo(map);
