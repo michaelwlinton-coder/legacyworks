@@ -155,15 +155,17 @@ function tabs(active) {
 function hideTabs() { $('#tabs').hidden = true; }
 
 /* ---------- router ---------- */
-let cleanup = [];
+let cleanup = [], routeGen = 0;
 function runCleanup() { cleanup.forEach(f => { try { f(); } catch (e) {} }); cleanup = []; }
 async function route() {
   runCleanup(); window.scrollTo(0, 0);
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const [view, token, extra] = parts;
+  const my = ++routeGen;
   try {
     if (!view) return viewStart();
     await load(token, true);
+    if (my !== routeGen) return; // a newer page was opened while this one loaded
     if (view === 'h') return viewTheater();
     if (view === 'r') return viewQuickRecord();
     if (view === 'record') return viewRecord();
