@@ -508,7 +508,7 @@ function warpAndClean(srcCanvas, q) {
     for (; lo < 255; lo++) { acc += hist[lo]; if (acc > n * 0.004) break; }
     acc = 0; for (; hi > 0; hi--) { acc += hist[hi]; if (acc > n * 0.004) break; }
     if (hi - lo < 40) continue;
-    const s = 255 / (hi - lo); for (let i = k; i < o.length; i += 4) o[i] = Math.max(0, Math.min(255, (o[i] - lo) * s));
+    const s = Math.min(1.8, 255 / (hi - lo)); for (let i = k; i < o.length; i += 4) o[i] = Math.max(0, Math.min(255, (o[i] - lo) * s));
   }
   ctx.putImageData(img, 0, 0); return out;
 }
