@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <style>
   :root{--gold:#d8b47a;--gold2:#8a6a3b}
   *{box-sizing:border-box;min-width:0}
@@ -361,6 +362,95 @@
   @media (max-width:760px){.hero .bg .layer .win .hsnd{font-size:14px;padding:8px 13px;right:10px;bottom:10px}}
   .frame .fshit{position:absolute;right:8px;bottom:6px;width:40px;height:42px;z-index:5;border:0;padding:0;background:transparent;cursor:pointer}
   .frame .upnext.on~.fshit,.frame .upnext.on+.fshit{display:none}
+
+  .thumb.soon{opacity:.78;cursor:default}
+  .thumb.soon .badge{position:absolute;top:10px;left:10px;z-index:2;background:rgba(0,0,0,.55);color:#fff;font:600 12px Inter,sans-serif;letter-spacing:.04em;padding:5px 10px;border-radius:999px}
+  .soonT{cursor:default}
+  /* ===== Timeline: walk through their lives ===== */
+  body.v-life{background:#17120d;color:#f6efe4}
+  body.v-life .top{background:rgba(23,18,13,.88)}
+  body.v-life .top img{filter:brightness(0) invert(1)}
+  #timeline{position:relative;min-height:80vh}
+  #timeline .intro,#mapv .intro{padding:26px 4vw 8px;max-width:900px}
+  #timeline .intro h1,#mapv .intro h1{font:500 clamp(32px,3.6vw,48px)/1.1 "Cormorant Garamond",serif;margin:0 0 6px}
+  #timeline .intro p,#mapv .intro p{margin:0;color:#cdbfa9}
+  .wbg{position:fixed;inset:0;z-index:-1;background:#17120d}
+  .wbg i{position:absolute;inset:-60px;background:center/cover no-repeat;filter:blur(40px) brightness(.32) saturate(1.2);opacity:0;transition:opacity 1.2s}
+  .wbg i.on{opacity:1}
+  .wyear{position:sticky;top:var(--wy,112px);z-index:5;height:0;pointer-events:none}
+  .wyear .yp{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:baseline;gap:12px;padding:8px 22px;border-radius:999px;background:rgba(23,18,13,.82);backdrop-filter:blur(8px);border:1px solid rgba(216,180,122,.35);box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap;max-width:92vw;overflow:hidden}
+  .wyear b{font:500 36px/1 "Cormorant Garamond",serif;color:#fff8ee}
+  .wyear small{font:600 14px Inter;color:var(--gold);letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis}
+  .road{position:relative;max-width:1200px;margin:0 auto;padding:40px 4vw 140px}
+  .spine{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:rgba(255,255,255,.12);border-radius:3px}
+  .spine i{position:absolute;left:0;top:0;width:100%;height:0;background:linear-gradient(var(--gold),#f1d9a8);border-radius:3px;box-shadow:0 0 18px rgba(216,180,122,.6)}
+  .dec{position:relative;text-align:center;margin:70px 0 30px;z-index:2}
+  .dec h3{display:inline-block;margin:0;padding:10px 26px;border-radius:999px;background:#2a2018;border:1px solid rgba(216,180,122,.35);font:500 30px/1.1 "Cormorant Garamond",serif}
+  .dec p{margin:8px 0 0;color:#cdbfa9;font-size:15px}
+  .node{position:relative;width:calc(50% - 46px);margin:0 0 34px;opacity:0;transform:translateY(40px) scale(.97);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+  .node.in{opacity:1;transform:none}
+  .node.L{margin-right:auto}.node.R{margin-left:auto}
+  .node:before{content:"";position:absolute;top:34px;width:16px;height:16px;border-radius:50%;background:#17120d;border:3px solid var(--gold);box-shadow:0 0 0 5px rgba(216,180,122,.15)}
+  .node.L:before{right:-54px}.node.R:before{left:-54px}
+  .node.in:before{animation:wpop .6s .3s both}
+  @keyframes wpop{from{transform:scale(0)}60%{transform:scale(1.4)}to{transform:scale(1)}}
+  .wc{display:block;width:100%;text-align:left;border:0;padding:0;background:#241b13;color:inherit;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .35s,box-shadow .35s;cursor:pointer}
+  .wc:hover{transform:translateY(-4px);box-shadow:0 26px 60px rgba(0,0,0,.55)}
+  .wc .pic{position:relative;aspect-ratio:16/9;background:#2a2018;overflow:hidden}
+  .wc .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .wc .pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+  .wc .pic video.on{opacity:1}
+  .wc .pic .sb{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);color:#fff;font:600 12px Inter;padding:5px 10px;border-radius:999px}
+  .wc.soon{cursor:default;opacity:.8}.wc.soon:hover{transform:none}
+  .wc.soon .pic{background:linear-gradient(135deg,#5d4a33,#a8875a);display:flex;align-items:center;justify-content:center}
+  .wc .meta{padding:14px 16px 16px}
+  .wc .when{font:600 13px Inter;color:var(--gold);letter-spacing:.03em}
+  .wc .t{display:block;font:500 25px/1.15 "Cormorant Garamond",serif;margin:4px 0}
+  .wc .by{font-size:14px;color:#cdbfa9}
+  .meet{position:relative;text-align:center;margin:60px 0 50px;z-index:2}
+  .meet svg{width:min(520px,90%);height:auto;overflow:visible}
+  .meet path{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 1.8s ease}
+  .meet.in path{stroke-dashoffset:0}
+  .meet .ring{opacity:0;transform:scale(.4);transform-origin:260px 150px;transition:opacity .6s 1.4s,transform .8s 1.4s cubic-bezier(.2,1.4,.4,1)}
+  .meet.in .ring{opacity:1;transform:none}
+  .meet h3{font:500 clamp(34px,4vw,52px)/1.05 "Cormorant Garamond",serif;margin:8px 0 4px}
+  .meet p{margin:0;color:#cdbfa9}
+  .lane{display:flex;justify-content:space-between;max-width:1200px;margin:0 auto;padding:10px 4vw 0;font:600 14px Inter;color:#cdbfa9;position:relative;z-index:2}
+  .lane span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08)}
+  .lane:empty{display:none}
+  @media (max-width:760px){
+    .spine{left:22px}.node,.node.L,.node.R{width:auto;margin-left:52px;margin-right:0}.node.L:before,.node.R:before{left:-38px;right:auto}
+    .wyear b{font-size:26px}.wyear .yp{padding:6px 16px}.lane{display:none}
+  }
+  /* ===== Map: the places of their lives ===== */
+  #mapv{position:relative;padding-bottom:20px}
+  .mapwrap{position:relative;height:calc(100vh - 250px);min-height:460px;margin:10px 4vw 30px;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  #map{position:absolute;inset:0;background:#b9cfd0}
+  .mside{position:absolute;right:16px;top:16px;bottom:16px;width:min(360px,44%);z-index:500;background:rgba(23,18,13,.92);backdrop-filter:blur(6px);border-radius:14px;padding:18px;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4);color:#f6efe4}
+  .mside h3{font:500 30px/1.1 "Cormorant Garamond",serif;margin:0 0 2px}
+  .mside .sub{color:var(--gold);font:600 13px Inter;margin-bottom:14px}
+  .mside .it{display:flex;gap:12px;align-items:center;width:100%;border:0;background:rgba(255,255,255,.06);color:inherit;text-align:left;border-radius:10px;padding:8px;margin:0 0 8px;cursor:pointer}
+  .mside .it:hover{background:rgba(255,255,255,.12)}
+  .mside .it .th{flex:0 0 96px;aspect-ratio:16/9;border-radius:6px;background:#2a2018 center/cover no-repeat}
+  .mside .it b{display:block;font:500 19px/1.15 "Cormorant Garamond",serif}
+  .mside .it small{color:#cdbfa9;font-size:13px}
+  .mctl{position:absolute;left:16px;bottom:16px;z-index:500;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .mctl button{border:0;border-radius:999px;padding:12px 20px;font:700 16px Inter;background:var(--gold);color:#1b140d;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+  .mctl .yr{font:500 40px/1 "Cormorant Garamond",serif;color:#2b2219;text-shadow:0 1px 0 #fff;min-width:110px}
+  .pin{width:18px;height:18px;border-radius:50%;background:#8a4b2a;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:transform .3s}
+  .pin.big{width:24px;height:24px}
+  .pin.hot{transform:scale(1.6);background:var(--gold2)}
+  .ptag{font:600 13px Inter;color:#2b2219;background:rgba(255,253,248,.92);padding:2px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  .leaflet-tooltip.ptip{background:transparent;border:0;box-shadow:none;padding:0}
+  .leaflet-tooltip.ptip:before{display:none}
+  .mpop{position:absolute;left:50%;top:18px;transform:translateX(-50%) translateY(-20px);z-index:600;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;width:min(420px,80%);background:rgba(23,18,13,.94);border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);color:#f6efe4}
+  .mpop.on{opacity:1;transform:translateX(-50%)}
+  .mpop .ph{aspect-ratio:16/9;background:#2a2018 center/cover no-repeat}
+  .mpop div{padding:10px 14px 12px}
+  .mpop small{color:var(--gold);font:600 13px Inter}
+  .mpop b{display:block;font:500 22px/1.15 "Cormorant Garamond",serif}
+  .mnote{margin:0 4vw;color:#cdbfa9;font-size:14px}
+  @media (max-width:760px){.mapwrap{height:72vh;margin:10px 3vw 20px}.mside{left:10px;right:10px;top:auto;bottom:70px;width:auto;max-height:42%}.mctl .yr{font-size:30px;min-width:70px}.mctl button{padding:10px 16px;font-size:15px}}
 </style>
 </head>
 <body class="theater">
@@ -386,6 +476,7 @@
     <div class="seg" role="group" aria-label="View">
       <button id="vT" aria-pressed="true">Theater</button>
       <button id="vL" aria-pressed="false">Timeline</button>
+      <button id="vM" aria-pressed="false">Map</button>
     </div>
     <div class="seg" role="group" aria-label="Who is telling" id="whoSeg"></div>
     <div class="srch" id="srch"><button class="sbtn" id="qBtn" aria-label="Search stories" title="Search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><input id="q" type="search" placeholder="Search names, places, words" aria-label="Search stories" autocomplete="off"></div>
@@ -406,9 +497,21 @@
   <main id="every" class="hide"><div class="ev" id="ev"></div></main>
   <main id="person" class="hide"><div class="person" id="pp"></div></main>
   <main id="timeline" class="hide">
-    <div class="tlhead"><h1 id="tlT"></h1><p id="tlP"></p></div>
-    <div class="tl" id="tlKeep" style="padding-bottom:0"></div>
-    <div class="tl" id="tl"></div>
+    <div class="wbg" id="wbg"><i></i><i></i></div>
+    <div class="intro"><h1 id="tlT"></h1><p id="tlP"></p></div>
+    <div class="wyear" aria-hidden="true"><div class="yp"><b id="wyB"></b><small id="wyS"></small></div></div>
+    <div class="lane" id="lane"></div>
+    <div class="road" id="road"><div class="spine"><i id="spineI"></i></div></div>
+    <div hidden><div id="tlKeep"></div><div id="tl"></div></div>
+  </main>
+  <main id="mapv" class="hide">
+    <div class="intro"><h1 id="mpT">The places of their lives</h1><p>Every pin is a place from their stories. Press play to travel through them in order, or tap a pin to see the stories from there.</p></div>
+    <div class="mapwrap"><div id="map"></div>
+      <div class="mpop" id="mpop"><div class="ph" id="popPh"></div><div><small id="popW"></small><b id="popT"></b></div></div>
+      <div class="mside" id="mside"></div>
+      <div class="mctl"><button id="mPlay">▶ Play their journey</button><span class="yr" id="mYr"></span></div>
+    </div>
+    <p class="mnote" id="mNote"></p>
   </main>
 
   <div class="panel">
@@ -446,7 +549,9 @@
   <div class="nav"><button id="pPrev">◀ Previous</button><button class="nx" id="pNext">Next story ▶</button></div>
 </div>
 
-<script id="enc" type="application/json">{"s": "wwBsKunCaid9vp5EYhluHw==", "iv": "0h6Hzpj6Y7taj2Yd", "ct": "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", "it": 310000}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script id="enc" type="application/json">{"s": "wwBsKunCaid9vp5EYhluHw==", "iv": "co4SmFiqfdjJTvTb", "ct": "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", "it": 310000}</script>
 <script>window.LW_MOTION = true;</script>
 <script src="../common.js"></script>
 <script>
@@ -455,6 +560,7 @@ LW.demoBar();
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const FK = (() => { const n = location.pathname.split("/").filter(Boolean).pop() || ""; return n === "family" ? "lwFam" : n === "christian" ? "lwFamChr" : "lwFam:" + n; })();
 const COLORS = [["#7a5a3a","#c9a46b"],["#5d6b4a","#b7c28d"],["#6b4a5a","#c99ab0"],["#8a4b3b","#e0a080"],["#3f5a6b","#8fb5c9"],["#4f4a6b","#a39fd0"],["#6b5a3a","#d6be86"],["#3b5f5a","#8cc4b8"],["#6b3f3f","#d69a8f"],["#4a4a4a","#a8a8a8"]];
 let D = null, all = [], who = "all", view = "theater", KEY = null; const BLOBS = new Map();
 
@@ -474,7 +580,7 @@ function start(data) {
   $("famName").textContent = D.family;
   $("tlT").textContent = D.family + ", in their own words";
   const mins = Math.round(all.reduce((a, s) => { const [m, x] = s.len.split(":"); return a + (+m) * 60 + (+x); }, 0) / 60);
-  $("tlP").textContent = all.length + " stories from " + D.tellers + ", about " + mins + " minutes in all, in the order their lives happened.";
+  $("tlP").textContent = all.length + " stories from " + D.tellers + ", about " + mins + " minutes in all, in the order their lives happened. Scroll down and the years roll by. Tap any painting to watch.";
   const feat = all.find(s => /Why We're Telling/.test(s.t)) || all[0];
   $("heroEy").textContent = feat.chapter + " · told by " + feat.by;
   $("heroT").textContent = feat.t;
@@ -485,7 +591,7 @@ function start(data) {
   whoButtons();
   render();
   const h = location.hash.slice(1), hp = h.startsWith("person-") && people().find(p => slug(p) === h.slice(7));
-  if (false) openPerson(hp); else setView(h === "timeline" ? "timeline" : "theater");
+  if (false) openPerson(hp); else setView(h === "timeline" || h === "map" ? h : "theater");
 }
 
 function thumb(s) {
@@ -561,13 +667,13 @@ function dressThumbs(root) {
   root.querySelectorAll(".thumb[data-m]").forEach(t => {
     picObs.observe(t);
     const m = t.dataset.m, trig = t.closest("button") || t;
-    LW.preview(t, { preview: () => media(m, "mp4") }, trig);
+    if (!D.noclip) LW.preview(t, { preview: () => media(m, "mp4") }, trig);
   });
 }
 const shown = s => who === "all" || s.by.includes(who);
 
-function seen() { try { return JSON.parse(localStorage.getItem("lwSeen") || "[]"); } catch (e) { return []; } }
-function markSeen(s) { try { const l = seen().filter(x => x !== s.id); l.unshift(s.id); localStorage.setItem("lwSeen", JSON.stringify(l.slice(0, 12))); } catch (e) {} }
+function seen() { try { return JSON.parse(localStorage.getItem(("lwSeen:" + FK)) || "[]"); } catch (e) { return []; } }
+function markSeen(s) { try { const l = seen().filter(x => x !== s.id); l.unshift(s.id); localStorage.setItem(("lwSeen:" + FK), JSON.stringify(l.slice(0, 12))); } catch (e) {} }
 function keepList() { return seen().map(id => all.find(s => s.id === id)).filter(Boolean).filter(shown).slice(0, 8); }
 const cardHtml = s => '<button class="card" data-i="' + all.indexOf(s) + '">' + thumb(s) + '<span class="t">Told by ' + esc(s.by) + ' · ' + esc(s.len) + '</span></button>';
 function render() {
@@ -575,15 +681,15 @@ function render() {
   $("tlKeep").innerHTML = keep.length ? '<section class="stage" style="padding-left:0;margin-top:0"><h2>Keep watching</h2><div class="meta">Stories you opened on this device</div><div class="grid">' + keep.map(cardHtml).join("") + '</div></section>' : "";
   $("rows").innerHTML = (keep.length ? '<div class="row"><h2>Keep watching <small>on this device</small></h2><div class="rail">' + keep.map(s => '<button class="tile" data-i="' + all.indexOf(s) + '" aria-label="Play ' + esc(s.t) + '">' + thumb(s) + '</button>').join("") + '</div></div>' : "") + D.chapters.map((ch, ci) => {
     const list = ch.stories.filter(shown); if (!list.length) return "";
-    return '<div class="row"><h2>' + esc(ch.name) + ' <small>' + list.length + (list.length === 1 ? ' story' : ' stories') + '</small>'</h2><div class="rail">' +
+    return '<div class="row"><h2>' + esc(ch.name) + ' <small>' + list.length + (list.length === 1 ? ' story' : ' stories') + '</small></h2><div class="rail">' +
       list.map(s => '<button class="tile" data-i="' + all.indexOf(s) + '" aria-label="Play ' + esc(s.t) + '">' + thumb(s) + '</button>').join("") + '</div></div>';
-  }).join("");
+  }).join("") + soonRow();
   let n = 0;
   $("tl").innerHTML = D.chapters.map((ch, ci) => {
     const list = ch.stories.filter(shown); if (!list.length) return "";
     n++;
     const secs = list.reduce((a, s) => { const [m, x] = s.len.split(":"); return a + (+m) * 60 + (+x); }, 0);
-    return '<section class="stage"><div class="dot">' + n + '</div><h2>' + esc(ch.name) + '</h2><div class="meta">' + list.length + (list.length === 1 ? ' story · ' : ' stories · ') + Math.max(1, Math.round(secs / 60)) + ' minutes</div><div class="grid">' +
+    return '<section class="stage"><div class="dot">' + n + '</div><h2>' + esc(ch.name) + '</h2><div class="meta">' + list.length + ' stories · ' + Math.max(1, Math.round(secs / 60)) + ' minutes</div><div class="grid">' +
       list.map(cardHtml).join("") + '</div></section>';
   }).join("");
   renderEvery(); if (curPerson) renderPerson();
@@ -594,24 +700,27 @@ function render() {
 
 function setView(v) {
   if ($("q").value) { $("q").value = ""; $("hits").classList.add("hide"); $("hits").innerHTML = ""; }
-  view = v; document.body.classList.remove("theater", "timeline", "v-every", "v-person"); document.body.classList.add(v === "timeline" ? "timeline" : "theater");
+  view = v; document.body.classList.remove("theater", "timeline", "v-every", "v-person", "v-life"); document.body.classList.add("theater");
+  if (v === "timeline" || v === "map") document.body.classList.add("v-life");
   if (v === "every" || v === "person") document.body.classList.add("v-" + v);
-  ["theater", "timeline", "every", "person"].forEach(x => $(x).classList.toggle("hide", v !== x));
-  document.querySelector(".hero").classList.toggle("hide", v === "person");
-  $("vT").setAttribute("aria-pressed", v === "theater"); $("vL").setAttribute("aria-pressed", v === "timeline");
-  if (v !== "person") { try { localStorage.setItem("lwView", v); } catch (e) {} }
+  ["theater", "timeline", "every", "person"].forEach(x => $(x).classList.toggle("hide", v !== x)); $("mapv").classList.toggle("hide", v !== "map");
+  document.querySelector(".hero").classList.toggle("hide", v === "person" || v === "timeline" || v === "map");
+  $("vT").setAttribute("aria-pressed", v === "theater"); $("vL").setAttribute("aria-pressed", v === "timeline"); $("vM").setAttribute("aria-pressed", v === "map");
+  if (v === "timeline") buildWalk(); else if (v === "map") initMap(); if (v !== "map") stopJourney();
+  if (v !== "person") { try { localStorage.setItem(("lwView:" + FK), v); } catch (e) {} }
   history.replaceState(null, "", "#" + (v === "person" ? "person-" + slug(curPerson) : v));
-  window.scrollTo({top: 0});
+  window.scrollTo({top: 0}); if (v === "timeline") setTimeout(walkScroll, 60);
 }
 $("vT").onclick = () => setView("theater");
 $("vL").onclick = () => setView("timeline");
+$("vM").onclick = () => setView("map");
 function whoButtons() {
   const people = [...new Set(all.flatMap(s => s.by.split(" and ")))];
   $("whoSeg").innerHTML = ['<button data-w="all" aria-pressed="true">Everyone</button>'].concat(people.map(p => '<button data-w="' + esc(p) + '" aria-pressed="false">' + esc(p) + '</button>')).join("");
   document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
     who = b.dataset.w;
     document.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-pressed", x === b));
-    render();
+    render(); walkBuilt = false; $("road").querySelectorAll(".node,.dec,.meet").forEach(n => n.remove()); if (view === "timeline") buildWalk(); if (map) { map.remove(); map = null; pins = {}; if (view === "map") initMap(); }
   });
 }
 
@@ -680,6 +789,123 @@ document.addEventListener("fullscreenchange", onFs); document.addEventListener("
 // puts the whole player full screen and the next story stays full screen
 $("fsHit").onclick = goFs;
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("fsHit").style.display = "none";
+
+
+// ===== stories still being finished =====
+const soonList = () => (D.soon || []).filter(x => who === "all" || !x.by || x.by.includes(who));
+const soonThumb = (x, k) => { const [c1, c2] = COLORS[(k + 3) % COLORS.length]; return '<div class="thumb soon" style="--c1:' + c1 + ';--c2:' + c2 + '"><span class="badge">Coming soon</span>' + (x.by ? '<span class="who">' + esc(x.by) + '</span>' : '') + '<span class="ft">' + esc(x.t) + '</span></div>'; };
+function soonRow() { const l = soonList(); return l.length ? '<div class="row"><h2>Coming soon <small>' + l.length + (l.length === 1 ? ' more story' : ' more stories') + '</small></h2><div class="rail">' + l.map((x, k) => '<div class="tile soonT" aria-label="' + esc(x.t) + ', coming soon">' + soonThumb(x, k) + '</div>').join("") + '</div></div>' : ""; }
+
+// ===== Timeline: walk through their lives =====
+const place = s => ((D.places || {})[s.pl] || [""])[0];
+const pill = s => s.py || (s.yr >= 2026 ? "Today" : s.yr < 1950 && D.eras !== "chapters" ? Math.floor(s.yr / 10) * 10 + "s" : String(s.yr || ""));
+const when = s => s.wh || (s.yr >= 2026 ? "Today" : s.yr + (place(s) ? " · " + place(s) : ""));
+const lifeList = () => all.filter(shown).slice().sort((a, b) => (a.o != null && b.o != null ? a.o - b.o : (a.yr || 0) - (b.yr || 0)) || all.indexOf(a) - all.indexOf(b));
+const ERAS = [
+  [0, 1949, "Before them", "Where their parents' stories begin"],
+  [1950, 1959, "The 1950s", "Growing up"],
+  [1960, 1969, "The 1960s", "School, faith and first callings"],
+  [1970, 1979, "The 1970s", "Starting out together"],
+  [1980, 1989, "The 1980s", "Raising a family"],
+  [1990, 1999, "The 1990s", "Work and service"],
+  [2000, 2025, "The 2000s", "Grandchildren and new adventures"],
+  [2026, 3000, "Today", "What they want you to remember"]];
+const eraOf = s => D.eras === "chapters" ? [s.chapter, s.chapter, s.chapter, ""] : ERAS.find(e => s.yr >= e[0] && s.yr <= e[1]);
+let walkBuilt = false, walkBg = null, walkTick = false, life = [];
+function walkScroll() {
+  if (walkTick || view !== "timeline") return; walkTick = true; requestAnimationFrame(() => { walkTick = false;
+    const road = $("road"), r = road.getBoundingClientRect(), vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * .55 - r.top) / r.height)); $("spineI").style.height = (p * 100) + "%";
+    const top = document.querySelector(".top"); document.documentElement.style.setProperty("--wy", (top ? top.getBoundingClientRect().bottom + 12 : 112) + "px");
+    let best = null, bd = 1e9; road.querySelectorAll(".node[data-i],.meet").forEach(n => { const y = n.getBoundingClientRect().top + 40 - vh * .45; if (Math.abs(y) < bd) { bd = Math.abs(y); best = n; } });
+    if (!best) return; $("wyB").textContent = best.dataset.yr; $("wyS").textContent = best.dataset.lbl || "";
+    if (best.dataset.i && best !== walkBg) { walkBg = best; const s = all[+best.dataset.i]; if (s.m) media(s.m, "jpg").then(u => { if (walkBg !== best) return; const L = $("wbg").children, k = L[0].classList.contains("on") ? 1 : 0; L[k].style.backgroundImage = "url(" + u + ")"; L[k].classList.add("on"); L[1 - k].classList.remove("on"); }).catch(() => {}); }
+  }); }
+addEventListener("scroll", walkScroll, { passive: true });
+function hoverTalk(btn, s) {
+  if (D.noclip || !s.m) return; let v = null, t = null; const pic = btn.querySelector(".pic");
+  btn.addEventListener("mouseenter", () => { t = setTimeout(() => media(s.m, "mp4").then(u => { if (v) return; v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.src = u; pic.appendChild(v); v.play().then(() => v && v.classList.add("on")).catch(() => {}); }).catch(() => {}), 300); });
+  btn.addEventListener("mouseleave", () => { clearTimeout(t); if (v) { v.pause(); v.remove(); v = null; } });
+}
+function buildWalk() {
+  if (walkBuilt) return; walkBuilt = true; walkBg = null;
+  const road = $("road"); let html = "", lastEra = null, met = false, alt = 0; life = lifeList();
+  const P = D.paths || [], meetAt = P.length === 2 ? life.findIndex(s => /Anniversary/i.test(s.t)) : -1;
+  $("lane").innerHTML = P.length === 2 ? P.map(n => '<span>' + esc(n) + "'s path</span>").join("") : "";
+  const side = s => { if (P.length !== 2) return "B"; const a = s.by.includes(P[0]), b = s.by.includes(P[1]); return a && b ? "B" : b ? "R" : "L"; };
+  const eraPlaces = e => { const c = {}; life.filter(s => eraOf(s)[2] === e[2] && place(s)).forEach(s => { const n = place(s).split(",")[0]; c[n] = (c[n] || 0) + 1; }); const t = Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 3); return t.length ? t.join(", ").replace(/, ([^,]*)$/, " and $1") : ""; };
+  life.forEach((s, k) => {
+    const e = eraOf(s), i = all.indexOf(s);
+    if (!met && k === meetAt) { met = true;
+      html += '<div class="meet" data-yr="' + esc(pill(s)) + '" data-lbl="' + esc(place(s)) + '"><svg viewBox="0 0 520 220" aria-hidden="true"><path d="M20 10 C 120 10, 200 60, 260 150" stroke="#9cc0e6"/><path d="M500 10 C 400 10, 320 60, 260 150" stroke="#e7a6a6"/><path d="M260 150 L 260 215" stroke="#d8b47a"/><g class="ring"><circle cx="248" cy="150" r="16" fill="none" stroke="#d8b47a" stroke-width="4"/><circle cx="272" cy="150" r="16" fill="none" stroke="#d8b47a" stroke-width="4"/></g></svg><h3>Their paths meet</h3><p>Married in ' + esc(pill(s)) + '</p></div>'; }
+    if (!lastEra || e[2] !== lastEra[2]) { lastEra = e; const ep = eraPlaces(e), sub = [e[3], ep].filter(Boolean).join(" · "); html += '<div class="dec"><h3>' + esc(e[2]) + '</h3>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>'; }
+    let sd = side(s); if (met || sd === "B") sd = (alt++ % 2) ? "R" : "L";
+    html += '<div class="node ' + sd + '" data-i="' + i + '" data-yr="' + esc(pill(s)) + '" data-lbl="' + esc(place(s) || s.chapter) + '"><button class="wc" aria-label="Play ' + esc(s.t) + '"><div class="pic"></div><div class="meta"><span class="when">' + esc(when(s)) + '</span><span class="t">' + esc(s.t) + '</span><span class="by">Told by ' + esc(s.by) + ' · ' + esc(s.len) + '</span></div></button></div>';
+  });
+  const sl = soonList();
+  if (sl.length) { html += '<div class="dec"><h3>Coming soon</h3><p>' + sl.length + (sl.length === 1 ? ' more story is' : ' more stories are') + ' being finished</p></div>';
+    sl.forEach(x => { const sd = (alt++ % 2) ? "R" : "L"; html += '<div class="node ' + sd + '" data-yr="Soon" data-lbl=""><div class="wc soon"><div class="pic"><span class="sb">Coming soon</span></div><div class="meta"><span class="t">' + esc(x.t) + '</span>' + (x.by ? '<span class="by">Told by ' + esc(x.by) + '</span>' : '') + '</div></div></div>'; }); }
+  road.insertAdjacentHTML("beforeend", html);
+  const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; en.target.classList.add("in"); io.unobserve(en.target);
+    const n = en.target; if (n.dataset.i) { const s = all[+n.dataset.i]; if (s.m) media(s.m, "jpg").then(u => { const im = new Image(); im.alt = ""; im.src = u; n.querySelector(".pic").prepend(im); }).catch(() => {}); } }), { rootMargin: "0px 0px -8% 0px" });
+  road.querySelectorAll(".node,.meet").forEach(n => io.observe(n));
+  road.querySelectorAll(".node[data-i]").forEach(n => { const i = +n.dataset.i, b = n.querySelector(".wc"); b.onclick = () => play(i); hoverTalk(b, all[i]); });
+  setTimeout(walkScroll, 50);
+}
+
+// ===== Map: the places of their lives =====
+let map = null, pins = {}, journey = null;
+function placeGroups() { const g = {}; lifeList().forEach(s => { if (s.pl && D.places && D.places[s.pl]) (g[s.pl] = g[s.pl] || []).push(s); }); return g; }
+function showPlace(k) {
+  const g = placeGroups()[k] || [], p = D.places[k]; if (!p) return;
+  const yrs = g.filter(s => !s.py && s.yr < 2026).map(s => s.yr);
+  const span = g.every(s => !s.py) && yrs.length ? (Math.min(...yrs) === Math.max(...yrs) ? Math.min(...yrs) + " · " : Math.min(...yrs) + " to " + Math.max(...yrs) + " · ") : "";
+  $("mside").innerHTML = '<h3>' + esc(p[0]) + '</h3><div class="sub">' + span + g.length + (g.length === 1 ? ' story' : ' stories') + '</div>' + g.map((s, j) => '<button class="it" data-j="' + j + '"><span class="th"></span><span><b>' + esc(s.t) + '</b><small>' + esc(pill(s)) + ' · told by ' + esc(s.by) + '</small></span></button>').join("");
+  $("mside").querySelectorAll(".it").forEach(b => { const s = g[+b.dataset.j]; b.onclick = () => play(all.indexOf(s)); if (s.m) media(s.m, "jpg").then(u => b.querySelector(".th").style.backgroundImage = "url(" + u + ")").catch(() => {}); });
+  Object.values(pins).forEach(m => m.getElement() && m.getElement().querySelector(".pin").classList.remove("hot"));
+  if (pins[k] && pins[k].getElement()) pins[k].getElement().querySelector(".pin").classList.add("hot");
+}
+function initMap() {
+  $("mpT").textContent = "The places of their lives";
+  const g = placeGroups(), keys = Object.keys(g), off = lifeList().filter(s => !(s.pl && D.places && D.places[s.pl])).length;
+  $("mNote").textContent = off ? off + (off === 1 ? " story doesn't" : " stories don't") + " name a place yet, so " + (off === 1 ? "it shows" : "they show") + " on the Timeline only." : "";
+  if (map || !window.L) { if (map) setTimeout(() => map.invalidateSize(), 50); return; }
+  map = L.map("map", { zoomControl: true, attributionControl: true, minZoom: 2, maxZoom: 10, zoomSnap: .25 }).setView([40, -105], 4);
+  map.attributionControl.addAttribution("Map outlines: Natural Earth");
+  Promise.all([fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json").then(r => r.json()), fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(r => r.json())]).then(([w, us]) => {
+    if (!map) return;
+    L.geoJSON(topojson.feature(w, w.objects.countries), { interactive: false, style: { color: "#a88e66", weight: 1, fillColor: "#efe3c8", fillOpacity: 1 } }).addTo(map).bringToBack();
+    L.geoJSON(topojson.mesh(us, us.objects.states, (a, b) => a !== b), { interactive: false, style: { color: "#c4ad86", weight: .8, dashArray: "3 3" } }).addTo(map);
+  }).catch(() => {});
+  keys.forEach(k => { const p = D.places[k];
+    const m = L.marker([p[1], p[2]], { icon: L.divIcon({ className: "", html: '<div class="pin' + (g[k].length > 4 ? ' big' : '') + '"></div>', iconSize: [24, 24], iconAnchor: [12, 12] }) }).addTo(map);
+    m.bindTooltip('<span class="ptag">' + esc(p[0]) + ' · ' + g[k].length + '</span>', { className: "ptip", direction: "top", offset: [0, -10] });
+    m.on("click", () => { stopJourney(); showPlace(k); map.flyTo([p[1], p[2]], Math.max(map.getZoom(), 6), { duration: .8 }); });
+    pins[k] = m; });
+  let pts = keys.map(k => [D.places[k][1], D.places[k][2]]); const am = pts.filter(x => x[1] < -60); if (am.length >= 3) pts = am;
+  if (pts.length) map.fitBounds(pts, { paddingTopLeft: [40, 40], paddingBottomRight: [innerWidth > 760 ? 400 : 40, innerWidth > 760 ? 60 : 200], maxZoom: 7 });
+  if (keys.length) showPlace(lifeList().find(s => g[s.pl]).pl);
+  setTimeout(() => map && map.invalidateSize(), 60);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function stopJourney() { if (journey) journey.stop = true; journey = null; if ($("mPlay")) $("mPlay").textContent = "▶ Play their journey"; if ($("mpop")) $("mpop").classList.remove("on"); }
+$("mPlay").onclick = async () => {
+  if (journey) return stopJourney(); if (!map) return;
+  const J = journey = { stop: false }; $("mPlay").textContent = "❚❚ Stop";
+  const g = placeGroups(), steps = lifeList().filter(s => g[s.pl] && s.yr < 2026);
+  let line = L.polyline([], { color: "#8a4b2a", weight: 3, opacity: .85, dashArray: "6 8" }).addTo(map), prev = null;
+  for (const s of steps) {
+    if (J.stop) break;
+    const p = D.places[s.pl]; $("mYr").textContent = pill(s);
+    if (s.pl !== prev) { line.addLatLng([p[1], p[2]]); map.flyTo([p[1], p[2]], p[2] > 0 || p[2] < -150 ? 4 : 6, { duration: 1.6 }); showPlace(s.pl); await sleep(1700); prev = s.pl; }
+    if (J.stop) break;
+    $("popW").textContent = pill(s) + " · " + p[0]; $("popT").textContent = s.t; $("popPh").style.backgroundImage = "";
+    if (s.m) media(s.m, "jpg").then(u => $("popPh").style.backgroundImage = "url(" + u + ")").catch(() => {});
+    $("mpop").classList.add("on"); await sleep(2600); $("mpop").classList.remove("on"); await sleep(400);
+  }
+  setTimeout(() => map && map.removeLayer(line), J.stop ? 0 : 6000);
+  if (!J.stop) { $("mYr").textContent = ""; stopJourney(); }
+};
 
 // everything tab, person pages, albums, slideshow, sharing
 let curPerson = null;
@@ -818,11 +1044,11 @@ document.addEventListener("keydown", e => { if (!$("pl").classList.contains("on"
 
 // gate
 async function tryCode(code, quiet) {
-  try { const d = await unlock(code); if ($("rem") && $("rem").checked) { try { localStorage.setItem("lwFam", code); } catch (e) {} } start(d); return true; }
+  try { const d = await unlock(code); if ($("rem") && $("rem").checked) { try { localStorage.setItem(FK, code); } catch (e) {} } start(d); return true; }
   catch (e) { if (!quiet) $("err").textContent = "That code didn't match. Check it and try again."; return false; }
 }
 $("gf").onsubmit = async e => { e.preventDefault(); $("err").textContent = "Opening…"; await tryCode($("code").value); };
-let saved = null; try { saved = localStorage.getItem("lwFam"); } catch (e) {}
+let saved = null; try { saved = localStorage.getItem(FK); } catch (e) {}
 if (saved) tryCode(saved, true);
 }
 </script>
