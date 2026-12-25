@@ -87,11 +87,14 @@ ALLOWED_ORIGIN = "https://legacyworks.studio"
 ```
 then `npx wrangler deploy` again.
 
-**Add rate limiting** (stops spam floods):
+**Enable rate limiting before public traffic** (the Worker has no effective
+per-IP limit until this binding is configured):
 ```
 npx wrangler kv namespace create RATE_LIMIT
 ```
 Paste the id into `wrangler.toml`, uncomment the `kv_namespaces` block, deploy again.
+The KV counter is best-effort under concurrent requests. Also add a Cloudflare
+WAF rate limiting rule for `/api/submit` if the site receives public or paid traffic.
 
 ---
 

@@ -40,8 +40,9 @@ database_id = "63da30d9-c91a-45bf-b18a-d8bd4d2c3980"
 
 [vars]
 # Lock this to your site once live, e.g. "https://legacyworks.studio"
-# Leave "*" while testing.
-ALLOWED_ORIGIN = "*"
+# Browser clients run on the production site. Set a separate local value only
+# in an untracked .dev.vars file when using Wrangler locally.
+ALLOWED_ORIGIN = "https://legacyworks.studio"
 
 # Optional rate limiting — uncomment after creating the KV namespace (step 7)
 # [[kv_namespaces]]

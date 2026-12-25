@@ -164,7 +164,7 @@
         '</div>'+
         (l.urgency?'<div class="urgency-note">'+esc(l.urgency)+'</div>':'')+
         '<div class="row">'+
-          '<a href="/a/'+esc(l.slug)+'" target="_blank">Open their archive \u2197</a>'+
+          '<a href="/a/'+esc(l.slug)+'" target="_blank" rel="noopener noreferrer">Open their archive \u2197</a>'+
           '<select data-id="'+l.id+'" class="st">'+
             ['new','contacted','customer','archived'].map(function(s){
               return '<option value="'+s+'"'+((l.status||'new')===s?' selected':'')+'>'+s+'</option>';
