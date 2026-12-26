@@ -74,7 +74,9 @@ export async function onRequestPost({ request, env }) {
   if (!FAMILIES.includes(family)) return json({ ok: false, error: "bad_request" }, 400);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(video)) return json({ ok: false, error: "bad_request" }, 400);
   if (!KINDS.includes(kind)) return json({ ok: false, error: "bad_request" }, 400);
-  if (!story || (!kind && !note)) return json({ ok: false, error: "bad_request" }, 400);
+  if (!story) return json({ ok: false, error: "bad_request" }, 400);
+  // Thomas, Dec 26: a typed description of what is wrong is required; a tapped kind alone is not enough
+  if ((note.match(/[\p{L}\p{N}]/gu) || []).length < 6 || !/\p{L}{2,}/u.test(note)) return json({ ok: false, error: "description_required" }, 400);
 
   if (!env.RESEND_API_KEY) return json({ ok: false, error: "email_not_configured" }, 503);
 
@@ -83,14 +85,16 @@ export async function onRequestPost({ request, env }) {
     ["Family", family], ["Story", story], ["Told by", teller || "-"], ["At", t + " into the video"],
     ["What looks off", kind || "-"], ["Bunny video ID", video], ["Page", page || "-"], ["Received", new Date().toISOString()],
   ];
-  const subject = "Video report: " + story + " at " + t + " (" + family + ")";
-  const text = "A viewer reported a problem in a family library video.\n\n" +
-    lines.map(l => l[0] + ": " + l[1]).join("\n") + "\n\nTheir note:\n" + (note || "(none)") +
+  const gist = note.replace(/\s+/g, " ").slice(0, 60) + (note.length > 60 ? "…" : "");
+  const subject = "Video report: " + story + " at " + t + ": \"" + gist + "\"";
+  const text = "WHAT'S WRONG (in the viewer's words):\n" + note + "\n\n" +
+    lines.map(l => l[0] + ": " + l[1]).join("\n") +
     "\n\nThe story's notes, transcript and edit files are in Drive under the family's story folder.";
   const html = '<div style="font-family:Inter,Arial,sans-serif;color:#1b2838;line-height:1.6">' +
-    '<h2 style="font-family:Georgia,serif;font-weight:500">Video report</h2><table style="border-collapse:collapse">' +
+    '<h2 style="font-family:Georgia,serif;font-weight:500">Video report</h2>' +
+    '<div style="background:#fff4d6;border-left:5px solid #c98a12;padding:12px 16px;margin:0 0 16px;font-size:17px"><div style="font-size:13px;color:#7a5a12;text-transform:uppercase;letter-spacing:.04em">What\'s wrong, in the viewer\'s words</div>' + escapeHtml(note).replace(/\n/g, "<br>") + '</div><table style="border-collapse:collapse">' +
     lines.map(l => '<tr><td style="padding:4px 14px 4px 0;color:#5c6470">' + escapeHtml(l[0]) + '</td><td><strong>' + escapeHtml(l[1]) + '</strong></td></tr>').join("") +
-    '</table><p><strong>Their note</strong><br>' + (escapeHtml(note) || "(none)").replace(/\n/g, "<br>") + '</p></div>';
+    '</table></div>';
 
   let resp;
   try {
