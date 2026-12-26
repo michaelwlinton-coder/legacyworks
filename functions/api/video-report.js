@@ -11,14 +11,15 @@
      - Returns { ok: true } ONLY after the email provider accepts the send.
 
    Config (set in the Cloudflare Pages project, never in code):
-     RESEND_API_KEY  (secret) required; same key the Christmas reservation form uses.
+     RESEND_API_KEY  (secret) required: a Resend key from Thomas's account, "Sending access" only,
+                     limited to notifications.auroradonate.com. Set it for Preview and Production.
      RESEND_FROM     (var)    optional verified sender.
    With no key it answers 503 { error: "email_not_configured" } and the page says
    the report didn't send. It never pretends a report went through.
    ============================================================================ */
 
 const RECIPIENTS = ["thomaszc4@gmail.com"];
-const DEFAULT_FROM = "Legacy Works Library <library@legacyworks.us>";
+const DEFAULT_FROM = "Legacy Works Library <library@notifications.auroradonate.com>"; // verified in Thomas's Resend (Dec 26)
 const MAX_BODY_BYTES = 8 * 1024;
 const FAMILIES = ["The Linton Family", "The Christian Family", "The Brian Family"];
 const KINDS = ["Wrong name or word", "Picture looks off", "Sound problem", "Something else", ""];
