@@ -780,27 +780,41 @@ function inviteText(p) {
   const fam = S.data.family.name;
   return p.role === 'storyteller'
     ? `Hi ${first(p.name)}! Tap this link to record a favorite story for ${fam}. One tap to open, one tap to start: ${linkFor(p.token, 'r')}`
-    : `Hi ${first(p.name)}! Here is our family story page for ${fam}. You can watch stories, add photos and videos, and send questions: ${linkFor(p.token, 'h')}`;
+    : `Hi ${first(p.name)}! ${first(S.data.me.name)} invited you to ${fam}'s story page. You can watch stories, add photos and videos, and send questions: ${linkFor(p.token, 'h')}`;
 }
 function viewPeople() {
   tabs('people');
-  const me = S.data.me, org = isOrg(), nSt = storytellers().length, full = nSt >= 2;
-  const roleName = r => r === 'organizer' ? 'Organizer' : r === 'storyteller' ? 'Storyteller' : 'Family';
+  const me = S.data.me, org = isOrg(), st = me.role === 'storyteller', canInvite = org || st;
+  const nSt = storytellers().length, full = nSt >= 2;
+  const roleName = r => r === 'organizer' ? 'Organizer' : r === 'storyteller' ? 'Storyteller' : 'Family or friend';
+  const roleBtn = p => {
+    if (!org || p.id === me.id || p.role === 'organizer') return '';
+    if (p.role === 'storyteller') return `<button class="btn small ghost" data-role="${p.id}|family">Change to family or friend</button>`;
+    return full ? '' : `<button class="btn small ghost" data-role="${p.id}|storyteller">Make a storyteller</button>`;
+  };
   app().innerHTML = `<h1>${esc(S.data.family.name)}</h1>
     ${org ? `<div class="card small" style="background:#fff"><b>Your private link:</b> bookmark this page or save this link to come back.<br><code style="word-break:break-all">${esc(linkFor(S.token, 'h'))}</code></div>` : ''}
-    <p class="muted small">${nSt} of 2 storytellers. Unlimited family members, and anyone can add photos and videos.</p>
-    ${S.data.people.map(p => `<div class="card"><div class="row"><span class="av">${esc(initials(p.name))}</span><div class="grow"><b>${esc(p.name)}</b>${p.id === me.id ? ' (you)' : ''}<br><span class="muted small">${roleName(p.role)} &middot; ${S.data.stories.filter(s => s.about_id === p.id).length} stories</span></div></div>
-      ${p.token && p.id !== me.id ? `<div class="invite"><a class="btn small" href="sms:?&body=${encodeURIComponent(inviteText(p))}">Text invite</a><a class="btn small ghost" href="mailto:?subject=${encodeURIComponent('Your link for ' + S.data.family.name)}&body=${encodeURIComponent(inviteText(p))}">Email invite</a><button class="btn small ghost" data-copy="${esc(inviteText(p))}">Copy</button><a class="btn small ghost" href="${esc(linkFor(p.token, p.role === 'storyteller' ? 'r' : 'h'))}" target="_blank">Open as ${esc(first(p.name))}</a></div>` : ''}</div>`).join('')}
-    <form class="card stack" id="add"><h3>Add someone</h3>
+    <p class="muted small">${nSt} of 2 storytellers, chosen by the organizer. Unlimited family and friends, and anyone can add photos and videos.</p>
+    ${S.data.people.map(p => `<div class="card"><div class="row"><span class="av">${esc(initials(p.name))}</span><div class="grow"><b>${esc(p.name)}</b>${p.id === me.id ? ' (you)' : ''}<br><span class="muted small">${roleName(p.role)} &middot; ${S.data.stories.filter(s => s.about_id === p.id).length} stories${p.invited_by && p.invited_by !== p.id ? ' &middot; invited by ' + esc(person(p.invited_by).name) : ''}</span></div></div>
+      ${p.token && p.id !== me.id ? `<div class="invite"><a class="btn small" href="sms:?&body=${encodeURIComponent(inviteText(p))}">Text invite</a><a class="btn small ghost" href="mailto:?subject=${encodeURIComponent('Your link for ' + S.data.family.name)}&body=${encodeURIComponent(inviteText(p))}">Email invite</a><button class="btn small ghost" data-copy="${esc(inviteText(p))}">Copy</button><a class="btn small ghost" href="${esc(linkFor(p.token, p.role === 'storyteller' ? 'r' : 'h'))}" target="_blank">Open as ${esc(first(p.name))}</a></div>` : ''}
+      ${roleBtn(p) ? `<div class="invite">${roleBtn(p)}</div>` : ''}</div>`).join('')}
+    ${canInvite ? `<form class="card stack" id="add"><h3>${org ? 'Add someone' : 'Invite family or a friend'}</h3>
       <div><label>Name</label><input name="name" required maxlength="60" placeholder="Name"></div>
-      <div><label>They are a...</label><select name="role">${full ? '' : '<option value="storyteller">Storyteller (gets a record-a-story link)</option>'}<option value="family">Family member (watches, adds photos and videos, sends questions)</option></select></div>
-      ${full ? '<p class="muted small">This account has its 2 storytellers. Anyone else joins as a family member.</p>' : ''}
+      ${org ? `<div><label>They are a...</label><select name="role">${full ? '' : '<option value="storyteller">Storyteller (gets a record-a-story link)</option>'}<option value="family" ${full ? 'selected' : ''}>Family or friend (watches, adds photos and videos, sends questions)</option></select></div>
+      ${full ? '<p class="muted small">This account has its 2 storytellers. Anyone else joins as family or a friend.</p>' : ''}` : '<input type="hidden" name="role" value="family"><p class="muted small">They can watch your stories, add photos and videos, and send you questions.</p>'}
       <button class="btn">Add and get their link</button>
-      <p class="muted small">Each person gets their own private link, with no password to remember.</p></form>`;
+      <p class="muted small">Each person gets their own private link, with no password to remember.</p></form>`
+      : `<div class="card small muted">To invite someone, ask the organizer or one of the storytellers to send them a link.</div>`}`;
   bindCopy();
-  $('#add').onsubmit = async e => {
+  app().querySelectorAll('[data-role]').forEach(b => b.onclick = async () => {
+    const [id, role] = b.dataset.role.split('|');
+    try { await rpc('lw_set_role', {p_token: S.token, p_person: id, p_role: role}); await refresh(); viewPeople(); toast(role === 'storyteller' ? 'They are a storyteller now. Send them their new link.' : 'Changed to family or friend.'); }
+    catch (err) { toast(err.message, 6000); }
+  });
+  const add = $('#add');
+  if (add) add.onsubmit = async e => {
     e.preventDefault(); const f = new FormData(e.target);
-    try { await rpc('lw_add_person', {p_token: S.token, p_name: f.get('name'), p_role: f.get('role')}); await refresh(); viewPeople(); toast('Added. Now send them their invite.'); }
+    try { await rpc('lw_add_person', {p_token: S.token, p_name: f.get('name'), p_role: f.get('role') || 'family'}); await refresh(); viewPeople(); toast('Added. Now send them their invite.'); }
     catch (err) { toast(err.message, 6000); }
   };
 }
