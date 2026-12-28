@@ -6,27 +6,6 @@ const SB = 'https://whgnxqgtiephogeogksa.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndoZ254cWd0aWVwaG9nZW9na3NhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5ODI3NDgsImV4cCI6MjExMzU1ODc0OH0.d3pEAD6bELKN-JQRpPzxtLacWE1DIFeYaHHmr1Qp39M';
 const PART_BYTES = 6 * 1024 * 1024;
 
-const PROMPTS = [
-  'What is your favorite Christmas memory?',
-  'Tell us about the house you grew up in.',
-  'How did you meet the love of your life?',
-  'What was your very first job, and what did it teach you?',
-  'Who was your best friend growing up, and what did you two do?',
-  'What is a family tradition you hope never stops?',
-  'Tell us about a time you laughed so hard you cried.',
-  'What was school like when you were ten years old?',
-  'What is the best advice anyone ever gave you?',
-  'Tell us about your parents. What were they like?',
-  'What was your favorite car, and where did you drive it?',
-  'Tell us about the day one of your children was born.',
-  'What is a meal that always makes you think of home?',
-  'Where is the most beautiful place you have ever been?',
-  'What is something you are really proud of?',
-  'Tell us about a pet you loved.',
-  'What songs did you dance to when you were young?',
-  'What do you want your great-grandchildren to know about you?'
-];
-
 /* ---------- small helpers ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -126,319 +105,6 @@ function cameraError(e) {
 }
 let leaveGuard = false;
 window.addEventListener('beforeunload', e => { if (leaveGuard) { e.preventDefault(); e.returnValue = ''; } });
-
-/* ---------- state ---------- */
-let S = {token: null, data: null};
-function saveFamily(token, data) {
-  try { const all = JSON.parse(localStorage.getItem('lw_families') || '{}'); all[token] = {name: data.family.name, me: data.me.name, role: data.me.role}; localStorage.setItem('lw_families', JSON.stringify(all)); } catch (e) {}
-}
-async function load(token, force) {
-  if (!force && S.token === token && S.data) return S.data;
-  const d = await rpc('lw_family', {p_token: token});
-  if (!d) throw new Error('This link is not working. Ask the person who invited you for a new one.');
-  S = {token, data: d}; saveFamily(token, d);
-  $('#famname').textContent = d.family.name;
-  $('#whoami').innerHTML = `<span class="person-chip"><span class="av">${esc(initials(d.me.name))}</span>${esc(d.me.name)}</span>`;
-  return d;
-}
-const person = id => (S.data.people || []).find(p => p.id === id) || {name: 'Someone'};
-const storytellers = () => (S.data.people || []).filter(p => p.role === 'storyteller');
-const waitingForMe = () => S.data.stories.filter(s => (s.status === 'review' || s.status === 'changes') && (s.about_id === S.data.me.id));
-
-function tabs(active) {
-  const t = S.token, me = S.data.me, n = waitingForMe().length;
-  const items = [['theater', '&#9654;', 'Stories'], ['record', '&#9679;', 'Record'], ['slides', '&#128247;', 'Photos'], ['people', '&#128106;', 'Family']];
-  if (me.role === 'storyteller' || n) items.splice(1, 0, ['review', '&#10003;', 'Review' + (n ? ` (${n})` : '')]);
-  const nav = $('#tabs'); nav.hidden = false;
-  nav.innerHTML = items.map(([k, i, l]) => `<a href="#/${k === 'theater' ? 'h' : k}/${t}" class="${k === active ? 'on' : ''}"><b>${i}</b>${l}</a>`).join('');
-}
-function hideTabs() { $('#tabs').hidden = true; }
-
-/* ---------- router ---------- */
-let cleanup = [], routeGen = 0;
-function runCleanup() { cleanup.forEach(f => { try { f(); } catch (e) {} }); cleanup = []; }
-async function route() {
-  runCleanup(); window.scrollTo(0, 0);
-  const parts = location.hash.replace(/^#\/?/, '').split('/');
-  const [view, token, extra] = parts;
-  const my = ++routeGen;
-  try {
-    if (!view) return viewStart();
-    await load(token, true);
-    if (my !== routeGen) return; // a newer page was opened while this one loaded
-    if (view === 'h') return viewTheater();
-    if (view === 'r') return viewQuickRecord();
-    if (view === 'record') return viewRecord();
-    if (view === 'slides') return viewSlides();
-    if (view === 'people') return viewPeople();
-    if (view === 'review') return viewReview();
-    if (view === 's') return viewStory(extra);
-    viewTheater();
-  } catch (e) {
-    hideTabs(); app().innerHTML = `<div class="card center"><h2>Hmm, that link didn't open</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/">Go to the start page</a></div>`;
-  }
-}
-window.addEventListener('hashchange', route);
-
-/* ---------- start page ---------- */
-function viewStart() {
-  hideTabs(); $('#famname').textContent = 'Family stories'; $('#whoami').textContent = '';
-  let mine = {}; try { mine = JSON.parse(localStorage.getItem('lw_families') || '{}'); } catch (e) {}
-  const list = Object.entries(mine);
-  app().innerHTML = `
-    <h1>Every family story, saved in two taps</h1>
-    <p class="muted">Start a test family, invite a storyteller by text or email, and they record a story right from their phone. Family can add photos and talk over them like slides. The storyteller sees each video before the family does.</p>
-    ${list.length ? `<div class="card"><h3>Your test families on this phone</h3>${list.map(([t, f]) => `<p><a href="#/h/${esc(t)}"><b>${esc(f.name)}</b></a> <span class="muted small">as ${esc(f.me)}</span></p>`).join('')}</div>` : ''}
-    <form class="card stack" id="newfam">
-      <h2>Start a test family</h2>
-      <div><label>Family name</label><input name="family" required placeholder="The Test Family" maxlength="80"></div>
-      <div><label>Your name</label><input name="me" required placeholder="Your first name" maxlength="60"></div>
-      <div><label>Storyteller's name (optional)</label><input name="st" placeholder="Grandma June" maxlength="60"></div>
-      <button class="btn big" type="submit">Create test family</button>
-    </form>`;
-  $('#newfam').onsubmit = async e => {
-    e.preventDefault(); const f = new FormData(e.target); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Creating...';
-    try { const r = await rpc('lw_create_family', {p_family: f.get('family'), p_name: f.get('me'), p_storyteller: f.get('st')}); location.hash = '#/people/' + r.token; toast('Family created. Bookmark this page to come back.', 4000); }
-    catch (err) { b.disabled = false; b.textContent = 'Create test family'; toast(err.message); }
-  };
-}
-
-/* ---------- theater ---------- */
-function tileHtml(s) {
-  const about = person(s.about_id), by = person(s.by_id);
-  const title = s.title || s.prompt || (s.kind === 'slides' ? 'Photos and memories' : 'A story');
-  const thumb = s.thumb ? `style="background-image:url('${pub(s.thumb)}')"` : '';
-  const badge = s.status === 'approved' ? '' : `<span class="badge ${s.status}">${s.status === 'review' ? 'Waiting for ' + esc(about.name.split(' ')[0]) + "'s OK" : 'Changes asked'}</span>`;
-  return `<div class="tile" data-s="${s.id}"><div class="th" ${thumb}>${s.thumb ? '' : (s.kind === 'slides' ? '&#128247;' : '&#9654;')}</div><div class="tx"><b>${esc(title)}</b>${esc(about.name)}${by.id !== about.id ? ' &middot; added by ' + esc(by.name) : ''} &middot; ${fmtDate(s.created_at)}${s.duration ? ' &middot; ' + fmtTime(s.duration) : ''}<br>${badge}</div></div>`;
-}
-function bindTiles() { app().querySelectorAll('[data-s]').forEach(el => el.onclick = () => location.hash = `#/s/${S.token}/${el.dataset.s}`); }
-function viewTheater() {
-  tabs('theater');
-  const d = S.data, ok = d.stories.filter(s => s.status === 'approved'), pend = d.stories.filter(s => s.status !== 'approved');
-  const hero = ok[0];
-  const groups = {};
-  ok.forEach(s => { (groups[s.about_id] = groups[s.about_id] || []).push(s); });
-  const wait = waitingForMe();
-  app().innerHTML = `
-    ${wait.length ? `<div class="card" style="border-color:var(--accent)"><b>${wait.length} new ${wait.length === 1 ? 'story is' : 'stories are'} ready for your OK.</b> <a href="#/review/${S.token}">See ${wait.length === 1 ? 'it' : 'them'}</a></div>` : ''}
-    ${hero ? `<div class="hero" data-s="${hero.id}">${hero.thumb ? `<img src="${pub(hero.thumb)}" alt="">` : ''}<div class="play"><span>&#9654;</span></div><div class="cap"><small>Newest story</small><h2 style="margin:0">${esc(hero.title || hero.prompt || 'A story')}</h2>${esc(person(hero.about_id).name)}</div></div>`
-      : `<div class="card center"><h2>Your family theater</h2><p class="muted">Stories show up here once the storyteller says they look good.</p><a class="btn" href="#/record/${S.token}">Record the first story</a></div>`}
-    ${Object.entries(groups).map(([pid, list]) => `<h2 style="margin-top:22px">${esc(person(pid).name)}'s stories</h2><div class="shelf">${list.map(tileHtml).join('')}</div>`).join('')}
-    ${pend.length ? `<h2 style="margin-top:22px">Not shared yet</h2><p class="muted small">Only you and the storyteller can see these until the storyteller says they look good.</p><div class="shelf">${pend.map(tileHtml).join('')}</div>` : ''}`;
-  bindTiles();
-}
-
-/* ---------- quick record (the invite link) ---------- */
-function promptPicker(start) {
-  let i = PROMPTS.indexOf(start); if (i < 0) i = Math.floor(Math.random() * PROMPTS.length);
-  return {get: () => PROMPTS[i], next: () => (i = (i + 1) % PROMPTS.length, PROMPTS[i])};
-}
-function viewQuickRecord() {
-  hideTabs();
-  const me = S.data.me;
-  recorderScreen({
-    about: me.role === 'storyteller' ? me.id : (storytellers()[0] || me).id,
-    greeting: `<h1>Hi ${esc(me.name.split(' ')[0])}!</h1><p class="muted" style="margin-top:0">Pick a question, or tell any story you like. Tap the big button when you're ready.</p>`,
-    after: `<a class="btn ghost" href="#/h/${S.token}">See the family's stories</a>`
-  });
-}
-function viewRecord() {
-  tabs('record');
-  const sts = S.data.people.filter(p => p.role !== 'organizer' || p.id === S.data.me.id);
-  const def = S.data.me.role === 'storyteller' ? S.data.me.id : (storytellers()[0] || S.data.me).id;
-  recorderScreen({
-    about: def, choose: sts,
-    greeting: `<h1>Record a story</h1><p class="muted" style="margin-top:0">It saves to the cloud while you talk, so nothing is lost.</p>`,
-    after: `<a class="btn ghost" href="#/h/${S.token}">Back to stories</a>`
-  });
-}
-function recorderScreen(o) {
-  const pp = promptPicker(new URLSearchParams(location.hash.split('?')[1] || '').get('q'));
-  let about = o.about;
-  app().innerHTML = `
-    <div id="pre">${o.greeting}
-      ${o.choose && o.choose.length > 1 ? `<label>Whose story is this?</label><select id="about">${o.choose.map(p => `<option value="${p.id}" ${p.id === about ? 'selected' : ''}>${esc(p.name)}${p.id === S.data.me.id ? ' (me)' : ''}</option>`).join('')}</select>` : ''}
-      <div class="prompt" style="margin:12px 0"><small>Today's question</small><span id="q">${esc(pp.get())}</span></div>
-      <div class="row" style="margin-bottom:14px"><button class="btn ghost small" id="another">Another question</button><button class="btn ghost small" id="free">I'll tell my own story</button></div>
-      <button class="btn big" id="go">&#9679;&nbsp; Tap to start recording</button>
-      <details style="margin-top:14px"><summary class="muted small">Tips for a great video</summary><ul class="tips"><li>Face a window so the light is on your face.</li><li>Set the phone on something steady at eye level. Turn it sideways if you can.</li><li>A quiet room helps. Turn off the TV.</li></ul></details>
-      <p class="small center" style="margin-top:18px"><label for="file" style="display:inline;color:var(--accent2);text-decoration:underline;cursor:pointer">Use my camera app instead</label><input type="file" id="file" accept="video/*" capture="user" hidden></p>
-    </div>
-    <div id="rec" hidden>
-      <div class="stage" id="stage"><video id="pv" playsinline muted autoplay></video><div class="count" id="count"></div><div class="recdot" id="dot" hidden><i></i><span id="clock">0:00</span></div></div>
-      <div class="prompt small" style="margin:10px 0;font-size:17px" id="q2"></div>
-      <button class="btn big dark" id="stop" disabled>&#9632;&nbsp; I'm done</button>
-      <p class="small muted center" id="upmsg"></p>
-    </div>
-    <div id="post" hidden class="center"></div>`;
-  const sel = $('#about'); if (sel) sel.onchange = () => about = sel.value;
-  let q = pp.get();
-  $('#another').onclick = () => { q = pp.next(); $('#q').textContent = q; };
-  $('#free').onclick = () => { q = ''; $('#q').textContent = 'Any story you would like to tell.'; };
-  $('#go').onclick = () => startRecording();
-  $('#file').onchange = e => e.target.files[0] && uploadFile(e.target.files[0]);
-
-  let stream, rec, up, story, timer;
-  cleanup.push(() => { clearInterval(timer); stopStream(stream); keepAwake(false); leaveGuard = false; });
-
-  async function startRecording() {
-    const mime = pickMime();
-    $('#go').disabled = true; $('#go').textContent = 'Opening camera...';
-    try { stream = await getCamera(); }
-    catch (e) { $('#go').disabled = false; $('#go').innerHTML = '&#9679;&nbsp; Tap to start recording'; return toast(cameraError(e), 7000); }
-    $('#pre').hidden = true; $('#rec').hidden = false; $('#q2').textContent = q || 'Any story you would like to tell.';
-    const pv = $('#pv'); pv.srcObject = stream; pv.play().catch(() => {});
-    pv.onloadedmetadata = () => { if (pv.videoWidth > pv.videoHeight) $('#stage').classList.add('land'); };
-    try { story = await rpc('lw_start_story', {p_token: S.token, p_kind: 'video', p_about: about, p_prompt: q, p_mime: mime}); }
-    catch (e) { toast('Could not start: ' + e.message, 6000); return; }
-    up = new Uploader(err => { $('#upmsg').textContent = err ? 'Weak signal. Still trying to save...' : (up.total ? `Saved to the cloud as you talk (${(up.done / 1048576).toFixed(1)} MB)` : ''); });
-    rec = new StoryRecorder(`${story.family_id}/${story.id}`, up, mime);
-    for (const n of [3, 2, 1]) { $('#count').textContent = n; await sleep(800); }
-    $('#count').textContent = '';
-    rec.start(stream); leaveGuard = true; keepAwake(true);
-    $('#dot').hidden = false; $('#stop').disabled = false;
-    timer = setInterval(() => $('#clock').textContent = fmtTime(rec.seconds), 500);
-    setTimeout(async () => { const b = await frameToJpeg(pv); if (b) { rec.thumb = `${story.family_id}/${story.id}/thumb.jpg`; up.add(rec.thumb, b, 'image/jpeg'); } }, 1500);
-    $('#stop').onclick = finish;
-  }
-  async function finish() {
-    $('#stop').disabled = true; clearInterval(timer);
-    const secs = rec.seconds; await rec.stop(); stopStream(stream); keepAwake(false);
-    $('#rec').hidden = true; const post = $('#post'); post.hidden = false;
-    post.innerHTML = `<h2>Saving your story...</h2><div class="bar"><i id="pb"></i></div><p class="muted small" id="pct">Please keep this page open for a moment.</p>`;
-    up.onChange = err => { $('#pb').style.width = up.pct + '%'; $('#pct').textContent = err ? 'Weak signal. Still trying, please keep this page open.' : up.pct + '% saved'; };
-    up.onChange(); await up.idle();
-    await rpc('lw_finish_story', {p_token: S.token, p_story: story.id, p_parts: rec.parts, p_thumb: rec.thumb || null, p_slides: null, p_duration: Math.round(secs), p_title: q || null});
-    leaveGuard = false; await load(S.token, true);
-    const aboutP = person(about), mine = about === S.data.me.id;
-    post.innerHTML = `<div style="font-size:54px">&#127881;</div><h1>Thank you, ${esc(S.data.me.name.split(' ')[0])}!</h1>
-      <p>Your story is saved. ${mine ? "We'll turn it into a finished video and show it to you first. Nobody else sees it until you say it looks good." : `${esc(aboutP.name)} will see it first and can say if anything needs fixing.`}</p>
-      <div class="stack"><button class="btn big" id="again">Tell another story</button><a class="btn ghost" href="#/s/${S.token}/${story.id}">Watch it now</a>${o.after || ''}</div>`;
-    $('#again').onclick = () => route();
-  }
-  async function uploadFile(file) {
-    const mime = file.type || 'video/mp4';
-    $('#pre').hidden = true; const post = $('#post'); post.hidden = false;
-    post.innerHTML = `<h2>Saving your video...</h2><div class="bar"><i id="pb"></i></div><p class="muted small" id="pct">Please keep this page open.</p>`;
-    try {
-      story = await rpc('lw_start_story', {p_token: S.token, p_kind: 'video', p_about: about, p_prompt: q, p_mime: mime});
-      up = new Uploader(err => { $('#pb').style.width = up.pct + '%'; $('#pct').textContent = err ? 'Weak signal. Still trying...' : up.pct + '% saved'; });
-      leaveGuard = true; const parts = []; const pre = `${story.family_id}/${story.id}`;
-      for (let i = 0, n = 0; i < file.size; i += PART_BYTES, n++) { const p = `${pre}/part-${String(n).padStart(4, '0')}.${ext(mime)}`; parts.push(p); up.add(p, file.slice(i, i + PART_BYTES), baseMime(mime)); }
-      let thumb = null, dur = null;
-      try {
-        const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(file);
-        await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; setTimeout(res, 6000); });
-        dur = v.duration; v.currentTime = Math.min(1.5, (v.duration || 2) / 2); await new Promise(r => { v.onseeked = r; setTimeout(r, 3000); });
-        const b = await frameToJpeg(v); if (b) { thumb = pre + '/thumb.jpg'; up.add(thumb, b, 'image/jpeg'); }
-      } catch (e) {}
-      await up.idle();
-      await rpc('lw_finish_story', {p_token: S.token, p_story: story.id, p_parts: parts, p_thumb: thumb, p_slides: null, p_duration: dur && isFinite(dur) ? Math.round(dur) : null, p_title: q || null});
-      leaveGuard = false; await load(S.token, true);
-      post.innerHTML = `<div style="font-size:54px">&#127881;</div><h1>Saved!</h1><p>Your video is in the cloud.</p><div class="stack"><a class="btn" href="#/s/${S.token}/${story.id}">Watch it</a>${o.after || ''}</div>`;
-    } catch (e) { leaveGuard = false; post.innerHTML = `<p>Something went wrong: ${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button>`; }
-  }
-}
-
-/* ---------- photo slides ---------- */
-function downscale(fileOrCanvas, maxSide = 2200) {
-  return new Promise(async (res, rej) => {
-    try {
-      let src = fileOrCanvas;
-      if (!(src instanceof HTMLCanvasElement)) { src = await loadImage(URL.createObjectURL(fileOrCanvas)); }
-      const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, sc = Math.min(1, maxSide / Math.max(w, h));
-      const c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
-      c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); c.toBlob(b => res(b), 'image/jpeg', .9);
-    } catch (e) { rej(e); }
-  });
-}
-function loadImage(url) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
-
-function viewSlides() {
-  tabs('slides');
-  const me = S.data.me;
-  const sts = S.data.people;
-  let about = me.role === 'storyteller' ? me.id : (storytellers()[0] || me).id;
-  const photos = []; // {blob, url, path}
-  let story = null, up = null;
-  app().innerHTML = `
-    <div id="pick">
-      <h1>Talk over your photos</h1>
-      <p class="muted" style="margin-top:0">Add a few photos, then record yourself telling what is happening in each one. Tap "Next photo" as you go, like a slideshow.</p>
-      <label>Whose story is this?</label><select id="about">${sts.map(p => `<option value="${p.id}" ${p.id === about ? 'selected' : ''}>${esc(p.name)}${p.id === me.id ? ' (me)' : ''}</option>`).join('')}</select>
-      <div class="row" style="margin:14px 0"><label class="btn grow" for="lib" style="color:#fff;margin:0">&#128444;&nbsp; Add from my photos</label><label class="btn ghost grow" for="cam" style="margin:0">&#128247;&nbsp; Scan a printed photo</label></div>
-      <input type="file" id="lib" accept="image/*" multiple hidden><input type="file" id="cam" accept="image/*" capture="environment" hidden>
-      <div class="thumbs" id="thumbs"></div>
-      <p class="muted small" id="upm"></p>
-      <button class="btn big" id="next" disabled style="margin-top:14px">Next: talk about them</button>
-    </div>
-    <div id="scan" hidden></div>
-    <div id="talk" hidden></div>
-    <div id="post" hidden class="center"></div>`;
-  $('#about').onchange = e => about = e.target.value;
-  const ensureStory = async () => {
-    if (story) return story;
-    story = await rpc('lw_start_story', {p_token: S.token, p_kind: 'slides', p_about: about, p_prompt: null, p_mime: pickMime()});
-    up = new Uploader(err => { $('#upm').textContent = err ? 'Weak signal, still saving photos...' : (up.q.length ? `Saving photos... ${up.pct}%` : (photos.length ? 'Photos saved to the cloud.' : '')); });
-    return story;
-  };
-  const addPhoto = async blob => {
-    await ensureStory();
-    const i = photos.length, path = `${story.family_id}/${story.id}/photo-${String(i).padStart(3, '0')}.jpg`;
-    photos.push({blob, url: URL.createObjectURL(blob), path}); up.add(path, blob, 'image/jpeg'); drawThumbs();
-  };
-  const drawThumbs = () => { $('#thumbs').innerHTML = photos.map((p, i) => `<div style="background-image:url('${p.url}')"><span>${i + 1}</span></div>`).join(''); $('#next').disabled = !photos.length; };
-  $('#lib').onchange = async e => { for (const f of e.target.files) { try { await addPhoto(await downscale(f)); } catch (err) { toast('One photo could not be read.'); } } e.target.value = ''; };
-  $('#cam').onchange = async e => {
-    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    $('#pick').hidden = true; const box = $('#scan'); box.hidden = false;
-    const blob = await scanEditor(box, f);
-    box.hidden = true; box.innerHTML = ''; $('#pick').hidden = false;
-    if (blob) await addPhoto(blob);
-  };
-  $('#next').onclick = () => talk();
-
-  let stream, rec, timer;
-  cleanup.push(() => { clearInterval(timer); stopStream(stream); keepAwake(false); leaveGuard = false; });
-  async function talk() {
-    $('#pick').hidden = true; const box = $('#talk'); box.hidden = false;
-    let idx = 0; const marks = [];
-    box.innerHTML = `
-      <div class="slidestage"><img class="ph" id="ph" src="${photos[0].url}" alt=""><div class="slidecount" id="sc">1 of ${photos.length}</div><div class="bubble mirror"><video id="pv" playsinline muted autoplay></video></div><div class="recdot" id="dot" hidden><i></i><span id="clock">0:00</span></div></div>
-      <p class="muted small center" id="hint">Look at the photo and tell what is happening, who is there and what you remember.</p>
-      <button class="btn big" id="go">&#9679;&nbsp; Start talking</button>
-      <div class="row" id="ctl" hidden><button class="btn big grow" id="nx">Next photo &#8594;</button></div>
-      <p class="small muted center" id="upmsg"></p>`;
-    $('#go').onclick = async () => {
-      $('#go').disabled = true;
-      try { stream = await getCamera(); } catch (e) { $('#go').disabled = false; return toast(cameraError(e), 7000); }
-      const pv = $('#pv'); pv.srcObject = stream; pv.play().catch(() => {});
-      up.onChange = err => { $('#upmsg').textContent = err ? 'Weak signal, still saving...' : ''; };
-      rec = new StoryRecorder(`${story.family_id}/${story.id}`, up, story.mime || pickMime());
-      rec.mime = pickMime(); rec.start(stream); leaveGuard = true; keepAwake(true);
-      marks.push({photo: photos[0].path, at: 0});
-      $('#go').hidden = true; $('#ctl').hidden = false; $('#dot').hidden = false;
-      timer = setInterval(() => $('#clock').textContent = fmtTime(rec.seconds), 500);
-      updateBtn();
-    };
-    const updateBtn = () => { $('#nx').innerHTML = idx === photos.length - 1 ? '&#9632;&nbsp; I\'m done' : 'Next photo &#8594;'; $('#nx').classList.toggle('dark', idx === photos.length - 1); };
-    $('#nx') && ($('#nx').onclick = async () => {
-      if (idx < photos.length - 1) {
-        idx++; $('#ph').src = photos[idx].url; $('#sc').textContent = `${idx + 1} of ${photos.length}`;
-        marks.push({photo: photos[idx].path, at: Math.round(rec.seconds * 10) / 10}); updateBtn(); return;
-      }
-      $('#nx').disabled = true; clearInterval(timer); const secs = rec.seconds; await rec.stop(); stopStream(stream); keepAwake(false);
-      box.hidden = true; const post = $('#post'); post.hidden = false;
-      post.innerHTML = `<h2>Saving...</h2><div class="bar"><i id="pb"></i></div><p class="muted small" id="pct">Please keep this page open for a moment.</p>`;
-      up.onChange = err => { $('#pb').style.width = up.pct + '%'; $('#pct').textContent = err ? 'Weak signal. Still trying...' : up.pct + '% saved'; };
-      up.onChange(); await up.idle();
-      await rpc('lw_finish_story', {p_token: S.token, p_story: story.id, p_parts: rec.parts, p_thumb: photos[0].path, p_slides: marks, p_duration: Math.round(secs), p_title: 'Photos and memories'});
-      leaveGuard = false; await load(S.token, true);
-      const ab = person(about);
-      post.innerHTML = `<div style="font-size:54px">&#127881;</div><h1>Saved!</h1><p>${about === S.data.me.id ? 'You will see the finished video first.' : esc(ab.name) + ' will see it first and can say if anything needs fixing.'}</p><div class="stack"><a class="btn" href="#/s/${S.token}/${story.id}">Watch it now</a><a class="btn ghost" href="#/slides/${S.token}" onclick="setTimeout(route,0)">Add more photos</a></div>`;
-    });
-  }
-}
 
 /* ---------- scanner: find the edges, straighten, clean up ---------- */
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
@@ -555,48 +221,499 @@ async function partsSrc(s) {
   const blobs = await Promise.all(s.parts.map(p => fetch(pub(p)).then(r => { if (!r.ok) throw new Error('missing piece'); return r.blob(); })));
   const url = URL.createObjectURL(new Blob(blobs, {type: baseMime(s.mime)})); cleanup.push(() => URL.revokeObjectURL(url)); return url;
 }
+
+/* ---------- state ---------- */
+let S = {token: null, data: null, answer: null};
+function saveFamily(token, data) {
+  try { const all = JSON.parse(localStorage.getItem('lw_families') || '{}'); all[token] = {name: data.family.name, me: data.me.name, role: data.me.role}; localStorage.setItem('lw_families', JSON.stringify(all)); } catch (e) {}
+}
+function setHeader(famName, meName) {
+  $('#famname').textContent = famName || 'Family stories';
+  $('#whoami').innerHTML = meName ? `<span class="person-chip"><span class="av">${esc(initials(meName))}</span>${esc(meName)}</span>` : '';
+}
+async function load(token) {
+  const d = await rpc('lw_family', {p_token: token});
+  if (!d) throw new Error('This link is not working. Ask the person who invited you for a new one.');
+  S = {token, data: d, answer: null}; saveFamily(token, d); setHeader(d.family.name, d.me.name);
+  return d;
+}
+async function refresh() { if (!S.answer) await load(S.token); }
+const person = id => (S.data.people || []).find(p => p.id === id) || {name: 'Someone'};
+const storytellers = () => (S.data.people || []).filter(p => p.role === 'storyteller');
+const first = n => String(n || '').split(' ')[0];
+const isOrg = () => S.data.me.role === 'organizer';
+const shared = s => s.status === 'approved' && !s.flag;
+const toReview = () => S.data.stories.filter(s => s.about_id === S.data.me.id && !s.reviewed && s.flag !== 'removed');
+const openQuestions = () => (S.data.prompts || []).filter(p => p.to_id === S.data.me.id && p.status === 'open');
+const needsLook = () => isOrg() ? [
+  ...S.data.stories.filter(s => s.flag === 'held').map(s => ({kind: 'story', id: s.id, what: 'Story: ' + (s.title || s.prompt || 'untitled'), why: s.flag_reason})),
+  ...(S.data.prompts || []).filter(p => p.status === 'held').map(p => ({kind: 'prompt', id: p.id, what: `Question from ${person(p.from_id).name}: "${p.body}"`, why: 'Automatic check: ' + (p.flag_reason || '')})),
+  ...(S.data.held_comments || []).map(c => ({kind: 'comment', id: c.id, what: `Note from ${person(c.person_id).name}: "${c.body}"`, why: 'Automatic check'}))
+] : [];
+function aboutChoices() { const st = storytellers(); return st.length ? st : [S.data.me]; }
+function defaultAbout() { const me = S.data.me; return me.role === 'storyteller' ? me.id : aboutChoices()[0].id; }
+
+function tabs(active) {
+  const t = S.token, me = S.data.me, n = toReview().length;
+  const items = [['h', '&#9654;', 'Stories'], ['record', '&#9679;', 'Record'], ['slides', '&#128247;', 'Photos']];
+  if (me.role === 'storyteller') items.push(['review', '&#128065;', 'Review' + (n ? ` (${n})` : '')]);
+  else items.push(['ask', '&#10067;', 'Ask']);
+  items.push(['people', '&#128106;', 'Family']);
+  const nav = $('#tabs'); nav.hidden = false;
+  nav.innerHTML = items.map(([k, i, l]) => `<a href="#/${k}/${t}" class="${k === active ? 'on' : ''}"><b>${i}</b>${l}</a>`).join('');
+}
+function hideTabs() { $('#tabs').hidden = true; }
+
+/* ---------- router ---------- */
+let cleanup = [], routeGen = 0;
+function runCleanup() { cleanup.forEach(f => { try { f(); } catch (e) {} }); cleanup = []; }
+async function route() {
+  runCleanup(); window.scrollTo(0, 0);
+  const [view, token, extra] = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
+  const my = ++routeGen;
+  try {
+    if (!view) return viewStart();
+    if (view === 'a') { const p = await rpc('lw_prompt', {p_token: token}); if (my !== routeGen) return; return viewAnswer(token, p); }
+    await load(token);
+    if (my !== routeGen) return; // a newer page was opened while this one loaded
+    const views = {h: viewTheater, r: viewQuickRecord, record: viewRecord, slides: viewSlides, people: viewPeople, review: viewReview, ask: viewAsk};
+    if (view === 's') return viewStory(extra);
+    (views[view] || viewTheater)();
+  } catch (e) {
+    hideTabs(); app().innerHTML = `<div class="card center"><h2>Hmm, that link didn't open</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/">Go to the start page</a></div>`;
+  }
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- start page ---------- */
+function viewStart() {
+  hideTabs(); setHeader('', '');
+  let mine = {}; try { mine = JSON.parse(localStorage.getItem('lw_families') || '{}'); } catch (e) {}
+  const list = Object.entries(mine);
+  app().innerHTML = `
+    <h1>Every family story, saved in two taps</h1>
+    <p class="muted">Start a test family and invite up to 2 storytellers by text or email. They record favorite stories right from their phone, and the whole family can add photos and videos, send questions and talk over old pictures like slides.</p>
+    ${list.length ? `<div class="card"><h3>Your test families on this phone</h3>${list.map(([t, f]) => `<p><a href="#/h/${esc(t)}"><b>${esc(f.name)}</b></a> <span class="muted small">as ${esc(f.me)}</span></p>`).join('')}</div>` : ''}
+    <form class="card stack" id="newfam">
+      <h2>Start a test family</h2>
+      <div><label>Family name</label><input name="family" required placeholder="The Test Family" maxlength="80"></div>
+      <div><label>Your name</label><input name="me" required placeholder="Your first name" maxlength="60"></div>
+      <div><label>First storyteller's name (optional)</label><input name="st" placeholder="Grandma June" maxlength="60"></div>
+      <button class="btn big" type="submit">Create test family</button>
+    </form>`;
+  $('#newfam').onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Creating...';
+    try { const r = await rpc('lw_create_family', {p_family: f.get('family'), p_name: f.get('me'), p_storyteller: f.get('st')}); location.hash = '#/people/' + r.token; toast('Family created. Bookmark this page to come back.', 4000); }
+    catch (err) { b.disabled = false; b.textContent = 'Create test family'; toast(err.message); }
+  };
+}
+
+/* ---------- theater ---------- */
+function statusBadge(s) {
+  if (s.flag === 'held') return '<span class="badge changes">Waiting for a quick check</span>';
+  if (s.status === 'changes') return '<span class="badge review">Fix asked for</span>';
+  return '';
+}
+function storyTitle(s) { return s.title || s.prompt || (s.kind === 'slides' ? 'Photos and memories' : 'A story'); }
+function tileHtml(s) {
+  const about = person(s.about_id), by = person(s.by_id);
+  const thumb = s.thumb ? `style="background-image:url('${pub(s.thumb)}')"` : '';
+  return `<div class="tile" data-s="${s.id}"><div class="th" ${thumb}>${s.thumb ? '' : (s.kind === 'slides' ? '&#128247;' : '&#9654;')}</div><div class="tx"><b>${esc(storyTitle(s))}</b>${esc(about.name)}${by.id !== about.id ? ' &middot; added by ' + esc(by.name) : ''} &middot; ${fmtDate(s.created_at)}${s.duration ? ' &middot; ' + fmtTime(s.duration) : ''}<br>${statusBadge(s)}</div></div>`;
+}
+function bindTiles() { app().querySelectorAll('[data-s]').forEach(el => el.onclick = () => location.hash = `#/s/${S.token}/${el.dataset.s}`); }
+function lookCard() {
+  const items = needsLook(); if (!items.length) return '';
+  return `<div class="card" style="border-color:var(--accent)"><h3>${items.length} ${items.length === 1 ? 'thing needs' : 'things need'} a quick look</h3>
+    <p class="muted small" style="margin-top:0">These are hidden from the family until you keep them.</p>
+    ${items.map(i => `<div class="cmt"><b>${esc(i.what)}</b><br><span class="muted small">${esc(i.why || '')}</span>
+      <div class="row" style="margin-top:6px"><button class="btn small ok" data-mod="${i.kind}|${i.id}|1">Keep it</button><button class="btn small ghost" data-mod="${i.kind}|${i.id}|0">Take it down</button>${i.kind === 'story' ? `<a class="small" href="#/s/${S.token}/${i.id}">Watch</a>` : ''}</div></div>`).join('')}</div>`;
+}
+function bindLook() {
+  app().querySelectorAll('[data-mod]').forEach(b => b.onclick = async () => {
+    const [kind, id, keep] = b.dataset.mod.split('|');
+    try { await rpc('lw_moderate', {p_token: S.token, p_kind: kind, p_id: id, p_keep: keep === '1'}); toast(keep === '1' ? 'Kept and shared.' : 'Taken down.'); await refresh(); route(); }
+    catch (e) { toast(e.message); }
+  });
+}
+function viewTheater() {
+  tabs('h');
+  const d = S.data, ok = d.stories.filter(shared), pend = d.stories.filter(s => !shared(s));
+  const hero = ok[0], groups = {};
+  ok.forEach(s => { (groups[s.about_id] = groups[s.about_id] || []).push(s); });
+  const rv = toReview().length, qs = openQuestions().length;
+  app().innerHTML = `
+    ${lookCard()}
+    ${qs ? `<div class="card" style="border-color:var(--accent)"><b>Your family sent you ${qs} ${qs === 1 ? 'question' : 'questions'}.</b> <a href="#/r/${S.token}">Answer ${qs === 1 ? 'it' : 'them'}</a></div>` : ''}
+    ${rv ? `<div class="card"><b>${rv} new ${rv === 1 ? 'story about you is' : 'stories about you are'} in the family theater.</b> <a href="#/review/${S.token}">Take a look if you'd like</a></div>` : ''}
+    ${hero ? `<div class="hero" data-s="${hero.id}">${hero.thumb ? `<img src="${pub(hero.thumb)}" alt="">` : ''}<div class="play"><span>&#9654;</span></div><div class="cap"><small>Newest story</small><h2 style="margin:0">${esc(storyTitle(hero))}</h2>${esc(person(hero.about_id).name)}</div></div>`
+      : `<div class="card center"><h2>Your family theater</h2><p class="muted">Every story the family records shows up here right away.</p><a class="btn" href="#/record/${S.token}">Record the first story</a></div>`}
+    ${Object.entries(groups).map(([pid, list]) => `<h2 style="margin-top:22px">${esc(person(pid).name)}'s stories</h2><div class="shelf">${list.map(tileHtml).join('')}</div>`).join('')}
+    ${pend.length ? `<h2 style="margin-top:22px">Not showing to the family right now</h2><p class="muted small">Waiting for a quick check, or the storyteller asked for a fix.</p><div class="shelf">${pend.map(tileHtml).join('')}</div>` : ''}`;
+  bindTiles(); bindLook();
+}
+
+/* ---------- questions (prompts) ---------- */
+function promptPicker(start) {
+  const L = window.LW_PROMPT_LIST || ['Tell us a favorite story.'];
+  let i = L.indexOf(start); if (i < 0) i = Math.floor(Math.random() * L.length);
+  return {get: () => L[i], next: () => (i = (i + 1 + Math.floor(Math.random() * 7)) % L.length, L[i]), set: q => (i = Math.max(0, L.indexOf(q)), q)};
+}
+function topicSelect(id) {
+  return `<select id="${id}"><option value="">Pick a topic for more questions...</option>${(window.LW_PROMPTS || []).map((c, i) => `<option value="${i}">${esc(c.cat)}</option>`).join('')}</select>`;
+}
+function topicList(i) { const c = (window.LW_PROMPTS || [])[i]; return c ? c.items : []; }
+
+/* ---------- record ---------- */
+function viewQuickRecord() {
+  hideTabs();
+  const me = S.data.me, qs = openQuestions();
+  recorderScreen({
+    about: defaultAbout(),
+    greeting: `<h1>Hi ${esc(first(me.name))}!</h1>
+      ${qs.length ? `<div class="card" style="border-color:var(--accent)"><h3>Your family asked you</h3>${qs.map(p => `<p><a href="#/a/${esc(p.token)}"><b>${esc(p.body)}</b></a><br><span class="muted small">from ${esc(person(p.from_id).name)}${p.media && p.media.length ? ' &middot; with ' + p.media.length + (p.media.length === 1 ? ' attachment' : ' attachments') : ''}</span></p>`).join('')}</div><p class="muted">Or tell any story you like:</p>`
+        : `<p class="muted" style="margin-top:0">Pick a question, or tell any story you like. Tap the big button when you're ready.</p>`}`,
+    after: `<a class="btn ghost" href="#/h/${S.token}">See the family's stories</a>`
+  });
+}
+function viewRecord() {
+  tabs('record');
+  recorderScreen({
+    about: defaultAbout(), choose: aboutChoices(),
+    greeting: `<h1>Record a story</h1><p class="muted" style="margin-top:0">It saves to the cloud while you talk, so nothing is lost.</p>`,
+    after: `<a class="btn ghost" href="#/h/${S.token}">Back to stories</a>`
+  });
+}
+function recorderScreen(o) {
+  const pp = promptPicker(o.question);
+  let about = o.about, q = o.question || pp.get();
+  app().innerHTML = `
+    <div id="pre">${o.greeting}
+      ${o.choose && o.choose.length > 1 ? `<label>Whose story is this?</label><select id="about">${o.choose.map(p => `<option value="${p.id}" ${p.id === about ? 'selected' : ''}>${esc(p.name)}${p.id === S.data.me.id ? ' (me)' : ''}</option>`).join('')}</select>` : ''}
+      <div class="prompt" style="margin:12px 0"><small>${o.fixed ? esc(o.fixedLabel) : "Today's question"}</small><span id="q">${esc(q)}</span></div>
+      ${o.media || ''}
+      ${o.fixed ? '' : `<div class="row" style="margin-bottom:8px"><button class="btn ghost small" id="another">Another question</button><button class="btn ghost small" id="free">I'll tell my own story</button></div>
+      <div style="margin-bottom:14px">${topicSelect('topic')}</div>`}
+      <button class="btn big" id="go">&#9679;&nbsp; Tap to start recording</button>
+      <details style="margin-top:14px"><summary class="muted small">Tips for a great video</summary><ul class="tips"><li>Face a window so the light is on your face.</li><li>Set the phone on something steady at eye level. Turn it sideways if you can.</li><li>A quiet room helps. Turn off the TV.</li></ul></details>
+      <p class="small center" style="margin-top:18px"><label for="file" style="display:inline;color:var(--accent2);text-decoration:underline;cursor:pointer">Record with my camera app</label> &nbsp;&middot;&nbsp; <label for="file2" style="display:inline;color:var(--accent2);text-decoration:underline;cursor:pointer">Upload a video I already have</label>
+      <input type="file" id="file" accept="video/*" capture="user" hidden><input type="file" id="file2" accept="video/*" hidden></p>
+    </div>
+    <div id="rec" hidden>
+      <div class="stage" id="stage"><video id="pv" playsinline muted autoplay></video><div class="count" id="count"></div><div class="recdot" id="dot" hidden><i></i><span id="clock">0:00</span></div></div>
+      <div class="prompt small" style="margin:10px 0;font-size:17px" id="q2"></div>
+      <button class="btn big dark" id="stop" disabled>&#9632;&nbsp; I'm done</button>
+      <p class="small muted center" id="upmsg"></p>
+    </div>
+    <div id="post" hidden class="center"></div>`;
+  const sel = $('#about'); if (sel) sel.onchange = () => about = sel.value;
+  if (!o.fixed) {
+    $('#another').onclick = () => { q = pp.next(); $('#q').textContent = q; };
+    $('#free').onclick = () => { q = ''; $('#q').textContent = 'Any story you would like to tell.'; };
+    $('#topic').onchange = e => { const L = topicList(e.target.value); if (L.length) { q = L[Math.floor(Math.random() * L.length)]; pp.set(q); $('#q').textContent = q; } };
+  }
+  if (o.onReady) o.onReady();
+  $('#go').onclick = () => startRecording();
+  $('#file').onchange = e => e.target.files[0] && uploadFile(e.target.files[0]);
+  $('#file2').onchange = e => e.target.files[0] && uploadFile(e.target.files[0]);
+
+  let stream, rec, up, story, timer;
+  cleanup.push(() => { clearInterval(timer); stopStream(stream); keepAwake(false); leaveGuard = false; });
+  const startArgs = mime => ({p_token: S.token, p_kind: 'video', p_about: about, p_prompt: q, p_mime: mime, p_prompt_id: o.promptId || null});
+  const thanks = id => {
+    const mine = about === S.data.me.id;
+    return `<div style="font-size:54px">&#127881;</div><h1>Thank you, ${esc(first(S.data.me.name))}!</h1>
+      <p>Your story is saved and in the family theater. ${mine ? 'You can watch it any time, and if anything is not right, just tell us.' : esc(person(about).name) + ' can watch it too and tell us if anything needs fixing.'}</p>
+      <div class="stack">${o.fixed ? '' : '<button class="btn big" id="again">Tell another story</button>'}${S.answer ? '' : `<a class="btn ghost" href="#/s/${S.token}/${id}">Watch it now</a>`}${o.after || ''}</div>`;
+  };
+
+  async function startRecording() {
+    const mime = pickMime();
+    $('#go').disabled = true; $('#go').textContent = 'Opening camera...';
+    try { stream = await getCamera(); }
+    catch (e) { $('#go').disabled = false; $('#go').innerHTML = '&#9679;&nbsp; Tap to start recording'; return toast(cameraError(e), 7000); }
+    $('#pre').hidden = true; $('#rec').hidden = false; $('#q2').textContent = q || 'Any story you would like to tell.';
+    const pv = $('#pv'); pv.srcObject = stream; pv.play().catch(() => {});
+    pv.onloadedmetadata = () => { if (pv.videoWidth > pv.videoHeight) $('#stage').classList.add('land'); };
+    try { story = await rpc('lw_start_story2', startArgs(mime)); }
+    catch (e) { toast('Could not start: ' + e.message, 6000); return; }
+    up = new Uploader(err => { $('#upmsg').textContent = err ? 'Weak signal. Still trying to save...' : (up.total ? `Saved to the cloud as you talk (${(up.done / 1048576).toFixed(1)} MB)` : ''); });
+    rec = new StoryRecorder(`${story.family_id}/${story.id}`, up, mime);
+    for (const n of [3, 2, 1]) { $('#count').textContent = n; await sleep(800); }
+    $('#count').textContent = '';
+    rec.start(stream); leaveGuard = true; keepAwake(true);
+    $('#dot').hidden = false; $('#stop').disabled = false;
+    timer = setInterval(() => $('#clock').textContent = fmtTime(rec.seconds), 500);
+    setTimeout(async () => { const b = await frameToJpeg(pv); if (b) { rec.thumb = `${story.family_id}/${story.id}/thumb.jpg`; up.add(rec.thumb, b, 'image/jpeg'); } }, 1500);
+    $('#stop').onclick = finish;
+  }
+  async function finish() {
+    $('#stop').disabled = true; clearInterval(timer);
+    const secs = rec.seconds; await rec.stop(); stopStream(stream); keepAwake(false);
+    $('#rec').hidden = true; const post = $('#post'); post.hidden = false;
+    post.innerHTML = `<h2>Saving your story...</h2><div class="bar"><i id="pb"></i></div><p class="muted small" id="pct">Please keep this page open for a moment.</p>`;
+    up.onChange = err => { $('#pb').style.width = up.pct + '%'; $('#pct').textContent = err ? 'Weak signal. Still trying, please keep this page open.' : up.pct + '% saved'; };
+    up.onChange(); await up.idle();
+    await rpc('lw_finish_story', {p_token: S.token, p_story: story.id, p_parts: rec.parts, p_thumb: rec.thumb || null, p_slides: null, p_duration: Math.round(secs), p_title: q || null});
+    leaveGuard = false; await refresh();
+    post.innerHTML = thanks(story.id); const ag = $('#again'); if (ag) ag.onclick = () => route();
+  }
+  async function uploadFile(file) {
+    const mime = file.type || 'video/mp4';
+    $('#pre').hidden = true; const post = $('#post'); post.hidden = false;
+    post.innerHTML = `<h2>Saving your video...</h2><div class="bar"><i id="pb"></i></div><p class="muted small" id="pct">Please keep this page open.</p>`;
+    try {
+      story = await rpc('lw_start_story2', startArgs(mime));
+      up = new Uploader(err => { $('#pb').style.width = up.pct + '%'; $('#pct').textContent = err ? 'Weak signal. Still trying...' : up.pct + '% saved'; });
+      leaveGuard = true; const pre = `${story.family_id}/${story.id}`;
+      const parts = sliceUpload(file, pre, up, mime);
+      const {thumb, dur} = await videoThumb(file, pre, up);
+      await up.idle();
+      await rpc('lw_finish_story', {p_token: S.token, p_story: story.id, p_parts: parts, p_thumb: thumb, p_slides: null, p_duration: dur, p_title: q || null});
+      leaveGuard = false; await refresh();
+      post.innerHTML = thanks(story.id); const ag = $('#again'); if (ag) ag.onclick = () => route();
+    } catch (e) { leaveGuard = false; post.innerHTML = `<p>Something went wrong: ${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button>`; }
+  }
+}
+function sliceUpload(file, prefix, up, mime) {
+  const parts = [];
+  for (let i = 0, n = 0; i < file.size; i += PART_BYTES, n++) { const p = `${prefix}/part-${String(n).padStart(4, '0')}.${ext(mime)}`; parts.push(p); up.add(p, file.slice(i, i + PART_BYTES), baseMime(mime)); }
+  return parts;
+}
+async function videoThumb(file, prefix, up) {
+  let thumb = null, dur = null;
+  try {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(file);
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; setTimeout(res, 6000); });
+    dur = v.duration && isFinite(v.duration) ? Math.round(v.duration) : null; v.currentTime = Math.min(1.5, (v.duration || 2) / 2); await new Promise(r => { v.onseeked = r; setTimeout(r, 3000); });
+    const b = await frameToJpeg(v); if (b) { thumb = prefix + '/thumb.jpg'; up.add(thumb, b, 'image/jpeg'); }
+  } catch (e) {}
+  return {thumb, dur};
+}
+
+/* ---------- photos ---------- */
+function downscale(fileOrCanvas, maxSide = 2200) {
+  return new Promise(async (res, rej) => {
+    try {
+      let src = fileOrCanvas;
+      if (!(src instanceof HTMLCanvasElement)) { src = await loadImage(URL.createObjectURL(fileOrCanvas)); }
+      const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, sc = Math.min(1, maxSide / Math.max(w, h));
+      const c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+      c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); c.toBlob(b => res(b), 'image/jpeg', .9);
+    } catch (e) { rej(e); }
+  });
+}
+function loadImage(url) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
+
+/* Talk over photos like slides. Back and Next work before and while recording. */
+function talkOver(box, photos, ctx) {
+  let idx = 0, rec = null, stream = null, timer = null; const marks = [];
+  box.innerHTML = `
+    ${ctx.header || ''}
+    <div class="slidestage"><img class="ph" id="ph" src="${photos[0].url}" alt=""><div class="slidecount" id="sc">1 of ${photos.length}</div><div class="bubble mirror" id="bub" hidden><video id="pv" playsinline muted autoplay></video></div><div class="recdot" id="dot" hidden><i></i><span id="clock">0:00</span></div></div>
+    <p class="muted small center" id="hint">${esc(ctx.hint || 'Look at each photo and tell what is happening, who is there and what you remember.')}</p>
+    <div class="row"><button class="btn ghost" id="bk" ${photos.length > 1 ? '' : 'hidden'}>&#8592; Back</button><button class="btn ghost grow" id="fw" ${photos.length > 1 ? '' : 'hidden'}>Next photo &#8594;</button></div>
+    <button class="btn big" id="go" style="margin-top:10px">&#9679;&nbsp; Start talking</button>
+    <button class="btn big dark" id="done" hidden style="margin-top:10px">&#9632;&nbsp; I'm done</button>
+    <p class="small muted center" id="upmsg"></p>`;
+  const show = i => {
+    idx = Math.max(0, Math.min(photos.length - 1, i));
+    $('#ph', box).src = photos[idx].url; $('#sc', box).textContent = `${idx + 1} of ${photos.length}`;
+    $('#bk', box).disabled = idx === 0; $('#fw', box).disabled = idx === photos.length - 1;
+    if (rec) { const at = Math.round(rec.seconds * 10) / 10; if (marks.length && marks[marks.length - 1].at === at) marks.pop(); marks.push({photo: photos[idx].path, at}); }
+  };
+  show(0);
+  $('#bk', box).onclick = () => show(idx - 1);
+  $('#fw', box).onclick = () => show(idx + 1);
+  cleanup.push(() => { clearInterval(timer); stopStream(stream); keepAwake(false); leaveGuard = false; });
+  $('#go', box).onclick = async () => {
+    $('#go', box).disabled = true;
+    try { stream = await getCamera(); } catch (e) { $('#go', box).disabled = false; return toast(cameraError(e), 7000); }
+    const pv = $('#pv', box); pv.srcObject = stream; pv.play().catch(() => {}); $('#bub', box).hidden = false;
+    ctx.up.onChange = err => { $('#upmsg', box).textContent = err ? 'Weak signal, still saving...' : ''; };
+    rec = new StoryRecorder(`${ctx.story.family_id}/${ctx.story.id}`, ctx.up, pickMime());
+    rec.start(stream); leaveGuard = true; keepAwake(true);
+    marks.push({photo: photos[idx].path, at: 0});
+    $('#go', box).hidden = true; $('#done', box).hidden = false; $('#dot', box).hidden = false;
+    timer = setInterval(() => $('#clock', box).textContent = fmtTime(rec.seconds), 500);
+  };
+  $('#done', box).onclick = async () => {
+    $('#done', box).disabled = true; clearInterval(timer); const secs = rec.seconds; await rec.stop(); stopStream(stream); keepAwake(false);
+    box.innerHTML = `<div class="center"><h2>Saving...</h2><div class="bar"><i id="pb"></i></div><p class="muted small" id="pct">Please keep this page open for a moment.</p></div>`;
+    ctx.up.onChange = err => { $('#pb', box).style.width = ctx.up.pct + '%'; $('#pct', box).textContent = err ? 'Weak signal. Still trying...' : ctx.up.pct + '% saved'; };
+    ctx.up.onChange(); await ctx.up.idle();
+    await rpc('lw_finish_story', {p_token: S.token, p_story: ctx.story.id, p_parts: rec.parts, p_thumb: photos[0].path, p_slides: marks, p_duration: Math.round(secs), p_title: ctx.title || 'Photos and memories'});
+    leaveGuard = false; ctx.onSaved && ctx.onSaved();
+  };
+}
+
+function viewSlides() {
+  tabs('slides');
+  const me = S.data.me;
+  let about = defaultAbout();
+  const photos = []; let story = null, up = null;
+  app().innerHTML = `
+    <div id="pick">
+      <h1>Add photos</h1>
+      <p class="muted" style="margin-top:0">Add as many photos as you like. Then talk about them like a slideshow, or just save them to the family theater.</p>
+      ${aboutChoices().length > 1 ? `<label>Whose story is this?</label><select id="about">${aboutChoices().map(p => `<option value="${p.id}" ${p.id === about ? 'selected' : ''}>${esc(p.name)}${p.id === me.id ? ' (me)' : ''}</option>`).join('')}</select>` : ''}
+      <div class="row" style="margin:14px 0"><label class="btn grow" for="lib" style="color:#fff;margin:0">&#128444;&nbsp; Add from my photos</label><label class="btn ghost grow" for="cam" style="margin:0">&#128247;&nbsp; Scan a printed photo</label></div>
+      <input type="file" id="lib" accept="image/*" multiple hidden><input type="file" id="cam" accept="image/*" capture="environment" hidden>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="muted small" id="upm"></p>
+      <button class="btn big" id="next" disabled style="margin-top:14px">&#127908;&nbsp; Talk about them</button>
+      <button class="btn ghost" id="save" disabled style="margin-top:10px;width:100%">Just save the photos</button>
+      <p class="muted small center" style="margin-top:14px">Have a video instead? <a href="#/record/${S.token}">Upload it on the Record page</a>.</p>
+    </div>
+    <div id="scan" hidden></div>
+    <div id="talk" hidden></div>
+    <div id="post" hidden class="center"></div>`;
+  const sel = $('#about'); if (sel) sel.onchange = e => about = e.target.value;
+  const ensureStory = async () => {
+    if (story) return story;
+    story = await rpc('lw_start_story2', {p_token: S.token, p_kind: 'slides', p_about: about, p_prompt: null, p_mime: pickMime(), p_prompt_id: null});
+    up = new Uploader(err => { $('#upm').textContent = err ? 'Weak signal, still saving photos...' : (up.q.length ? `Saving photos... ${up.pct}%` : (photos.length ? 'Photos saved to the cloud.' : '')); });
+    return story;
+  };
+  const addPhoto = async blob => {
+    await ensureStory();
+    const path = `${story.family_id}/${story.id}/photo-${String(photos.length).padStart(3, '0')}.jpg`;
+    photos.push({blob, url: URL.createObjectURL(blob), path}); up.add(path, blob, 'image/jpeg'); drawThumbs();
+  };
+  const drawThumbs = () => { $('#thumbs').innerHTML = photos.map((p, i) => `<div style="background-image:url('${p.url}')"><span>${i + 1}</span></div>`).join(''); $('#next').disabled = $('#save').disabled = !photos.length; };
+  $('#lib').onchange = async e => { for (const f of e.target.files) { try { await addPhoto(await downscale(f)); } catch (err) { toast('One photo could not be read.'); } } e.target.value = ''; };
+  $('#cam').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    $('#pick').hidden = true; const box = $('#scan'); box.hidden = false;
+    const blob = await scanEditor(box, f);
+    box.hidden = true; box.innerHTML = ''; $('#pick').hidden = false;
+    if (blob) await addPhoto(blob);
+  };
+  const saved = async () => {
+    await refresh(); const post = $('#post'); $('#pick').hidden = true; $('#talk').hidden = true; post.hidden = false;
+    post.innerHTML = `<div style="font-size:54px">&#127881;</div><h1>Saved!</h1><p>It's in the family theater now.</p><div class="stack"><a class="btn" href="#/s/${S.token}/${story.id}">Watch it now</a><button class="btn ghost" id="more">Add more photos</button></div>`;
+    $('#more').onclick = () => route();
+  };
+  $('#next').onclick = () => { $('#pick').hidden = true; const box = $('#talk'); box.hidden = false; talkOver(box, photos, {story, up, onSaved: saved}); };
+  $('#save').onclick = async () => {
+    $('#save').disabled = true; $('#upm').textContent = 'Saving...'; await up.idle();
+    await rpc('lw_finish_story', {p_token: S.token, p_story: story.id, p_parts: [], p_thumb: photos[0].path, p_slides: photos.map((p, i) => ({photo: p.path, at: i * 6})), p_duration: photos.length * 6, p_title: 'Photo album'});
+    saved();
+  };
+}
+
+/* ---------- ask a storyteller a question ---------- */
+function viewAsk() {
+  tabs('ask');
+  const sts = storytellers(), mine = (S.data.prompts || []).filter(p => p.from_id === S.data.me.id);
+  if (!sts.length) { app().innerHTML = `<div class="card center"><h2>Add a storyteller first</h2><p class="muted">Questions go to the storytellers on your account.</p><a class="btn" href="#/people/${S.token}">Add a storyteller</a></div>`; return; }
+  const media = []; let up = null, folder = null;
+  app().innerHTML = `
+    <div id="form">
+      <h1>Ask a question</h1>
+      <p class="muted" style="margin-top:0">Send a question, with photos or a video if you like. They get a link, tap it, and answer on camera.</p>
+      <label>Ask</label>${sts.map((p, i) => `<label class="opt ${i === 0 ? 'on' : ''}" style="color:var(--ink)"><input type="checkbox" name="to" value="${p.id}" ${i === 0 ? 'checked' : ''} style="width:auto;margin-right:8px">${esc(p.name)}</label>`).join('')}
+      <label>Your question</label><textarea id="qt" rows="3" maxlength="500" placeholder="What do you remember about this day?"></textarea>
+      <div class="row" style="margin:8px 0"><button class="btn ghost small" id="idea">Give me an idea</button>${topicSelect('topic')}</div>
+      <label>Photos or a video (optional)</label>
+      <div class="row"><label class="btn ghost small" for="am" style="margin:0">&#128206; Add photos or a video</label><input type="file" id="am" accept="image/*,video/*" multiple hidden></div>
+      <div class="thumbs" id="thumbs" style="margin-top:8px"></div><p class="muted small" id="upm"></p>
+      <button class="btn big" id="send" style="margin-top:12px">Send question</button>
+    </div>
+    <div id="sent" hidden></div>
+    ${mine.length ? `<h2 style="margin-top:24px">Questions you sent</h2>${mine.map(p => `<div class="cmt"><b>${esc(p.body)}</b><br><span class="muted small">to ${esc(person(p.to_id).name)} &middot; ${p.status === 'answered' ? 'answered' : p.status === 'held' ? 'waiting for a quick check' : 'not answered yet'}</span></div>`).join('')}` : ''}`;
+  app().querySelectorAll('input[name=to]').forEach(c => c.onchange = () => c.parentElement.classList.toggle('on', c.checked));
+  const pp = promptPicker();
+  $('#idea').onclick = () => $('#qt').value = pp.next();
+  $('#topic').onchange = e => { const L = topicList(e.target.value); if (L.length) $('#qt').value = L[Math.floor(Math.random() * L.length)]; };
+  const draw = () => $('#thumbs').innerHTML = media.map((m, i) => m.type === 'photo' ? `<div style="background-image:url('${m.url}')"><span>${i + 1}</span></div>` : `<div style="background:#3a302a;display:grid;place-items:center;color:#fff;font-size:28px">&#9654;<span>${i + 1}</span></div>`).join('');
+  $('#am').onchange = async e => {
+    if (!up) { folder = `${S.data.family.id}/prompts/${crypto.randomUUID ? crypto.randomUUID() : Date.now()}`; up = new Uploader(err => $('#upm').textContent = err ? 'Weak signal, still saving...' : (up.q.length ? `Saving... ${up.pct}%` : 'Saved to the cloud.')); }
+    for (const f of e.target.files) {
+      const n = media.length;
+      try {
+        if (f.type.startsWith('video/')) { const parts = sliceUpload(f, `${folder}/v${n}`, up, f.type || 'video/mp4'); media.push({type: 'video', parts, mime: f.type || 'video/mp4', url: null}); }
+        else { const b = await downscale(f); const path = `${folder}/p${n}.jpg`; up.add(path, b, 'image/jpeg'); media.push({type: 'photo', path, url: URL.createObjectURL(b)}); }
+      } catch (err) { toast('One file could not be read.'); }
+    }
+    e.target.value = ''; draw();
+  };
+  $('#send').onclick = async () => {
+    const body = $('#qt').value.trim(), to = [...app().querySelectorAll('input[name=to]:checked')].map(c => c.value);
+    if (!body) return toast('Type a question first, or tap Give me an idea.');
+    if (!to.length) return toast('Pick who to ask.');
+    $('#send').disabled = true; $('#send').textContent = 'Sending...';
+    try {
+      if (up) await up.idle();
+      const clean = media.map(m => m.type === 'photo' ? {type: 'photo', path: m.path} : {type: 'video', parts: m.parts, mime: m.mime});
+      const res = [];
+      for (const id of to) res.push({p: person(id), r: await rpc('lw_send_prompt', {p_token: S.token, p_to: id, p_body: body, p_media: clean})});
+      await refresh();
+      $('#form').hidden = true; const box = $('#sent'); box.hidden = false;
+      box.innerHTML = `<h1>Question saved!</h1>${res.map(({p, r}) => r.status === 'held'
+        ? `<div class="card"><b>${esc(p.name)}</b><p class="muted">Our quick check caught a word or phrase in this question (${esc(r.flag_reason)}). The account organizer will look at it before ${esc(first(p.name))} sees it.</p></div>`
+        : `<div class="card"><b>Send it to ${esc(p.name)}</b><p class="muted small" style="margin-top:4px">It also shows up next time ${esc(first(p.name))} opens their story link.</p><div class="invite"><a class="btn small" href="sms:?&body=${encodeURIComponent(questionText(p, body, r.token))}">Text it</a><a class="btn small ghost" href="mailto:?subject=${encodeURIComponent('A question for you from ' + first(S.data.me.name))}&body=${encodeURIComponent(questionText(p, body, r.token))}">Email it</a><button class="btn small ghost" data-copy="${esc(questionText(p, body, r.token))}">Copy</button></div></div>`).join('')}
+        <button class="btn ghost" id="another">Ask another question</button>`;
+      bindCopy(); $('#another').onclick = () => route();
+    } catch (e) { $('#send').disabled = false; $('#send').textContent = 'Send question'; toast(e.message, 6000); }
+  };
+}
+function questionText(p, body, token) { return `Hi ${first(p.name)}! ${first(S.data.me.name)} has a question for you: "${body}" Tap here to answer on video: ${linkFor(token, 'a')}`; }
+function bindCopy() { app().querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Copied. Paste it in a text or email.'); } catch (e) { prompt('Copy this message:', b.dataset.copy); } }); }
+
+/* ---------- answer a question (the question link) ---------- */
+async function viewAnswer(token, p) {
+  hideTabs();
+  if (!p) { app().innerHTML = `<div class="card center"><h2>This question link isn't working</h2><p class="muted">It may have been taken down. Ask the person who sent it for a new one.</p></div>`; return; }
+  S = {token, answer: p, data: {me: p.to, family: p.family, people: [p.to, p.from].filter(Boolean), stories: [], prompts: []}};
+  setHeader(p.family.name, p.to.name);
+  const photos = (p.media || []).filter(m => m.type === 'photo').map(m => ({path: m.path, url: pub(m.path)}));
+  const videos = (p.media || []).filter(m => m.type === 'video');
+  const head = `<h1>Hi ${esc(first(p.to.name))}!</h1><div class="prompt" style="margin:12px 0"><small>${esc(p.from ? p.from.name : 'Your family')} asked you</small>${esc(p.body)}</div>`;
+  const done = `<div class="center"><div style="font-size:54px">&#127881;</div><h1>Thank you, ${esc(first(p.to.name))}!</h1><p>Your answer is saved and in the family theater.</p></div>`;
+  if (photos.length) {
+    const story = await rpc('lw_start_story2', {p_token: token, p_kind: 'slides', p_about: p.to.id, p_prompt: p.body, p_mime: pickMime(), p_prompt_id: p.id});
+    const up = new Uploader();
+    talkOver(app(), photos, {story, up, title: p.body, header: head, hint: 'Talk about each photo. Use Back and Next to move between them.', onSaved: () => app().innerHTML = done});
+    return;
+  }
+  const vids = videos.map((v, i) => `<div class="player" id="pv${i}" style="margin-bottom:10px"><p class="muted small center">Loading the video they sent...</p></div>`).join('');
+  recorderScreen({about: p.to.id, question: p.body, fixed: true, fixedLabel: (p.from ? p.from.name : 'Your family') + ' asked you', promptId: p.id,
+    greeting: `<h1>Hi ${esc(first(p.to.name))}!</h1>`, media: vids ? `<p class="muted small">Watch what they sent, then tap the big button to answer.</p>${vids}` : '',
+    onReady: () => videos.forEach(async (v, i) => { try { const src = await partsSrc(v); $('#pv' + i).innerHTML = `<video controls playsinline src="${src}"></video>`; } catch (e) { $('#pv' + i).innerHTML = '<p class="muted small">The video is still saving.</p>'; } })});
+}
+
+/* ---------- watch one story ---------- */
 async function viewStory(id) {
-  tabs('theater');
+  tabs('h');
   const s = S.data.stories.find(x => x.id === id);
-  if (!s) { app().innerHTML = `<div class="card center"><p>This story isn't shared yet, or it was removed.</p><a class="btn" href="#/h/${S.token}">Back to stories</a></div>`; return; }
+  if (!s) { app().innerHTML = `<div class="card center"><p>This story isn't showing right now, or it was taken down.</p><a class="btn" href="#/h/${S.token}">Back to stories</a></div>`; return; }
   const about = person(s.about_id), by = person(s.by_id), me = S.data.me;
-  const canReview = s.status !== 'approved' && (me.id === s.about_id || me.role === 'organizer');
+  const isAbout = me.id === s.about_id;
   app().innerHTML = `
     <p><a href="#/h/${S.token}">&#8592; All stories</a></p>
-    <div id="player" class="player"><p class="muted center">Loading video...</p></div>
-    <h1 style="margin-top:12px">${esc(s.title || s.prompt || 'A story')}</h1>
-    <p class="muted" style="margin-top:0">${esc(about.name)}${by.id !== about.id ? ' &middot; added by ' + esc(by.name) : ''} &middot; ${fmtDate(s.created_at)} ${s.status !== 'approved' ? `<span class="badge ${s.status}">${s.status === 'review' ? 'Waiting for ' + esc(about.name.split(' ')[0]) + "'s OK" : 'Changes asked'}</span>` : ''}</p>
-    ${s.status !== 'approved' ? `<p class="small muted">This is the raw recording. In the full version, an edited video with paintings, captions and music shows here for ${esc(about.name.split(' ')[0])} to check first.</p>` : ''}
-    ${canReview ? `<div class="card stack" id="rv"><h3>${me.id === s.about_id ? 'Does this look right to you?' : 'Storyteller review'}</h3>
-       <button class="btn big ok" id="okb">&#10003;&nbsp; Looks good, share with family</button>
+    <div id="player" class="player"><p class="muted center">Loading...</p></div>
+    <h1 style="margin-top:12px">${esc(storyTitle(s))}</h1>
+    <p class="muted" style="margin-top:0">${esc(about.name)}${by.id !== about.id ? ' &middot; added by ' + esc(by.name) : ''} &middot; ${fmtDate(s.created_at)} ${statusBadge(s)}</p>
+    ${s.flag === 'held' && s.flag_reason ? `<p class="small muted">Hidden from the family for now. ${esc(s.flag_reason)}</p>` : ''}
+    ${isAbout || isOrg() ? `<div class="card stack" id="rv"><h3>${isAbout ? (s.reviewed ? 'Want to change anything?' : 'Take a look if you\'d like') : 'Storyteller review'}</h3>
+       <p class="small muted" style="margin:0">${shared(s) ? 'This is already in the family theater.' : 'This is not showing to the family right now.'} If something isn't right, tell us and we'll hide it until it's fixed.</p>
+       ${s.status === 'changes' || !s.reviewed ? `<button class="btn ok" id="okb">&#10003;&nbsp; Looks good</button>` : ''}
        <button class="btn ghost" id="chg">Something's not right</button>
        <div id="chgbox" hidden class="stack"><label>Tell us what to fix</label><textarea id="chgt" rows="3" placeholder="For example: It was 1962, not 1965. Please leave out the part about..."></textarea>
          <div class="row"><button class="btn ghost small" id="vn">&#127908; Record a voice note</button><span class="small muted" id="vnm"></span></div>
-         <button class="btn dark" id="send">Send to Legacy Works</button></div></div>` : ''}
-    <div class="card"><h3>Family notes</h3><div id="cm">${(s.comments || []).map(c => `<div class="cmt"><b>${esc(person(c.person_id).name)}</b> <span class="muted small">${fmtDate(c.created_at)}${c.kind === 'approved' ? ' &middot; approved it' : c.kind === 'changes' ? ' &middot; asked for changes' : ''}</span><br>${esc(c.body || '')}${c.audio ? `<br><audio controls preload="none" src="${pub(c.audio.path)}"></audio>` : ''}</div>`).join('') || '<p class="muted small">No notes yet.</p>'}</div>
+         <button class="btn dark" id="send">Hide it and ask for a fix</button></div></div>`
+      : `<p class="small" style="margin:8px 0"><a href="#" id="rep">Report a problem with this story</a></p><div id="repbox" class="card stack" hidden><label>What's wrong? For example, something untrue or unkind.</label><textarea id="rept" rows="2"></textarea><button class="btn dark small" id="repsend">Hide it and send to the organizer</button></div>`}
+    <div class="card"><h3>Family notes</h3><div id="cm">${(s.comments || []).map(c => `<div class="cmt"><b>${esc(person(c.person_id).name)}</b> <span class="muted small">${fmtDate(c.created_at)}${c.kind === 'approved' ? ' &middot; said it looks good' : c.kind === 'changes' ? ' &middot; asked for a fix' : ''}${c.held ? ' &middot; waiting for a quick check' : ''}</span><br>${esc(c.body || '')}${c.audio ? `<br><audio controls preload="none" src="${pub(c.audio.path)}"></audio>` : ''}</div>`).join('') || '<p class="muted small">No notes yet.</p>'}</div>
       <div class="row" style="margin-top:8px"><input id="ct" class="grow" placeholder="Add a kind note or a memory"><button class="btn small" id="cs">Post</button></div></div>`;
-  // player
-  const box = $('#player');
-  try {
-    const src = await partsSrc(s);
-    if (!src) { box.innerHTML = '<p class="muted center">No video in this story.</p>'; }
-    else if (s.kind === 'slides' && Array.isArray(s.slides) && s.slides.length) {
-      box.innerHTML = `<div class="slidestage"><img class="ph kb" id="pa" alt=""><img class="ph kb" id="pb2" alt="" style="opacity:0"><div class="bubble"><video id="tv" playsinline preload="auto"></video></div><div class="play" id="pl" style="position:absolute;inset:0;display:grid;place-items:center;cursor:pointer"><span style="width:72px;height:72px;border-radius:50%;background:#fffd;color:#8a3b1f;display:grid;place-items:center;font-size:28px;padding-left:5px">&#9654;</span></div></div><p class="small muted center">Tap the picture to play or pause.</p>`;
-      const v = $('#tv'), a = $('#pa'), b = $('#pb2'); v.src = src; let cur = -1, front = a;
-      const show = i => { if (i === cur) return; cur = i; const back = front === a ? b : a; back.src = pub(s.slides[i].photo); back.style.opacity = 1; front.style.opacity = 0; front = back; };
-      show(0);
-      v.ontimeupdate = () => { let i = 0; s.slides.forEach((m, k) => { if (v.currentTime >= m.at) i = k; }); show(i); };
-      const st = box.querySelector('.slidestage');
-      st.onclick = () => { if (v.paused) { v.play(); $('#pl').style.display = 'none'; } else { v.pause(); $('#pl').style.display = 'grid'; } };
-      v.onended = () => $('#pl').style.display = 'grid';
-    } else {
-      box.innerHTML = `<video controls playsinline preload="metadata" ${s.thumb ? `poster="${pub(s.thumb)}"` : ''} src="${src}"></video>`;
-    }
-  } catch (e) { box.innerHTML = `<p class="muted center">The video is still saving. Try again in a minute.</p>`; }
-  // notes
-  $('#cs').onclick = async () => { const t = $('#ct').value.trim(); if (!t) return; await rpc('lw_comment', {p_token: S.token, p_story: s.id, p_body: t}); toast('Posted'); await load(S.token, true); viewStory(id); };
-  if (canReview) {
-    $('#okb').onclick = async () => { await rpc('lw_review', {p_token: S.token, p_story: s.id, p_ok: true, p_body: null, p_audio: null}); toast('Shared with the family!'); await load(S.token, true); viewStory(id); };
+  playStory(s, $('#player'));
+  $('#cs').onclick = async () => { const t = $('#ct').value.trim(); if (!t) return; await rpc('lw_comment', {p_token: S.token, p_story: s.id, p_body: t}); await refresh(); viewStory(id); toast('Posted'); };
+  const rep = $('#rep');
+  if (rep) {
+    rep.onclick = e => { e.preventDefault(); $('#repbox').hidden = false; rep.hidden = true; };
+    $('#repsend').onclick = async () => { await rpc('lw_report', {p_token: S.token, p_story: s.id, p_reason: $('#rept').value.trim()}); toast('Thank you. It is hidden until the organizer takes a look.', 4000); await refresh(); location.hash = '#/h/' + S.token; };
+  }
+  if ($('#rv')) {
+    const okb = $('#okb'); if (okb) okb.onclick = async () => { await rpc('lw_review', {p_token: S.token, p_story: s.id, p_ok: true, p_body: null, p_audio: null}); toast('Thank you!'); await refresh(); viewStory(id); };
     $('#chg').onclick = () => { $('#chgbox').hidden = false; $('#chg').hidden = true; };
     let voice = null, arec = null, astream = null;
     cleanup.push(() => stopStream(astream));
@@ -612,17 +729,49 @@ async function viewStory(id) {
     $('#send').onclick = async () => {
       const t = $('#chgt').value.trim(); if (!t && !voice) return toast('Type a note or record a voice note first.');
       await rpc('lw_review', {p_token: S.token, p_story: s.id, p_ok: false, p_body: t || null, p_audio: voice});
-      toast('Thank you! We will fix it and send it back.', 4000); await load(S.token, true); viewStory(id);
+      toast('Thank you! It is hidden until we fix it.', 4000); await refresh(); viewStory(id);
     };
   }
 }
+async function playStory(s, box) {
+  const slides = Array.isArray(s.slides) ? s.slides : [];
+  try {
+    if (s.kind === 'slides' && slides.length) {
+      const src = await partsSrc(s); // null for a photo album with no talking
+      box.innerHTML = `<div class="slidestage"><img class="ph kb" id="pa" alt=""><img class="ph kb" id="pb2" alt="" style="opacity:0">${src ? '<div class="bubble"><video id="tv" playsinline preload="auto"></video></div>' : ''}<div class="slidecount" id="sc"></div><div id="pl" style="position:absolute;inset:0;display:grid;place-items:center;cursor:pointer"><span style="width:72px;height:72px;border-radius:50%;background:#fffd;color:#8a3b1f;display:grid;place-items:center;font-size:28px;padding-left:5px">&#9654;</span></div></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost small" id="pbk">&#8592; Previous photo</button><span class="grow center small muted">Tap the picture to play or pause</span><button class="btn ghost small" id="pfw">Next photo &#8594;</button></div>`;
+      const a = $('#pa'), b = $('#pb2'); let cur = -1, front = a;
+      const show = i => { if (i === cur) return; cur = i; const back = front === a ? b : a; back.src = pub(slides[i].photo); back.style.opacity = 1; front.style.opacity = 0; front = back; $('#sc').textContent = `${i + 1} of ${slides.length}`; };
+      show(0);
+      const pl = $('#pl'), stage = box.querySelector('.slidestage');
+      if (src) {
+        const v = $('#tv'); v.src = src;
+        const idxAt = t => { let i = 0; slides.forEach((m, k) => { if (t >= m.at) i = k; }); return i; };
+        v.ontimeupdate = () => show(idxAt(v.currentTime));
+        stage.onclick = () => { if (v.paused) { v.play(); pl.style.display = 'none'; } else { v.pause(); pl.style.display = 'grid'; } };
+        v.onended = () => pl.style.display = 'grid';
+        $('#pbk').onclick = () => { const i = Math.max(0, idxAt(v.currentTime) - 1); v.currentTime = slides[i].at + 0.05; show(i); };
+        $('#pfw').onclick = () => { const i = Math.min(slides.length - 1, idxAt(v.currentTime) + 1); v.currentTime = slides[i].at + 0.05; show(i); };
+      } else {
+        let timer = null; const step = d => show((cur + d + slides.length) % slides.length);
+        const playing = () => !!timer;
+        stage.onclick = () => { if (playing()) { clearInterval(timer); timer = null; pl.style.display = 'grid'; } else { timer = setInterval(() => step(1), 5000); pl.style.display = 'none'; } };
+        cleanup.push(() => clearInterval(timer));
+        $('#pbk').onclick = () => step(-1); $('#pfw').onclick = () => step(1);
+      }
+    } else {
+      const src = await partsSrc(s);
+      box.innerHTML = src ? `<video controls playsinline preload="metadata" ${s.thumb ? `poster="${pub(s.thumb)}"` : ''} src="${src}"></video>` : '<p class="muted center">No video in this story.</p>';
+    }
+  } catch (e) { box.innerHTML = `<p class="muted center">The video is still saving. Try again in a minute.</p>`; }
+}
 
-/* ---------- review list ---------- */
+/* ---------- storyteller's optional review list ---------- */
 function viewReview() {
   tabs('review');
-  const mine = waitingForMe();
-  app().innerHTML = `<h1>Ready for your OK</h1><p class="muted" style="margin-top:0">Nobody in the family sees these until you say they look good. If something isn't right, just tell us.</p>
-    ${mine.length ? `<div class="shelf">${mine.map(tileHtml).join('')}</div>` : '<div class="card center"><p>All caught up! Nothing is waiting for you.</p><a class="btn" href="#/record/' + S.token + '">Record a story</a></div>'}`;
+  const mine = toReview();
+  app().innerHTML = `<h1>Stories about you</h1><p class="muted" style="margin-top:0">These are already in the family theater. Take a look whenever you like. If something isn't right, just tell us and we'll hide it until it's fixed.</p>
+    ${mine.length ? `<div class="shelf">${mine.map(tileHtml).join('')}</div>` : '<div class="card center"><p>You have seen everything. Thank you!</p><a class="btn" href="#/record/' + S.token + '">Record a story</a></div>'}`;
   bindTiles();
 }
 
@@ -630,27 +779,29 @@ function viewReview() {
 function inviteText(p) {
   const fam = S.data.family.name;
   return p.role === 'storyteller'
-    ? `Hi ${p.name.split(' ')[0]}! Tap this link to record a favorite story for ${fam}. One tap to open, one tap to start: ${linkFor(p.token, 'r')}`
-    : `Hi ${p.name.split(' ')[0]}! Here is our family story page for ${fam}. You can watch stories and add photos: ${linkFor(p.token, 'h')}`;
+    ? `Hi ${first(p.name)}! Tap this link to record a favorite story for ${fam}. One tap to open, one tap to start: ${linkFor(p.token, 'r')}`
+    : `Hi ${first(p.name)}! Here is our family story page for ${fam}. You can watch stories, add photos and videos, and send questions: ${linkFor(p.token, 'h')}`;
 }
 function viewPeople() {
   tabs('people');
-  const me = S.data.me, org = me.role === 'organizer';
+  const me = S.data.me, org = isOrg(), nSt = storytellers().length, full = nSt >= 2;
   const roleName = r => r === 'organizer' ? 'Organizer' : r === 'storyteller' ? 'Storyteller' : 'Family';
   app().innerHTML = `<h1>${esc(S.data.family.name)}</h1>
     ${org ? `<div class="card small" style="background:#fff"><b>Your private link:</b> bookmark this page or save this link to come back.<br><code style="word-break:break-all">${esc(linkFor(S.token, 'h'))}</code></div>` : ''}
+    <p class="muted small">${nSt} of 2 storytellers. Unlimited family members, and anyone can add photos and videos.</p>
     ${S.data.people.map(p => `<div class="card"><div class="row"><span class="av">${esc(initials(p.name))}</span><div class="grow"><b>${esc(p.name)}</b>${p.id === me.id ? ' (you)' : ''}<br><span class="muted small">${roleName(p.role)} &middot; ${S.data.stories.filter(s => s.about_id === p.id).length} stories</span></div></div>
-      ${p.token && p.id !== me.id ? `<div class="invite"><a class="btn small" href="sms:?&body=${encodeURIComponent(inviteText(p))}">Text invite</a><a class="btn small ghost" href="mailto:?subject=${encodeURIComponent('Your link for ' + S.data.family.name)}&body=${encodeURIComponent(inviteText(p))}">Email invite</a><button class="btn small ghost" data-copy="${esc(inviteText(p))}">Copy</button><a class="btn small ghost" href="${esc(linkFor(p.token, p.role === 'storyteller' ? 'r' : 'h'))}" target="_blank">Open as ${esc(p.name.split(' ')[0])}</a></div>` : ''}</div>`).join('')}
+      ${p.token && p.id !== me.id ? `<div class="invite"><a class="btn small" href="sms:?&body=${encodeURIComponent(inviteText(p))}">Text invite</a><a class="btn small ghost" href="mailto:?subject=${encodeURIComponent('Your link for ' + S.data.family.name)}&body=${encodeURIComponent(inviteText(p))}">Email invite</a><button class="btn small ghost" data-copy="${esc(inviteText(p))}">Copy</button><a class="btn small ghost" href="${esc(linkFor(p.token, p.role === 'storyteller' ? 'r' : 'h'))}" target="_blank">Open as ${esc(first(p.name))}</a></div>` : ''}</div>`).join('')}
     <form class="card stack" id="add"><h3>Add someone</h3>
       <div><label>Name</label><input name="name" required maxlength="60" placeholder="Name"></div>
-      <div><label>They are a...</label><select name="role"><option value="storyteller">Storyteller (gets a record-a-story link)</option><option value="family">Family member (watches and adds photos)</option></select></div>
+      <div><label>They are a...</label><select name="role">${full ? '' : '<option value="storyteller">Storyteller (gets a record-a-story link)</option>'}<option value="family">Family member (watches, adds photos and videos, sends questions)</option></select></div>
+      ${full ? '<p class="muted small">This account has its 2 storytellers. Anyone else joins as a family member.</p>' : ''}
       <button class="btn">Add and get their link</button>
-      <p class="muted small">Unlimited family members. Each person gets their own private link, with no password to remember.</p></form>`;
-  app().querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Copied. Paste it in a text or email.'); } catch (e) { prompt('Copy this message:', b.dataset.copy); } });
+      <p class="muted small">Each person gets their own private link, with no password to remember.</p></form>`;
+  bindCopy();
   $('#add').onsubmit = async e => {
     e.preventDefault(); const f = new FormData(e.target);
-    try { await rpc('lw_add_person', {p_token: S.token, p_name: f.get('name'), p_role: f.get('role')}); await load(S.token, true); viewPeople(); toast('Added. Now send them their invite.'); }
-    catch (err) { toast(err.message); }
+    try { await rpc('lw_add_person', {p_token: S.token, p_name: f.get('name'), p_role: f.get('role')}); await refresh(); viewPeople(); toast('Added. Now send them their invite.'); }
+    catch (err) { toast(err.message, 6000); }
   };
 }
 
