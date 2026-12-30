@@ -12,7 +12,28 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const app = () => $('#app');
 const initials = n => String(n || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-const pub = p => `${SB}/storage/v1/object/public/media/${p}`;
+/* Files are private. The media function hands out short-lived links, checked against the person's link code. */
+const SIGNED = {};
+const pub = p => SIGNED[p] || '';
+async function mediaFn(body) {
+  const r = await fetch(`${SB}/functions/v1/media`, {method: 'POST', headers: {apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (e) {}
+  if (!r.ok) throw new Error(j.error || ('Files ' + r.status));
+  return j;
+}
+function mediaPaths(obj, famId, out = new Set()) {
+  if (typeof obj === 'string') { if ((famId && obj.startsWith(famId + '/')) || obj.startsWith('bunny:')) out.add(obj); }
+  else if (Array.isArray(obj)) obj.forEach(x => mediaPaths(x, famId, out));
+  else if (obj && typeof obj === 'object') Object.values(obj).forEach(x => mediaPaths(x, famId, out));
+  return out;
+}
+async function signAll(token, data, famId) {
+  const paths = [...mediaPaths(data, famId)].filter(p => !SIGNED[p]);
+  for (let i = 0; i < paths.length; i += 250) {
+    const j = await mediaFn({token, action: 'read', paths: paths.slice(i, i + 250)});
+    Object.assign(SIGNED, j.urls || {});
+  }
+}
 const baseMime = m => String(m || '').split(';')[0] || 'video/mp4';
 const ext = m => baseMime(m).includes('webm') ? 'webm' : baseMime(m).includes('mp4') ? 'mp4' : 'bin';
 const fmtDate = d => new Date(d).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
@@ -27,7 +48,9 @@ async function rpc(fn, args) {
   return t ? JSON.parse(t) : null;
 }
 async function putOnce(path, blob, type) {
-  const r = await fetch(`${SB}/storage/v1/object/media/${path}`, {method: 'POST', headers: {apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': type || blob.type || 'application/octet-stream', 'cache-control': 'max-age=31536000'}, body: blob});
+  const sig = await mediaFn({token: S.token, action: 'upload', path});
+  if (sig.exists) return; // already saved on an earlier try
+  const r = await fetch(sig.url, {method: 'PUT', headers: {'Content-Type': type || blob.type || 'application/octet-stream', 'cache-control': 'max-age=31536000'}, body: blob});
   if (r.ok) return;
   const t = await r.text();
   if (r.status === 409 || /exists|Duplicate/i.test(t)) return; // already saved on an earlier try
@@ -235,6 +258,7 @@ async function load(token) {
   const d = await rpc('lw_family', {p_token: token});
   if (!d) throw new Error('This link is not working. Ask the person who invited you for a new one.');
   S = {token, data: d, answer: null}; saveFamily(token, d); setHeader(d.family.name, d.me.name);
+  try { await signAll(token, d, d.family.id); } catch (e) { console.warn('file links', e); }
   return d;
 }
 async function refresh() { if (!S.answer) await load(S.token); }
@@ -314,11 +338,17 @@ function statusBadge(s) {
   if (s.status === 'changes') return '<span class="badge review">Fix asked for</span>';
   return '';
 }
+const thumbOf = s => (s.edit_status === 'done' && s.final_thumb) ? s.final_thumb : s.thumb;
+function editNote(s) {
+  if (s.kind !== 'video') return '';
+  if (s.edit_status === 'queued' || s.edit_status === 'editing') return '<span class="badge review">Finished video on the way</span>';
+  return '';
+}
 function storyTitle(s) { return s.title || s.prompt || (s.kind === 'slides' ? 'Photos and memories' : 'A story'); }
 function tileHtml(s) {
   const about = person(s.about_id), by = person(s.by_id);
-  const thumb = s.thumb ? `style="background-image:url('${pub(s.thumb)}')"` : '';
-  return `<div class="tile" data-s="${s.id}"><div class="th" ${thumb}>${s.thumb ? '' : (s.kind === 'slides' ? '&#128247;' : '&#9654;')}</div><div class="tx"><b>${esc(storyTitle(s))}</b>${esc(about.name)}${by.id !== about.id ? ' &middot; added by ' + esc(by.name) : ''} &middot; ${fmtDate(s.created_at)}${s.duration ? ' &middot; ' + fmtTime(s.duration) : ''}<br>${statusBadge(s)}</div></div>`;
+  const th = thumbOf(s), thumb = th ? `style="background-image:url('${pub(th)}')"` : '';
+  return `<div class="tile" data-s="${s.id}"><div class="th" ${thumb}>${th ? '' : (s.kind === 'slides' ? '&#128247;' : '&#9654;')}</div><div class="tx"><b>${esc(storyTitle(s))}</b>${esc(about.name)}${by.id !== about.id ? ' &middot; added by ' + esc(by.name) : ''} &middot; ${fmtDate(s.created_at)}${s.duration ? ' &middot; ' + fmtTime(s.final_duration || s.duration) : ''}<br>${statusBadge(s)}${editNote(s)}</div></div>`;
 }
 function bindTiles() { app().querySelectorAll('[data-s]').forEach(el => el.onclick = () => location.hash = `#/s/${S.token}/${el.dataset.s}`); }
 function lookCard() {
@@ -345,7 +375,7 @@ function viewTheater() {
     ${lookCard()}
     ${qs ? `<div class="card" style="border-color:var(--accent)"><b>Your family sent you ${qs} ${qs === 1 ? 'question' : 'questions'}.</b> <a href="#/r/${S.token}">Answer ${qs === 1 ? 'it' : 'them'}</a></div>` : ''}
     ${rv ? `<div class="card"><b>${rv} new ${rv === 1 ? 'story about you is' : 'stories about you are'} in the family theater.</b> <a href="#/review/${S.token}">Take a look if you'd like</a></div>` : ''}
-    ${hero ? `<div class="hero" data-s="${hero.id}">${hero.thumb ? `<img src="${pub(hero.thumb)}" alt="">` : ''}<div class="play"><span>&#9654;</span></div><div class="cap"><small>Newest story</small><h2 style="margin:0">${esc(storyTitle(hero))}</h2>${esc(person(hero.about_id).name)}</div></div>`
+    ${hero ? `<div class="hero" data-s="${hero.id}">${thumbOf(hero) ? `<img src="${pub(thumbOf(hero))}" alt="">` : ''}<div class="play"><span>&#9654;</span></div><div class="cap"><small>Newest story</small><h2 style="margin:0">${esc(storyTitle(hero))}</h2>${esc(person(hero.about_id).name)}</div></div>`
       : `<div class="card center"><h2>Your family theater</h2><p class="muted">Every story the family records shows up here right away.</p><a class="btn" href="#/record/${S.token}">Record the first story</a></div>`}
     ${Object.entries(groups).map(([pid, list]) => `<h2 style="margin-top:22px">${esc(person(pid).name)}'s stories</h2><div class="shelf">${list.map(tileHtml).join('')}</div>`).join('')}
     ${pend.length ? `<h2 style="margin-top:22px">Not showing to the family right now</h2><p class="muted small">Waiting for a quick check, or the storyteller asked for a fix.</p><div class="shelf">${pend.map(tileHtml).join('')}</div>` : ''}`;
@@ -666,6 +696,7 @@ async function viewAnswer(token, p) {
   if (!p) { app().innerHTML = `<div class="card center"><h2>This question link isn't working</h2><p class="muted">It may have been taken down. Ask the person who sent it for a new one.</p></div>`; return; }
   S = {token, answer: p, data: {me: p.to, family: p.family, people: [p.to, p.from].filter(Boolean), stories: [], prompts: []}};
   setHeader(p.family.name, p.to.name);
+  try { await signAll(token, p.media || [], p.family.id); } catch (e) { console.warn('file links', e); }
   const photos = (p.media || []).filter(m => m.type === 'photo').map(m => ({path: m.path, url: pub(m.path)}));
   const videos = (p.media || []).filter(m => m.type === 'video');
   const head = `<h1>Hi ${esc(first(p.to.name))}!</h1><div class="prompt" style="margin:12px 0"><small>${esc(p.from ? p.from.name : 'Your family')} asked you</small>${esc(p.body)}</div>`;
@@ -759,6 +790,13 @@ async function playStory(s, box) {
         cleanup.push(() => clearInterval(timer));
         $('#pbk').onclick = () => step(-1); $('#pfw').onclick = () => step(1);
       }
+    } else if (s.edit_status === 'done' && s.final_video) {
+      const fv = pub(s.final_video), poster = s.final_thumb ? pub(s.final_thumb) : '';
+      const raw = `<p class="small center" style="margin:6px 0"><a href="#" id="rawv">Watch the original recording</a></p>`;
+      box.innerHTML = s.final_video.startsWith('bunny:')
+        ? `<div style="position:relative;padding-top:56.25%"><iframe src="${esc(fv)}" loading="lazy" style="border:0;position:absolute;inset:0;width:100%;height:100%" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>${raw}`
+        : `<video controls playsinline preload="metadata" ${poster ? `poster="${poster}"` : ''} src="${fv}"></video>${raw}`;
+      $('#rawv', box).onclick = async e => { e.preventDefault(); const src = await partsSrc(s); if (src) box.innerHTML = `<video controls playsinline preload="metadata" src="${src}"></video>`; };
     } else {
       const src = await partsSrc(s);
       box.innerHTML = src ? `<video controls playsinline preload="metadata" ${s.thumb ? `poster="${pub(s.thumb)}"` : ''} src="${src}"></video>` : '<p class="muted center">No video in this story.</p>';
