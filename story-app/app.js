@@ -239,6 +239,7 @@ async function scanEditor(box, file) {
 
 /* ---------- watch one story ---------- */
 async function partsSrc(s) {
+  if ((!s.parts || !s.parts.length) && s.raw_video) return pub(s.raw_video);
   if (!s.parts || !s.parts.length) return null;
   if (s.parts.length === 1) return pub(s.parts[0]);
   const blobs = await Promise.all(s.parts.map(p => fetch(pub(p)).then(r => { if (!r.ok) throw new Error('missing piece'); return r.blob(); })));
@@ -341,7 +342,8 @@ function statusBadge(s) {
 const thumbOf = s => (s.edit_status === 'done' && s.final_thumb) ? s.final_thumb : s.thumb;
 function editNote(s) {
   if (s.kind !== 'video') return '';
-  if (s.edit_status === 'queued' || s.edit_status === 'editing') return '<span class="badge review">Finished video on the way</span>';
+  if (['queued', 'editing', 'needs_setup'].includes(s.edit_status)) return '<span class="badge review">Finished video on the way</span>';
+  if (s.edit_status === 'failed' && isOrg()) return '<span class="badge changes">Automatic edit needs a look</span>';
   return '';
 }
 function storyTitle(s) { return s.title || s.prompt || (s.kind === 'slides' ? 'Photos and memories' : 'A story'); }
@@ -796,7 +798,12 @@ async function playStory(s, box) {
       box.innerHTML = s.final_video.startsWith('bunny:')
         ? `<div style="position:relative;padding-top:56.25%"><iframe src="${esc(fv)}" loading="lazy" style="border:0;position:absolute;inset:0;width:100%;height:100%" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>${raw}`
         : `<video controls playsinline preload="metadata" ${poster ? `poster="${poster}"` : ''} src="${fv}"></video>${raw}`;
-      $('#rawv', box).onclick = async e => { e.preventDefault(); const src = await partsSrc(s); if (src) box.innerHTML = `<video controls playsinline preload="metadata" src="${src}"></video>`; };
+      $('#rawv', box).onclick = async e => {
+        e.preventDefault(); const src = await partsSrc(s); if (!src) return;
+        box.innerHTML = src.includes('mediadelivery.net')
+          ? `<div style="position:relative;padding-top:56.25%"><iframe src="${esc(src)}" style="border:0;position:absolute;inset:0;width:100%;height:100%" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>`
+          : `<video controls playsinline preload="metadata" src="${src}"></video>`;
+      };
     } else {
       const src = await partsSrc(s);
       box.innerHTML = src ? `<video controls playsinline preload="metadata" ${s.thumb ? `poster="${pub(s.thumb)}"` : ''} src="${src}"></video>` : '<p class="muted center">No video in this story.</p>';
