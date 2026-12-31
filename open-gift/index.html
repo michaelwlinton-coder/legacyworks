@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A gift for you | LegacyWorks</title>
+<meta name="description" content="A personal gift from LegacyWorks, opened in a few thoughtful steps." />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--navy:#1d3550;--linen:#f4efe6;--sage:#9caf88;--pale:#dde3da}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--linen);color:var(--navy);font:19px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Young Serif',Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,8.5vw,50px)}h2{font-size:clamp(28px,6.5vw,38px)}p{margin:0}
+main{min-height:100%;max-width:620px;margin:auto;padding:28px 22px 32px;display:flex;flex-direction:column}
+section{flex:1;display:none;flex-direction:column;justify-content:center;gap:22px}
+section.on{display:flex;animation:in .6s ease both}
+@keyframes in{from{opacity:.01;transform:translateY(14px)}}
+button,.btn{display:block;width:100%;min-height:62px;padding:16px 22px;border:0;border-radius:0;background:var(--navy);color:#fff;font:700 21px/1.3 Figtree,system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+button.quiet,.btn.quiet{background:none;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+button.link{background:none;color:var(--navy);font-weight:400;font-size:19px;text-decoration:underline;min-height:48px;padding:8px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+#dots{display:flex;gap:10px;justify-content:center;align-items:center;min-height:44px}
+#dots i{width:10px;height:10px;border-radius:50%;background:var(--navy);opacity:.22}#dots i.on{opacity:1}
+#back{width:auto;min-height:44px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#box{position:relative;width:min(86vw,400px);aspect-ratio:1/1;margin:auto;padding:0;background:none;display:block}
+#box svg{width:100%;height:100%;overflow:visible;display:block}
+#lid,#ribbon,#bow{transition:transform 1s cubic-bezier(.3,.7,.3,1),opacity .9s}
+.untied #ribbon{opacity:0;transform:translateY(60px)}.untied #bow{opacity:0;transform:translate(70px,-90px) rotate(28deg)}
+.sway #bow{animation:sway 3.4s ease-in-out infinite;transform-origin:200px 122px}
+@keyframes sway{50%{transform:rotate(3deg)}}
+</style>
+<section id="s0">
+  <button id="box" class="sway" aria-label="Untie the ribbon">
+    <svg viewBox="0 0 400 400" aria-hidden="true">
+      <ellipse cx="206" cy="372" rx="160" ry="14" fill="#d9d1c2"/>
+      <rect x="56" y="150" width="288" height="220" fill="#1d3550"/>
+      <path d="M284 150h60v220h-60z" fill="#162a41"/>
+      <path d="M56 150h288v16H56z" fill="#132437"/>
+      <g id="lid"><rect x="42" y="112" width="316" height="48" fill="#27456a"/><path d="M284 112h74v48h-74z" fill="#1f3a5b"/><path d="M42 112h316v5H42z" fill="#3a5c85"/></g>
+      <g id="ribbon"><rect x="180" y="112" width="40" height="258" fill="#9caf88"/><path d="M210 112h10v258h-10z" fill="#879b73"/></g>
+      <g id="bow">
+        <path d="M196 116C150 40 74 40 82 82c6 32 72 40 114 34z" fill="#9caf88"/><path d="M196 116c-34-34-78-48-92-36 10 20 52 36 92 36z" fill="#879b73"/>
+        <path d="M204 116C250 40 326 40 318 82c-6 32-72 40-114 34z" fill="#a9ba96"/><path d="M204 116c34-34 78-48 92-36-10 20-52 36-92 36z" fill="#879b73"/>
+        <path d="M194 118l-42 62 22-6 8 20 24-70zM206 118l42 62-22-6-8 20-24-70z" fill="#90a47c"/>
+        <rect x="182" y="98" width="36" height="32" rx="9" fill="#b6c5a4"/>
+      </g>
+      <g transform="rotate(-5 128 262)"><rect x="74" y="222" width="150" height="86" fill="#fff"/><circle cx="90" cy="238" r="5" fill="#dde3da"/>
+      <text x="149" y="260" text-anchor="middle" font-family="Figtree,sans-serif" font-size="17" fill="#1d3550">For</text><text id="tagname" x="149" y="288" text-anchor="middle" font-family="Young Serif,Georgia,serif" font-size="24" fill="#1d3550"></text></g>
+    </svg>
+  </button>
+  <h2 style="text-align:center"><span data-buyer></span> has a gift for you</h2>
+  <button data-go="1" id="untie">Untie the ribbon</button>
+</section>
+
+<style>.note{background:#fff;padding:clamp(26px,7vw,44px);display:grid;gap:18px;box-shadow:0 10px 30px rgba(29,53,80,.12);transform:rotate(-1deg)}.note q{quotes:none;font:clamp(25px,6.4vw,34px)/1.34 'Young Serif',Georgia,serif}</style>
+<section id="s1">
+  <div class="note"><p><b>Dear <span data-name></span>,</b></p><q>We did this for our family and loved it so much, we wanted to give your family the same gift.</q><p>With love, <span data-buyer></span></p></div>
+  <button data-go="2">Lift the lid</button>
+</section>
+
+<style>.pic{background:#fff;padding:10px;box-shadow:0 10px 30px rgba(29,53,80,.16)}.pic video,.pic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 0}.rise{animation:rise 1.1s cubic-bezier(.2,.8,.3,1) both}@keyframes rise{from{transform:translateY(90px) scale(.86)}}</style>
+<section id="s2">
+  <div class="pic rise"><video id="clip" src="kitchen.mp4" poster="kitchen.jpg" muted playsinline preload="auto" aria-label="A painting of Rich and Vicki Linton laughing in their kitchen, filling with color"></video></div>
+  <h1>A gift for you and your loved ones</h1>
+  <p>Your life deserves to be remembered. Tell us your stories, and we'll turn them into 75 short films your family will keep.</p>
+  <button data-go="3">See what's inside</button>
+</section>
+
+<style>
+#films{display:grid;gap:14px}
+.film{position:relative;padding:0;min-height:0;background:none;text-align:left;font-weight:400}
+.wrap{display:flex;align-items:center;justify-content:center;height:104px;background:linear-gradient(90deg,transparent 0 46%,var(--sage) 46% 54%,transparent 54%),var(--navy);color:#fff}
+.wrap b{background:#fff;color:var(--navy);padding:8px 16px}
+.open{display:grid;grid-template-columns:42% 1fr;gap:16px;align-items:center;background:#fff;padding:10px;animation:in .6s both}
+.open img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 0;display:block}
+.open a{color:var(--navy);font-weight:700}
+</style>
+<section id="s3">
+  <h2>Three films from Rich and Vicki Linton</h2>
+  <p>They told their stories, and these are some of the films their family watches now. Unwrap each one.</p>
+  <div id="films"></div>
+  <p id="signin"></p>
+  <button data-go="4">How it works for you</button>
+</section>
+
+<style>ul.how{list-style:none;margin:0;padding:0;display:grid;gap:14px}.how li{background:#fff;padding:18px 20px}.how b{display:block;font:24px/1.25 'Young Serif',Georgia,serif;margin-bottom:4px}</style>
+<section id="s4">
+  <h2>All you have to do is talk</h2>
+  <ul class="how">
+    <li><b>Meet Lili</b>A relaxed 30-minute call to choose your stories and your times.</li>
+    <li><b>Tell your stories</b>About one video call a week. We bring the questions, and <span data-buyer></span> can join you.</li>
+    <li><b>Watch them together</b>New films arrive every week on a private channel just for your family.</li>
+  </ul>
+  <button data-go="5">One last thing</button>
+</section>
+
+<section id="s5">
+  <div class="pic"><img src="kids.jpg" alt="A painting of four children on a couch looking through a family photo album"></div>
+  <h1>Will you tell us your stories?</h1>
+  <button data-go="6">Accept my gift</button>
+  <button class="link" data-go="7">No thank you</button>
+</section>
+
+<section id="s6">
+  <h1>Thank you, <span data-name></span>.</h1>
+  <p>I'm honored to hear your stories. Choose a time for our first call, and come just as you are.</p>
+  <p style="font:25px/1.35 'Young Serif',Georgia,serif">Until then, think about this: what story does your family always ask you to tell?</p>
+  <a class="btn" target="_blank" rel="noopener" href="https://calendly.com/hello-legacyworks/discovery-call">Choose a time to talk</a>
+  <p>Prefer the phone? Call or text me at (208)&nbsp;915&#8209;6171.</p>
+  <p><b>Lili Anderson, Legacy Works</b></p>
+</section>
+
+<section id="s7">
+  <h1>That is completely okay.</h1>
+  <p>Your stories are yours, and so is this choice. One quick step lets us know, and you can choose who tells <span data-buyer></span>.</p>
+  <a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSdM3eZkSZhq9qjZXTUtkiXEwp7SZ6Jd0HmpLeKDqsINSW0IhQ/viewform">Let Legacy Works know</a>
+  <p>You can also call or text Lili at (208)&nbsp;915&#8209;6171.</p>
+</section>
+
+<div id="dots" aria-hidden="true"></div>
+<button id="back" class="link" hidden>Go back</button>
+</main>
+<script>
+{
+// Personalize each gift link with ?to=Receiver&from=Buyer.
+const params = new URLSearchParams(window.location.search);
+const NAME = (params.get('to') || '').trim().slice(0, 80) || 'you';
+const BUYER = (params.get('from') || '').trim().slice(0, 80) || 'someone who loves you';
+const LINTON_LINK='https://video-library-demos.legacyworks.pages.dev/library-demos/family/', GUEST_CODE='harbor-lantern-glacier-21';
+
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+all('[data-name]').forEach(e=>e.textContent=NAME); all('[data-buyer]').forEach(e=>e.textContent=BUYER); $('#tagname').textContent=NAME;if(NAME.length>10)$('#tagname').setAttribute('font-size',Math.max(12,Math.floor(240/NAME.length)));
+const sign=$('#signin');
+if(LINTON_LINK){const a=document.createElement('a');a.href=LINTON_LINK;a.target='_blank';a.rel='noopener';a.className='btn quiet';a.textContent="Sign in to the Lintons' family channel";const c=document.createElement('span');c.textContent='Guest code: '+GUEST_CODE;sign.append(a,c)}
+else sign.textContent='Sign in to their family channel: [LINTON SIGN-IN LINK]. Guest code: '+GUEST_CODE;
+const films=[["Why We're Telling These Stories",'Vicki and Rich','1qVHpBZlqLHBolAG1w2nvsek2mR7b_qN0','kids.jpg'],["Dad's Letters From the War",'Rich','1fg4s0PugwNa6HjtctQQP8Ny-6h9T8p7k','war.jpg'],["What I Hope I'm Remembered For",'Rich','1DXTK5pM-ltxngPkKsOrZI4kERaIPJZBD','pioneers.jpg']];
+films.forEach(([t,w,id,img],i)=>{const b=document.createElement('button');b.className='film';b.id='film'+i;b.innerHTML='<span class="wrap"><b>Tap to unwrap</b></span>';b.setAttribute('aria-label','Unwrap film '+(i+1));
+ b.onclick=()=>{const d=document.createElement('div');d.className='open';d.innerHTML=`<img src="${img}" alt=""><div><b>${t}</b><br>${w}<br><a target="_blank" rel="noopener" href="https://drive.google.com/file/d/${id}/view">Watch the film</a></div>`;b.replaceWith(d);d.querySelector('a').focus({preventScroll:true})};
+ $('#films').append(b)});
+$('#dots').innerHTML='<i></i>'.repeat(6);
+let at=0;const trail=[];
+const show=n=>{all('section').forEach((s,i)=>s.classList.toggle('on',i===n));at=n;all('#dots i').forEach((d,i)=>d.classList.toggle('on',i<=n));$('#back').hidden=!trail.length;scrollTo(0,0);
+ if(n===0)$('#box').className='sway';
+ const v=$('#clip');if(n===2){v.currentTime=0;v.play().catch(()=>{})}else v.pause()};
+const go=n=>{trail.push(at);show(n)};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let busy=false;
+const untie=()=>{if(busy)return;busy=true;$('#box').className='untied';setTimeout(()=>{busy=false;if(at===0)go(1)},still?0:1000)};
+$('#box').onclick=untie;
+all('[data-go]').forEach(b=>b.onclick=b.id==='untie'?untie:()=>go(+b.dataset.go));
+$('#back').onclick=()=>show(trail.pop());
+show(0);
+}
+</script>
+</body>
+</html>
